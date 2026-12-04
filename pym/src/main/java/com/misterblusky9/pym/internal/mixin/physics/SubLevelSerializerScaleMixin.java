@@ -5,6 +5,7 @@ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.misterblusky9.pym.internal.scale.ScalePersistence;
 import com.misterblusky9.pym.internal.physics.SubLevelLoadGuard;
 import com.misterblusky9.pym.internal.scale.SubLevelParentage;
+import dev.ryanhcode.sable.api.physics.mass.MassData;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.storage.serialization.SubLevelData;
 import dev.ryanhcode.sable.sublevel.storage.serialization.SubLevelSerializer;
@@ -41,6 +42,12 @@ public abstract class SubLevelSerializerScaleMixin {
         }
 
         if (subLevel != null) {
+            if(subLevel.getMassTracker() != null){
+                MassData massTracker = subLevel.getMassTracker();
+                if(massTracker.getCenterOfMass()!=null){
+                    subLevel.logicalPose().rotationPoint().set(massTracker.getCenterOfMass());
+                }
+            }
             SubLevelParentage.restore(subLevel);
             ScalePersistence.restore(subLevel, data.bounds());
         }
