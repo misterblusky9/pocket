@@ -38,6 +38,18 @@ subprojects {
         exclusiveContent {
             forRepository {
                 maven {
+                    name = "Pym"
+                    url = "https://misterblusky9.github.io/pym/"
+                }
+            }
+            filter {
+                includeGroup "com.misterblusky9.pym"
+            }
+        }
+
+        exclusiveContent {
+            forRepository {
+                maven {
                     name = "Modrinth"
                     url = "https://api.modrinth.com/maven"
                 }
