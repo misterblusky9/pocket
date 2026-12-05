@@ -6,12 +6,50 @@ import java.math.MathContext;
 public final class ScaleFormat {
     private static final int[] DENOMINATORS = {2, 3, 4, 8, 16, 32, 64, 128, 256};
     private static final double FRACTION_TOLERANCE = 1.0E-6D;
+    private static final double GLYPH_TOLERANCE = 1.0E-4D;
     private static final MathContext DISPLAY_PRECISION = new MathContext(3);
     private static final long PLAIN_UNIT_DENOMINATOR = 16L;
     private static final long MAX_UNIT_DENOMINATOR = 10_000L;
 
     public static String label(double scale) {
         return number(scale) + "×";
+    }
+
+    public static String compact(double scale) {
+        String glyph = glyph(scale);
+        return glyph != null ? glyph + "×" : label(scale);
+    }
+
+    public static String glyph(double scale) {
+        if (!Double.isFinite(scale) || scale <= 0.0D) return null;
+        long unit = unitDenominator(scale, GLYPH_TOLERANCE);
+        if (unit > 0L) return "¹/" + subscript(unit);
+
+        long whole = (long) Math.floor(scale + GLYPH_TOLERANCE);
+        String fraction = fractionGlyph(Math.max(0.0D, scale - whole));
+        if (fraction == null) return null;
+        return whole == 0 ? fraction : whole + fraction;
+    }
+
+    private static String fractionGlyph(double part) {
+        if (near(part, 0.1D)) return "¹/₁₀";
+        if (near(part, 0.2D)) return "¹/₅";
+        if (near(part, 0.25D)) return "¹/₄";
+        if (near(part, 1.0D / 3.0D)) return "¹/₃";
+        if (near(part, 0.5D)) return "¹/₂";
+        if (near(part, 2.0D / 3.0D)) return "²/₃";
+        if (near(part, 0.75D)) return "³/₄";
+        return null;
+    }
+
+    private static String subscript(long value) {
+        StringBuilder out = new StringBuilder();
+        for (char digit : Long.toString(value).toCharArray()) out.append((char) ('₀' + (digit - '0')));
+        return out.toString();
+    }
+
+    private static boolean near(double a, double b) {
+        return Math.abs(a - b) <= GLYPH_TOLERANCE;
     }
 
     public static String number(double scale) {

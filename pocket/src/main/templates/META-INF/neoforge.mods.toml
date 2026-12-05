@@ -20,13 +20,7 @@ enumExtensions="META-INF/enumextensions.json"
 config="pocket.mixins.json"
 
 [[mixins]]
-config="pocket.photomancy.mixins.json"
-
-[[mixins]]
 config="pocket.vista.mixins.json"
-
-[[mixins]]
-config="pocket.accessories.mixins.json"
 
 [[dependencies.${mod_id}]]
 modId="neoforge"
@@ -103,4 +97,11 @@ modId="sable_schematic_api"
 type="optional"
 versionRange="[1.0.1,2)"
 ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="suityourself"
+type="optional"
+versionRange="[0.1.0,)"
+ordering="NONE"
 side="BOTH"

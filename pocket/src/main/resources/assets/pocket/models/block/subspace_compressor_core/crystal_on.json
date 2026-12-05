@@ -1,0 +1,78 @@
+{
+	"credit": "Made with Blockbench",
+	"texture_size": [
+		16,
+		16
+	],
+	"textures": {
+		"lens_on": "pocket:block/subspace_compressor_core/lens_on",
+		"particle": "pocket:block/subspace_compressor_core/lens_on"
+	},
+	"elements": [
+		{
+			"name": "crystal",
+			"from": [
+				5.5,
+				5.5,
+				-3.5
+			],
+			"to": [
+				10.5,
+				10.5,
+				-1.5
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.25,
+						2,
+						5.5,
+						3.25
+					],
+					"rotation": 90,
+					"texture": "#lens_on"
+				},
+				"east": {
+					"uv": [
+						4.25,
+						2.75,
+						5.5,
+						3.25
+					],
+					"rotation": 270,
+					"texture": "#lens_on"
+				},
+				"west": {
+					"uv": [
+						4.25,
+						2,
+						5.5,
+						2.5
+					],
+					"rotation": 270,
+					"texture": "#lens_on"
+				},
+				"up": {
+					"uv": [
+						5,
+						2,
+						5.5,
+						3.25
+					],
+					"rotation": 270,
+					"texture": "#lens_on"
+				},
+				"down": {
+					"uv": [
+						4.25,
+						2,
+						4.75,
+						3.25
+					],
+					"rotation": 270,
+					"texture": "#lens_on"
+				}
+			}
+		}
+	]
+}

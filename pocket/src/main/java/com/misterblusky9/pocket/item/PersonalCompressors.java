@@ -1,6 +1,6 @@
 package com.misterblusky9.pocket.item;
 
-import com.misterblusky9.pocket.compat.WornHats;
+import com.misterblusky9.pocket.compat.AccessorySlots;
 import com.misterblusky9.pocket.compat.accessories.AccessoriesCompat;
 import com.misterblusky9.pocket.compat.curios.CuriosCompressors;
 import net.minecraft.world.entity.player.Inventory;
@@ -17,7 +17,7 @@ public final class PersonalCompressors {
             ItemStack worn = CuriosCompressors.find(player);
             if (worn != null) return worn;
         }
-        if (WornHats.ACCESSORIES) {
+        if (AccessorySlots.ACCESSORIES) {
             ItemStack worn = AccessoriesCompat.findCompressor(player);
             if (worn != null) return worn;
         }

@@ -14,8 +14,30 @@ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 
 public final class PocketNetwork {
+    private static com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity controlsInReach(
+            net.minecraft.world.entity.player.Player player, net.minecraft.core.BlockPos pos
+    ) {
+        if (!(player instanceof ServerPlayer server) || server.isSpectator()) return null;
+        net.minecraft.world.level.Level level = server.level();
+        if (!level.isLoaded(pos)) return null;
+        double reach = server.blockInteractionRange() + 2.0D;
+        if (dev.ryanhcode.sable.Sable.HELPER.distanceSquaredWithSubLevels(level, server.getEyePosition(),
+                net.minecraft.world.phys.Vec3.atCenterOf(pos)) > reach * reach) return null;
+        return level.getBlockEntity(pos) instanceof com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity controls
+                ? controls
+                : null;
+    }
+
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("28");
+        PayloadRegistrar registrar = event.registrar("29");
+        registrar.playToClient(
+                ScaleTimerSyncPayload.TYPE,
+                ScaleTimerSyncPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    com.misterblusky9.pocket.effect.PlayerScaleTimer.acceptOwned(payload.owned());
+                    com.misterblusky9.pocket.client.ScaleTimerEffectClient.paused(payload.pausedTicks());
+                })
+        );
         registrar.playToClient(
                 CompressionSyncPayload.TYPE,
                 CompressionSyncPayload.STREAM_CODEC,
@@ -43,6 +65,13 @@ public final class PocketNetwork {
                 ShrinkRayBeamColourPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> com.misterblusky9.pocket.client.PocketBeamColours.push(payload.colour(), payload.target(), payload.shooter())
+                )
+        );
+        registrar.playToClient(
+                ScaleRefusalPayload.TYPE,
+                ScaleRefusalPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.misterblusky9.pocket.client.ScaleRefusalOutline.show(payload.subLevel())
                 )
         );
         registrar.playToServer(
@@ -148,6 +177,41 @@ public final class PocketNetwork {
                 })
         );
         registrar.playToServer(
+                ShrinkrayControlsScrollPayload.TYPE,
+                ShrinkrayControlsScrollPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    var controls = controlsInReach(context.player(), payload.pos());
+                    if (controls != null) {
+                        controls.scroll(Integer.signum(payload.steps()) * Math.min(Math.abs(payload.steps()), 8));
+                    }
+                })
+        );
+        registrar.playToClient(
+                ShrinkrayControlsPlacedPayload.TYPE,
+                ShrinkrayControlsPlacedPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.misterblusky9.pocket.client.ShrinkrayControlsLinking.flush(payload.pos()))
+        );
+        registrar.playToServer(
+                ShrinkrayControlsLinkPayload.TYPE,
+                ShrinkrayControlsLinkPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    var controls = controlsInReach(context.player(), payload.pos());
+                    if (controls != null) controls.setLinks(payload.targets());
+                })
+        );
+        registrar.playToServer(
+                ShrinkrayControlsSelectPayload.TYPE,
+                ShrinkrayControlsSelectPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(() -> {
+                    var controls = controlsInReach(context.player(), payload.pos());
+                    if (controls != null && com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity.range()
+                            .contains(payload.scale())) {
+                        controls.select(payload.scale());
+                    }
+                })
+        );
+        registrar.playToServer(
                 PersonalCompressorScalePayload.TYPE,
                 PersonalCompressorScalePayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
@@ -180,10 +244,9 @@ public final class PocketNetwork {
                     CreativeShrinkRayItem.TargetingMode mode =
                             CreativeShrinkRayItem.TargetingMode.byId(payload.targetingMode());
                     double scale = payload.scale();
-                    if (!ScaleBounds.isValid(scale)
-                            || !CreativeShrinkRayItem.limits(mode, context.player()).contains(scale)) return;
+                    if (!ScaleBounds.isValid(scale)) return;
 
-                    CreativeShrinkRayItem.setTargetingMode(stack, mode, context.player());
+                    CreativeShrinkRayItem.setTargetingMode(stack, mode);
                     ray.select(stack, scale);
                 })
         );
@@ -193,15 +256,6 @@ public final class PocketNetwork {
                 (payload, context) -> context.enqueueWork(
                         () -> ScaleToolModifier.set(context.player(), payload.targetOnly(), payload.follow())
                 )
-        );
-        registrar.playToServer(
-                HatStandWrenchPayload.TYPE,
-                HatStandWrenchPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
-                    if (context.player() instanceof ServerPlayer player) {
-                        payload.handle(player);
-                    }
-                })
         );
         registrar.playToServer(
                 FacadeAlignmentPayload.TYPE,
@@ -271,20 +325,6 @@ public final class PocketNetwork {
                 BuildMirrorPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> com.misterblusky9.pocket.client.BuildMirrors.accept(payload)
-                )
-        );
-        registrar.playToClient(
-                HatNativeContraptionsPayload.TYPE,
-                HatNativeContraptionsPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() ->
-                        com.misterblusky9.pocket.client.HatNativeContraptionRender.accept(
-                                payload.token(), payload.states()))
-        );
-        registrar.playToClient(
-                BuildRiderPosesPayload.TYPE,
-                BuildRiderPosesPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(
-                        () -> com.misterblusky9.pocket.client.BuildMirrors.acceptPoses(payload)
                 )
         );
     }

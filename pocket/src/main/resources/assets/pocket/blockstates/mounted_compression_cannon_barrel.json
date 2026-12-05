@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=north,glow=grow,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle"
+    },
+    "facing=north,glow=off,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle"
+    },
+    "facing=north,glow=shrink,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle"
+    },
+    "facing=north,glow=grow,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose"
+    },
+    "facing=north,glow=off,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose"
+    },
+    "facing=north,glow=shrink,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose"
+    },
+    "facing=east,glow=grow,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 90
+    },
+    "facing=east,glow=off,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 90
+    },
+    "facing=east,glow=shrink,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 90
+    },
+    "facing=east,glow=grow,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 90
+    },
+    "facing=east,glow=off,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 90
+    },
+    "facing=east,glow=shrink,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 90
+    },
+    "facing=south,glow=grow,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 180
+    },
+    "facing=south,glow=off,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 180
+    },
+    "facing=south,glow=shrink,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 180
+    },
+    "facing=south,glow=grow,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 180
+    },
+    "facing=south,glow=off,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 180
+    },
+    "facing=south,glow=shrink,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 180
+    },
+    "facing=west,glow=grow,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 270
+    },
+    "facing=west,glow=off,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 270
+    },
+    "facing=west,glow=shrink,nose=false": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_middle",
+      "y": 270
+    },
+    "facing=west,glow=grow,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 270
+    },
+    "facing=west,glow=off,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 270
+    },
+    "facing=west,glow=shrink,nose=true": {
+      "model": "pocket:block/mounted_compression_cannon/barrel_nose",
+      "y": 270
+    }
+  }
+}

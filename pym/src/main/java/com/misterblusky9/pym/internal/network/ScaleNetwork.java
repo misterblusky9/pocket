@@ -17,7 +17,7 @@ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
 import java.util.UUID;
 
 public final class ScaleNetwork {
-    private static final String PROTOCOL = "4";
+    private static final String PROTOCOL = "5";
 
     public static void register(RegisterPayloadHandlersEvent event) {
         PayloadRegistrar registrar = event.registrar(PROTOCOL);
@@ -51,6 +51,18 @@ public final class ScaleNetwork {
                                 entity, payload.currentScale(), payload.targetScale(), payload.remainingTicks());
                     }
                 })
+        );
+        registrar.playToClient(
+                ScaledParticlesPayload.TYPE,
+                ScaledParticlesPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.misterblusky9.pym.internal.client.ScaledParticlesClient.accept(payload))
+        );
+        registrar.playToClient(
+                ScaledExplosionPayload.TYPE,
+                ScaledExplosionPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.misterblusky9.pym.internal.client.ScaledParticlesClient.accept(payload))
         );
         registrar.playToServer(
                 ScaleRequestPayload.TYPE,

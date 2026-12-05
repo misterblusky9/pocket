@@ -85,6 +85,10 @@ public final class Resizing {
         return ScaleDrivers.isSuspended(subLevelId, gameTime);
     }
 
+    public boolean driven(ServerSubLevel subLevel, long gameTime) {
+        return ScaleDrivers.driven(subLevel, gameTime);
+    }
+
     public double defaultTransitionTicks() {
         return Resizer.DEFAULT_TICKS;
     }

@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.client;
 
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
+import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.LocalPlayer;
@@ -10,7 +11,10 @@ import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
+import org.joml.Matrix4f;
+import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector4f;
 
 import java.util.UUID;
 
@@ -20,8 +24,14 @@ final class CompressionGunMuzzleTracker {
     private static final double RECOIL_PULL = 1.25D;
 
     private static Captured captured;
+    private static HandCaptured handCaptured;
+    private static Matrix4f worldProjection;
 
     private CompressionGunMuzzleTracker() {}
+
+    static void worldProjection(Matrix4f projection) {
+        worldProjection = new Matrix4f(projection);
+    }
 
     static void capture(
             ItemStack stack,
@@ -31,7 +41,9 @@ final class CompressionGunMuzzleTracker {
     ) {
         boolean thirdPerson = transformType == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
                 || transformType == ItemDisplayContext.THIRD_PERSON_LEFT_HAND;
-        if (!thirdPerson) return;
+        boolean firstPerson = transformType == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND
+                || transformType == ItemDisplayContext.FIRST_PERSON_LEFT_HAND;
+        if (!thirdPerson && !firstPerson) return;
 
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -41,7 +53,8 @@ final class CompressionGunMuzzleTracker {
         HumanoidArm usedArm = player.getUsedItemHand() == InteractionHand.MAIN_HAND
                 ? player.getMainArm()
                 : player.getMainArm() == HumanoidArm.RIGHT ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
-        boolean rightHand = transformType == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND;
+        boolean rightHand = transformType == ItemDisplayContext.THIRD_PERSON_RIGHT_HAND
+                || transformType == ItemDisplayContext.FIRST_PERSON_RIGHT_HAND;
         if ((usedArm == HumanoidArm.RIGHT) != rightHand) return;
 
         Vector3f point = new Vector3f(
@@ -50,10 +63,33 @@ final class CompressionGunMuzzleTracker {
                 (float) anchor.z - 0.5F);
         poseStack.last().pose().transformPosition(point);
 
+        if (firstPerson) {
+            captureHand(minecraft, player, point);
+            return;
+        }
+
         captured = new Captured(
                 player.getUUID(),
                 minecraft.gameRenderer.getMainCamera().getPosition().add(point.x(), point.y(), point.z()),
                 minecraft.level.getGameTime());
+    }
+
+    private static void captureHand(Minecraft minecraft, LocalPlayer player, Vector3f point) {
+        Matrix4f world = worldProjection;
+        if (world == null) return;
+        float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(false);
+        double scale = Pym.entities().renderScale(player, partialTick);
+        float factor = (float) (ScaleBounds.isValid(scale) ? scale : ScaleBounds.FULL);
+        Quaternionf view = minecraft.gameRenderer.getMainCamera().rotation().conjugate(new Quaternionf());
+        Vector4f clip = new Vector4f(point.x() * factor, point.y() * factor, point.z() * factor, 1.0F);
+        new Matrix4f().rotation(view).transform(clip);
+        RenderSystem.getProjectionMatrix().transform(clip);
+        world.invert(new Matrix4f()).transform(clip);
+        float w = clip.w();
+        if (!Float.isFinite(w) || Math.abs(w) <= 1.0E-6F) return;
+        Vector3f eye = new Vector3f(clip.x() / w, clip.y() / w, clip.z() / w);
+        if (!eye.isFinite()) return;
+        handCaptured = new HandCaptured(player.getUUID(), eye, minecraft.level.getGameTime());
     }
 
     static Vec3 muzzle(UUID playerId) {
@@ -84,6 +120,14 @@ final class CompressionGunMuzzleTracker {
             LocalPlayer player,
             float partialTick
     ) {
+        HandCaptured hand = handCaptured;
+        if (hand != null && player.getUUID().equals(hand.playerId())
+                && minecraft.level.getGameTime() - hand.gameTime() <= MAX_AGE_TICKS) {
+            var camera = minecraft.gameRenderer.getMainCamera();
+            Vector3f offset = camera.rotation().transform(new Vector3f(hand.eye()));
+            return camera.getPosition().add(offset.x(), offset.y(), offset.z());
+        }
+
         HumanoidArm usedArm = player.getUsedItemHand() == InteractionHand.MAIN_HAND
                 ? player.getMainArm()
                 : player.getMainArm() == HumanoidArm.RIGHT ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
@@ -107,12 +151,18 @@ final class CompressionGunMuzzleTracker {
     static void clear(UUID playerId) {
         Captured value = captured;
         if (value != null && playerId != null && playerId.equals(value.playerId())) captured = null;
+        HandCaptured hand = handCaptured;
+        if (hand != null && playerId != null && playerId.equals(hand.playerId())) handCaptured = null;
     }
 
     static void clear() {
         captured = null;
+        handCaptured = null;
     }
 
     private record Captured(UUID playerId, Vec3 position, long gameTime) {
+    }
+
+    private record HandCaptured(UUID playerId, Vector3f eye, long gameTime) {
     }
 }

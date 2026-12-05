@@ -1,0 +1,1187 @@
+{
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    16,
+    16
+  ],
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "port": "pocket:block/shrinkray_port",
+    "compression_gun": "pocket:block/mounted_compression_cannon/compression_gun",
+    "pump_compression_cannon": "pocket:block/mounted_compression_cannon/pump_compression_cannon",
+    "levitite_tank": "pocket:block/mounted_compression_cannon/levitite_tank",
+    "levitite_tank_inner": "pocket:block/mounted_compression_cannon/levitite_tank_inner",
+    "levitite_tank_top": "pocket:block/mounted_compression_cannon/levitite_tank_top",
+    "pipes1": "pocket:block/mounted_compression_cannon/pipes1",
+    "particle": "pocket:block/mounted_compression_cannon/pump_compression_cannon"
+  },
+  "elements": [
+    {
+      "name": "Barrel",
+      "from": [
+        3.0,
+        4.0,
+        4.0
+      ],
+      "to": [
+        13.0,
+        14.0,
+        15.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "Coil Large",
+      "from": [
+        1.0,
+        2.0,
+        14.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        16.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          13.375
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        3.0,
+        4.0,
+        1.8
+      ],
+      "to": [
+        13.0,
+        14.0,
+        4.8
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            4.5,
+            4.5,
+            0.5
+          ],
+          "texture": "#port",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        4.0,
+        14.0,
+        0.0
+      ],
+      "to": [
+        12.0,
+        17.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            3.0,
+            12.0,
+            0.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            6.75,
+            2.75,
+            7.125,
+            3.5
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            6.0,
+            0.25,
+            6.5,
+            1.75
+          ],
+          "texture": "#compression_gun"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            0.25,
+            6.5,
+            1.75
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            7.0,
+            12.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            4.0,
+            3.0,
+            12.0,
+            7.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        4.0,
+        1.0,
+        0.0
+      ],
+      "to": [
+        12.0,
+        4.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            16.0,
+            12.0,
+            13.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            6.875,
+            2.75,
+            7.25,
+            3.5
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            6.0,
+            0.75,
+            6.5,
+            2.25
+          ],
+          "texture": "#compression_gun"
+        },
+        "west": {
+          "uv": [
+            6.0,
+            0.75,
+            6.5,
+            2.25
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            4.0,
+            7.0,
+            12.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            4.0,
+            7.0,
+            12.0,
+            3.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        12.0,
+        1.0,
+        0.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            16.0,
+            13.0,
+            13.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            8.17188,
+            3.875,
+            8.5,
+            4.0
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            0.0,
+            7.0,
+            3.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            6.0,
+            1.875,
+            6.5,
+            2.25
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            7.0,
+            4.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            12.0,
+            7.0,
+            13.0,
+            3.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        13.0,
+        1.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        14.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            16.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            7.07813,
+            3.5,
+            8.5,
+            3.875
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            0.0,
+            7.0,
+            13.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            0.0,
+            3.0,
+            13.0,
+            7.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            0.0,
+            7.0,
+            3.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            13.0,
+            7.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        12.0,
+        14.0,
+        0.0
+      ],
+      "to": [
+        16.0,
+        17.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            3.0,
+            16.0,
+            0.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            6.75,
+            3.5,
+            7.07813,
+            4.0
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            13.0,
+            7.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            6.0,
+            0.25,
+            6.5,
+            0.625
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            7.0,
+            4.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            12.0,
+            7.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "to": [
+        4.0,
+        4.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            16.0,
+            4.0,
+            13.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            8.17188,
+            2.25,
+            8.5,
+            2.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            6.0,
+            1.875,
+            6.5,
+            2.25
+          ],
+          "texture": "#compression_gun"
+        },
+        "west": {
+          "uv": [
+            13.0,
+            7.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            12.0,
+            7.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            0.0,
+            7.0,
+            4.0,
+            3.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        0.0,
+        4.0,
+        0.0
+      ],
+      "to": [
+        3.0,
+        17.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            13.0,
+            3.0,
+            0.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            6.75,
+            2.375,
+            8.17188,
+            2.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            0.0,
+            7.0,
+            13.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            0.0,
+            7.0,
+            13.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            13.0,
+            7.0,
+            16.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            0.0,
+            7.0,
+            3.0,
+            3.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Nose",
+      "from": [
+        3.0,
+        14.0,
+        0.0
+      ],
+      "to": [
+        4.0,
+        17.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.0,
+            3.0,
+            4.0,
+            0.0
+          ],
+          "texture": "#levitite_tank_inner",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            6.75,
+            2.25,
+            7.07813,
+            2.375
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            6.0,
+            0.25,
+            6.5,
+            0.625
+          ],
+          "texture": "#compression_gun"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            7.0,
+            3.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            12.0,
+            7.0,
+            13.0,
+            3.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            3.0,
+            7.0,
+            4.0,
+            3.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Coil Large",
+      "from": [
+        2.0,
+        3.0,
+        13.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        15.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          7.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Coil Large",
+      "from": [
+        2.0,
+        3.0,
+        8.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        10.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Coil Large",
+      "from": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        5.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          8.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            15.0,
+            15.0,
+            1.0
+          ],
+          "texture": "#levitite_tank_top",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        3.0,
+        0.0,
+        1.0
+      ],
+      "to": [
+        13.0,
+        2.0,
+        5.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.0,
+          8.0,
+          4.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.5,
+            16.0,
+            9.5,
+            11.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            4.0,
+            6.5,
+            5.0,
+            1.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            13.5,
+            8.5,
+            14.5,
+            10.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            13.5,
+            10.5,
+            14.5,
+            8.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            5.0,
+            2.5,
+            7.0,
+            6.16667
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            4.5,
+            6.5,
+            6.5,
+            1.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

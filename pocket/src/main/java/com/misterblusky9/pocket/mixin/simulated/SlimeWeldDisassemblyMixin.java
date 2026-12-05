@@ -1,8 +1,8 @@
 package com.misterblusky9.pocket.mixin.simulated;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.misterblusky9.pocket.build.CarriedBuilds;
 import com.misterblusky9.pocket.compat.simulated.WeldMergeMigration;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.util.SimAssemblyHelper;
@@ -17,7 +17,7 @@ public abstract class SlimeWeldDisassemblyMixin {
     private static void pocket$preserveHotGlueOnMerge(
             Level level, SubLevel source, BlockPos sourceAnchor, BlockPos destinationAnchor,
             Rotation rotation, boolean playSound, Operation<Void> original) {
-        if (CarriedBuilds.belongsToHat(source)) return;
+        if (Hats.isHat(source)) return;
         WeldMergeMigration.Move move = WeldMergeMigration.begin(
                 level, source, sourceAnchor, destinationAnchor, rotation);
         boolean completed = false;

@@ -57,7 +57,7 @@
   "block.pocket.portable_subspace_compressor": "Переносний підпросторовий компресор",
   "block.pocket.subspace_recycler": "Підпросторовий переробник",
   "item.pocket.the_moon": "Місяць (WIP!)",
-  "block.pocket.static_subspace_compressor": "Стаціонарний підпросторовий компресор",
+  "block.pocket.static_subspace_compressor": "Стаціонарний підпросторовий компресор (застаріло)",
   "pocket.static_subspace_compressor.mode.shrink": "Зменшення",
   "pocket.static_subspace_compressor.mode.grow": "Збільшення",
   "pocket.static_subspace_compressor.mode": "Режим",

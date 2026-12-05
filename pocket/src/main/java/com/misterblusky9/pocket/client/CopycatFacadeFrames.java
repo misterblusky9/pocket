@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.client;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.block.FacadeTiling;
 import com.misterblusky9.pocket.block.ModBlocks;
 import com.misterblusky9.pocket.mixin.create.VirtualRenderWorldAccessor;
@@ -164,8 +165,7 @@ public final class CopycatFacadeFrames {
     }
 
     private static boolean build(BlockAndTintGetter level, ClientSubLevel client, Collection<ClientSubLevel> mirrors) {
-        return mirrors.contains(client)
-                || level.getBlockState(client.getPlot().getCenterBlock()).is(ModBlocks.POCKET_DUMMY.get());
+        return mirrors.contains(client) || Hats.isHat(client) || Hats.isHatPlot(client);
     }
 
     public static void blockChanged(BlockPos pos) {

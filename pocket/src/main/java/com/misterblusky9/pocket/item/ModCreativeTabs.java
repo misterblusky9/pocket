@@ -1,10 +1,13 @@
 package com.misterblusky9.pocket.item;
 
 import com.misterblusky9.pocket.PocketSized;
+import com.misterblusky9.pocket.effect.PlayerScaleTimer;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.EnchantedBookItem;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.enchantment.EnchantmentInstance;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -21,8 +24,7 @@ public final class ModCreativeTabs {
                         output.accept(CompressionGunTank.filled(new ItemStack(ModItems.COMPRESSION_GUN.get())));
                         output.accept(CompressionGunTank.filled(new ItemStack(ModItems.PEARLESCENT_COMPRESSION_GUN.get())));
                         output.accept(ModItems.CREATIVE_SHRINK_RAY.get());
-                        output.accept(CompressionGunTank.filled(
-                                new ItemStack(ModItems.SELF_RESIZE_DEVICE.get()), SelfResizeDeviceItem.CAPACITY));
+                        output.accept(ModItems.CREATIVE_PSC.get());
                         output.accept(CompressionGunTank.levitite().getBucket());
                         output.accept(ModItems.GLUE_GUN.get());
                         output.accept(ModItems.POCKET_KNIFE.get());
@@ -33,13 +35,14 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.DISPLAY_BOTTLE.get());
                         output.accept(ModItems.BRASS_DISPLAY_CASE.get());
                         output.accept(ModItems.BRASS_DISPLAY_PLATE.get());
-                        output.accept(ModItems.HAT_STAND.get());
-                        output.accept(ModItems.TALL_HAT_STAND.get());
-                        output.accept(ModItems.SKULL_CAP.get());
+
+                        output.accept(ModItems.SUBSPACE_COMPRESSOR_CORE.get());
+                        output.accept(ModItems.SHRINKRAY_CONTROLS.get());
+                        output.accept(ModItems.MOUNTED_COMPRESSION_CANNON_BASE.get());
+                        output.accept(ModItems.MOUNTED_COMPRESSION_CANNON_BARREL.get());
+                        output.accept(ModItems.SHRINKPAD.get());
 
                         output.accept(ModItems.PORTABLE_SUBSPACE_COMPRESSOR.get());
-                        output.accept(ModItems.STATIC_SUBSPACE_COMPRESSOR.get());
-
                         output.accept(ModItems.SWITCH_BEARING.get());
                         output.accept(ModItems.HELM_BEARING.get());
                         output.accept(ModItems.SWITCH_PISTON.get());
@@ -49,9 +52,10 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.BLUEPRINT_CASING.get());
                         output.accept(ModItems.COPYCAT_FACADE.get());
 
-                        output.accept(ModItems.SUBSPACE_RECYCLER.get());
-
-                        output.accept(ModItems.DUMMY_HEAD.get());
+                        parameters.holders().lookup(Registries.ENCHANTMENT)
+                                .flatMap(enchantments -> enchantments.get(PlayerScaleTimer.SUBSPACE_SEAL))
+                                .ifPresent(seal -> output.accept(
+                                        EnchantedBookItem.createForEnchantment(new EnchantmentInstance(seal, 1))));
                     })
                     .build()
     );

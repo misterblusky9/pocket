@@ -1,0 +1,410 @@
+{
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    16,
+    16
+  ],
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "port": "pocket:block/shrinkray_port",
+    "pump_compression_cannon": "pocket:block/mounted_compression_cannon/pump_compression_cannon",
+    "compression_gun": "pocket:block/mounted_compression_cannon/compression_gun",
+    "levitite_tank": "pocket:block/mounted_compression_cannon/levitite_tank",
+    "particle": "pocket:block/mounted_compression_cannon/pump_compression_cannon"
+  },
+  "elements": [
+    {
+      "name": "Barrel",
+      "from": [
+        3.0,
+        4.0,
+        0.0
+      ],
+      "to": [
+        13.0,
+        14.0,
+        12.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          9.375
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#port",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            2.25,
+            1.75,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "Coil Large",
+      "from": [
+        2.0,
+        3.0,
+        4.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        6.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          9.375
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Coil Large",
+      "from": [
+        2.0,
+        3.0,
+        9.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        11.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          3.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        },
+        "down": {
+          "uv": [
+            2.0,
+            11.0,
+            14.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    },
+    {
+      "name": "Barrel",
+      "from": [
+        3.0,
+        4.0,
+        11.5
+      ],
+      "to": [
+        13.0,
+        14.0,
+        16.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          9.375
+        ]
+      },
+      "faces": {
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#port",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "Coil Large",
+      "from": [
+        1.0,
+        2.0,
+        10.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        12.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          9.0,
+          9.375
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            0.0,
+            0.0,
+            6.0,
+            6.0
+          ],
+          "texture": "#pump_compression_cannon",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            9.0
+          ],
+          "texture": "#levitite_tank"
+        }
+      }
+    }
+  ]
+}

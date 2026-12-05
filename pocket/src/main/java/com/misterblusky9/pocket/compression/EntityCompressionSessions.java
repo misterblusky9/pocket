@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.compression;
 
+import com.misterblusky9.pocket.effect.PlayerScaleTimer;
 import com.misterblusky9.pocket.scale.ScaleLadder;
 import com.misterblusky9.pocket.network.EntityCompressionGlowPayload;
 import com.misterblusky9.pym.api.Pym;
@@ -125,7 +126,10 @@ public final class EntityCompressionSessions {
         BeamSession beam = session.beam;
         if (beam != null) {
             if (beam.expired(holder.level().getGameTime())) return false;
-            if (!session.resizing() && ScaleBounds.same(session.settled, session.goal)) return true;
+            if (!session.resizing() && ScaleBounds.same(session.settled, session.goal)) {
+                if (target instanceof ServerPlayer player) PlayerScaleTimer.inBeam(player);
+                return true;
+            }
             if (!beam.drain(holder)) {
                 holder.displayClientMessage(Component.translatable("pocket.message.no_power"), true);
                 return false;

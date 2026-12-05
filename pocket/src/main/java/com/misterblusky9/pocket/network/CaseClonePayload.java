@@ -1,8 +1,7 @@
 package com.misterblusky9.pocket.network;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.PocketSized;
-import com.misterblusky9.pocket.build.BuildHostBlockEntity;
-import com.misterblusky9.pocket.build.BuildSites;
 import com.misterblusky9.pocket.item.PocketCaseItem;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -27,7 +26,7 @@ public record CaseClonePayload(ItemStack stack, boolean pick) implements CustomP
 
     public static @Nullable ItemStack duplicate(ServerLevel level, ItemStack stack) {
         if (PocketCaseItem.isUnique(stack)) return PocketCaseItem.duplicate(level, stack);
-        return BuildHostBlockEntity.token(stack) != null ? BuildSites.duplicate(level, stack) : null;
+        return Hats.hatItem(stack) ? Hats.get().duplicate(level, stack) : null;
     }
 
     private static final long DISCARD_WINDOW = 200L;
@@ -52,7 +51,7 @@ public record CaseClonePayload(ItemStack stack, boolean pick) implements CustomP
     }
 
     public static @org.jetbrains.annotations.Nullable java.util.UUID token(ItemStack stack) {
-        return stack.getItem() instanceof PocketCaseItem ? PocketCaseItem.token(stack) : BuildHostBlockEntity.token(stack);
+        return stack.getItem() instanceof PocketCaseItem ? PocketCaseItem.token(stack) : Hats.get().token(stack);
     }
 
     public static void discard(ServerPlayer player, java.util.UUID token) {
@@ -60,7 +59,8 @@ public record CaseClonePayload(ItemStack stack, boolean pick) implements CustomP
         Long at = pending == null ? null : pending.remove(token);
         if (at == null || player.serverLevel().getGameTime() - at > DISCARD_WINDOW) return;
         if (pending.isEmpty()) PENDING.remove(player.getUUID());
-        BuildSites.discardClone(player.serverLevel(), token);
+        com.misterblusky9.pocket.build.BuildSites.discardClone(player.serverLevel(), token);
+        Hats.get().discardClone(player.serverLevel(), token);
     }
 
     @Override

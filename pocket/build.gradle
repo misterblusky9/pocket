@@ -26,6 +26,12 @@ sourceSets {
 }
 
 evaluationDependsOn(':pym')
+def hasSuitYourself = findProject(':suit-yourself') != null
+if (hasSuitYourself) evaluationDependsOn(':suit-yourself')
+if (!hasSuitYourself) sourceSets.main.java.exclude('**/compat/suityourself/**')
+
+def withSuitYourself = hasSuitYourself && providers.gradleProperty('withSuitYourself').getOrElse('false') == 'true'
+if (!withSuitYourself) sourceSets.gametest.java.exclude('**/SuitYourselfAdapterGameTests.java')
 
 base {
     archivesName = mod_id
@@ -79,11 +85,17 @@ neoForge {
             gameDirectory = rootProject.file("runs/server")
         }
 
+        cleanServer {
+            server()
+            gameDirectory = rootProject.file("runs/pocket-clean-server")
+            programArguments = ["--nogui"]
+        }
+
         gameTestServer {
             type = "gameTestServer"
             sourceSet = sourceSets.gametest
             gameDirectory = rootProject.file("runs/pocket-gametest")
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'pocket_test'
+            systemProperty 'neoforge.enabledGameTestNamespaces', withSuitYourself ? 'pocket_test,pocket_sy_test' : 'pocket_test'
         }
 
         data {
@@ -120,6 +132,11 @@ neoForge {
         "${pym_mod_id}" {
             sourceSet(project(':pym').sourceSets.main)
         }
+        if (withSuitYourself) {
+            suityourself {
+                sourceSet(project(':suit-yourself').sourceSets.main)
+            }
+        }
         pocketdebug {
             sourceSet(sourceSets.debug)
         }
@@ -149,6 +166,8 @@ tasks.register('extractSimulated', Copy) {
 dependencies {
     implementation project(':pym')
     jarJar(project(':pym'))
+    if (hasSuitYourself) compileOnly project(':suit-yourself')
+    if (withSuitYourself) localRuntime project(':suit-yourself')
 
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") {
         transitive = false
@@ -163,7 +182,7 @@ dependencies {
     compileOnly fileTree(dir: layout.buildDirectory.dir('simulated'), include: '*.jar')
             .builtBy('extractSimulated')
 
-    implementation "maven.modrinth:T9PomCSv:NGuyFOeE"
+    implementation "maven.modrinth:T9PomCSv:fg9dTRz9"
 
     compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"
 
@@ -177,13 +196,15 @@ dependencies {
     compileOnly "maven.modrinth:owo-lib:wbdHEItB"
     compileOnly "net.fabricmc.fabric-api:fabric-api-base:0.4.42+6573ed8c19"
 
-    compileOnly "maven.modrinth:vista_tv:JzmSEK4e"
+    compileOnly "maven.modrinth:vista_tv:2m6jUXnt"
     compileOnly "maven.modrinth:moonlight:yBea1yLM"
 
     compileOnly "maven.modrinth:jade:15.10.6+neoforge"
     localRuntime "maven.modrinth:jade:15.10.6+neoforge"
 
     localRuntime "maven.modrinth:spark:v5qtqRQi"
+
+    compileOnly "maven.modrinth:VeDZqxHa:UFlwCsft"
 }
 
 var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {

@@ -124,6 +124,10 @@ public final class EntityScaleTracker {
         return backend(entity) == Backend.NATIVE_STATIC ? factor(entity) : 1.0D;
     }
 
+    public static double fixedDimensionScale(Entity entity) {
+        return backend(entity) == Backend.UNAVAILABLE ? 1.0D : factor(entity);
+    }
+
     public static double renderScale(Entity entity, float partialTick) {
         return switch (backend(entity)) {
             case PEHKUI -> PehkuiEntityScaling.renderScale(entity, partialTick);

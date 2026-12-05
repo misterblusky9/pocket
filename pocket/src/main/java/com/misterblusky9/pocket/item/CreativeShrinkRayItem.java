@@ -115,18 +115,12 @@ public final class CreativeShrinkRayItem extends ZapperItem implements PriorityI
     public static ScaleBounds limits(TargetingMode mode, Player player) {
         ScaleBounds ray = limits(player);
         if (mode != TargetingMode.ENTITIES) return ray;
-        ScaleBounds personal = DeviceRanges.of(DeviceRanges.Device.PERSONAL_COMPRESSOR);
+        ScaleBounds personal = DeviceRanges.of(DeviceRanges.Device.CREATIVE_PSC);
         return new ScaleBounds(Math.min(ray.min(), personal.min()), personal.max());
     }
 
     public static ScaleBounds limits(ItemStack stack, Player player) {
         return limits(targetingMode(stack), player);
-    }
-
-    public static boolean permits(ItemStack stack, Player player, double scale) {
-        return ScaleBounds.isValid(scale)
-                && (limits(stack, player).contains(scale)
-                        || EntityCompressionTargeting.carriedNearby(player, RANGE, scale));
     }
 
     public static double selectedScale(ItemStack stack, Player player) {
@@ -162,10 +156,14 @@ public final class CreativeShrinkRayItem extends ZapperItem implements PriorityI
         return TargetingMode.byId(stack.getOrDefault(ModDataComponents.SHRINK_RAY_TARGETING.get(), 0));
     }
 
-    public static void setTargetingMode(ItemStack stack, TargetingMode mode, Player player) {
+    public static void setTargetingMode(ItemStack stack, TargetingMode mode) {
         TargetingMode next = mode == null ? TargetingMode.BOTH : mode;
         stack.set(ModDataComponents.SHRINK_RAY_TARGETING.get(), next.ordinal());
-        setSelectedScale(stack, limits(next, player).clamp(selectedScale(stack)));
+    }
+
+    @Override
+    public boolean typesAnyScale() {
+        return true;
     }
 
     @Override
@@ -175,7 +173,7 @@ public final class CreativeShrinkRayItem extends ZapperItem implements PriorityI
 
     @Override
     public boolean permitsSelection(ItemStack stack, Player player, double scale) {
-        return permits(stack, player, scale);
+        return ScaleBounds.isValid(scale);
     }
 
     @Override

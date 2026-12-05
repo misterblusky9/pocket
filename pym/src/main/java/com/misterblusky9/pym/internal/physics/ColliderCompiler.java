@@ -1,6 +1,7 @@
 package com.misterblusky9.pym.internal.physics;
 
 import com.misterblusky9.pym.api.ScaleBounds;
+import com.misterblusky9.pym.internal.compat.toolgun.ToolgunCollision;
 import com.misterblusky9.pym.internal.debug.PymTrace;
 import com.misterblusky9.pym.internal.physics.ColliderGeometry.SectionKey;
 import com.misterblusky9.pym.internal.scale.ScaleState;
@@ -23,7 +24,8 @@ public final class ColliderCompiler {
             CompiledCollider.Mode mode,
             int sourceBoxCount,
             long hashA,
-            long hashB
+            long hashB,
+            boolean collisionOff
     ) {}
 
     private static final class Fingerprint {
@@ -93,8 +95,15 @@ public final class ColliderCompiler {
         CompiledCollider.Mode requestedMode = shape == null
                 ? CompiledCollider.Mode.PRISM_FALLBACK
                 : CompiledCollider.Mode.DETAILED;
+        boolean collisionOff = ToolgunCollision.disabled(subLevel);
         CompiledCollider.GeometryKey key = geometryKey(
-                bodyId, shapeRevision, scale, pivot, bounds, requestedMode);
+                bodyId, shapeRevision, scale, pivot, bounds, requestedMode, collisionOff);
+
+        if (collisionOff) {
+            return new CompiledCollider(
+                    id, generation, key, scale,
+                    pivot.x(), pivot.y(), pivot.z(), Map.of());
+        }
 
         Map<SectionKey, CompiledCollider.Section> sections;
         CompiledCollider.Mode mode = requestedMode;
@@ -117,7 +126,7 @@ public final class ColliderCompiler {
 
         CompiledCollider.GeometryKey finalKey = mode == requestedMode
                 ? key
-                : geometryKey(bodyId, shapeRevision, scale, pivot, bounds, mode);
+                : geometryKey(bodyId, shapeRevision, scale, pivot, bounds, mode, false);
         return new CompiledCollider(
                 id, generation, finalKey, scale,
                 pivot.x(), pivot.y(), pivot.z(), sections);
@@ -155,7 +164,8 @@ public final class ColliderCompiler {
         CompiledCollider.Bounds bounds = boundsFor(subLevel);
         if (pivot == null || bounds == null || !ScaleBounds.isValid(scale)) return null;
         return geometryKey(bodyId, shapeRevision, scale, pivot, bounds,
-                hasShape ? CompiledCollider.Mode.DETAILED : CompiledCollider.Mode.PRISM_FALLBACK);
+                hasShape ? CompiledCollider.Mode.DETAILED : CompiledCollider.Mode.PRISM_FALLBACK,
+                ToolgunCollision.disabled(subLevel));
     }
 
     public static NativeImageKey nativeImageKey(
@@ -208,7 +218,8 @@ public final class ColliderCompiler {
 
         return new NativeImageKey(
                 bodyId, bounds, mode, boxCount,
-                fingerprint.a, fingerprint.b);
+                fingerprint.a, fingerprint.b,
+                ToolgunCollision.disabled(subLevel));
     }
 
     public static CompiledCollider retag(
@@ -252,7 +263,8 @@ public final class ColliderCompiler {
             double scale,
             Vector3dc pivot,
             CompiledCollider.Bounds bounds,
-            CompiledCollider.Mode mode
+            CompiledCollider.Mode mode,
+            boolean collisionOff
     ) {
         double contractionOffset = 1.0D - scale;
         return new CompiledCollider.GeometryKey(
@@ -263,7 +275,8 @@ public final class ColliderCompiler {
                 Double.doubleToLongBits(pivot.y() * contractionOffset),
                 Double.doubleToLongBits(pivot.z() * contractionOffset),
                 bounds,
-                mode);
+                mode,
+                collisionOff);
     }
 
     private static boolean canIncrementallyCompile(
@@ -280,7 +293,8 @@ public final class ColliderCompiler {
                 && old.pivotX() == next.pivotX()
                 && old.pivotY() == next.pivotY()
                 && old.pivotZ() == next.pivotZ()
-                && old.bounds().equals(next.bounds());
+                && old.bounds().equals(next.bounds())
+                && old.collisionOff() == next.collisionOff();
     }
 
     private static Map<SectionKey, CompiledCollider.Section> compileIncremental(

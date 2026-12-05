@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.network;
 
 import com.misterblusky9.pocket.PocketSized;
+import com.misterblusky9.pocket.compression.CompressionGroup;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -22,7 +23,9 @@ public record CompressionSyncPayload(
         boolean release,
         boolean pulse,
         boolean growing,
-        int cellLimit
+        int cellLimit,
+        UUID rootId,
+        int delay
 ) implements CustomPacketPayload {
     public static final Type<CompressionSyncPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "compression_sync")
@@ -42,6 +45,8 @@ public record CompressionSyncPayload(
                         buf.writeBoolean(packet.pulse());
                         buf.writeBoolean(packet.growing());
                         buf.writeVarInt(packet.cellLimit());
+                        buf.writeUUID(packet.rootId() == null ? packet.subLevelId() : packet.rootId());
+                        buf.writeVarInt(packet.delay());
                     },
                     buf -> {
                         UUID subLevelId = buf.readUUID();
@@ -55,6 +60,8 @@ public record CompressionSyncPayload(
                                 buf.readBoolean(),
                                 buf.readBoolean(),
                                 buf.readBoolean(),
+                                buf.readVarInt(),
+                                buf.readUUID(),
                                 buf.readVarInt()
                         );
                     }
@@ -64,59 +71,61 @@ public record CompressionSyncPayload(
     public Type<CompressionSyncPayload> type() { return TYPE; }
 
     public static void sendBegin(
-            ServerSubLevel subLevel,
+            CompressionGroup group,
             ServerPlayer source,
-            BlockPos hitLocalPos,
             int acquireTicks,
             boolean beam,
             boolean growing,
             int cellLimit
     ) {
-        if (subLevel == null || subLevel.getUniqueId() == null) return;
-        if (!(subLevel.getLevel() instanceof ServerLevel level)) return;
-
-        PacketDistributor.sendToPlayersInDimension(level, new CompressionSyncPayload(
-                subLevel.getUniqueId(),
-                source == null ? null : source.getUUID(),
-                hitLocalPos,
-                acquireTicks,
-                beam,
-                false,
-                false,
-                growing,
-                cellLimit
-        ));
+        sendBegin(group, source == null ? null : source.getUUID(), acquireTicks, beam, growing, cellLimit);
     }
 
-    public static void sendMachineBegin(
-            ServerSubLevel subLevel,
-            BlockPos originLocalPos,
-            int acquireTicks,
-            boolean growing
-    ) {
-        sendBegin(subLevel, null, originLocalPos, acquireTicks, true, growing, 0);
+    public static void sendMachineBegin(CompressionGroup group, int acquireTicks, boolean growing) {
+        sendBegin(group, (UUID) null, acquireTicks, true, growing, 0);
     }
 
-    public static void sendSourcedBegin(
-            ServerSubLevel subLevel,
+    public static void sendSourcedBegin(CompressionGroup group, UUID sourceId, int acquireTicks, boolean growing) {
+        sendBegin(group, sourceId, acquireTicks, true, growing, 0);
+    }
+
+    private static void sendBegin(
+            CompressionGroup group,
             UUID sourceId,
-            BlockPos hitLocalPos,
             int acquireTicks,
-            boolean growing
+            boolean beam,
+            boolean growing,
+            int cellLimit
     ) {
-        if (subLevel == null || subLevel.getUniqueId() == null) return;
-        if (!(subLevel.getLevel() instanceof ServerLevel level)) return;
+        if (group == null || group.rootId() == null) return;
+        if (!(group.root().getLevel() instanceof ServerLevel level)) return;
 
-        PacketDistributor.sendToPlayersInDimension(level, new CompressionSyncPayload(
-                subLevel.getUniqueId(), sourceId, hitLocalPos, acquireTicks, true, false, false, growing, 0
-        ));
+        UUID root = group.rootId();
+        for (CompressionGroup.Member member : group.members()) {
+            UUID id = member.subLevel().getUniqueId();
+            if (id == null) continue;
+            int delay = Math.min(Math.max(0, acquireTicks - 1), Math.round(member.lead() * acquireTicks));
+            PacketDistributor.sendToPlayersInDimension(level, new CompressionSyncPayload(
+                    id,
+                    sourceId,
+                    member.seed(),
+                    acquireTicks,
+                    beam,
+                    false,
+                    false,
+                    growing,
+                    cellLimit,
+                    root,
+                    delay
+            ));
+        }
     }
 
     public static void sendPulse(ServerSubLevel subLevel, UUID holder) {
         if (subLevel == null || subLevel.getUniqueId() == null) return;
         if (!(subLevel.getLevel() instanceof ServerLevel level)) return;
         PacketDistributor.sendToPlayersInDimension(level, new CompressionSyncPayload(
-                subLevel.getUniqueId(), holder, BlockPos.ZERO, 0, false, false, true, false, 0
+                subLevel.getUniqueId(), holder, BlockPos.ZERO, 0, false, false, true, false, 0, null, 0
         ));
     }
 
@@ -129,7 +138,7 @@ public record CompressionSyncPayload(
     public static void sendRelease(ServerLevel level, UUID subLevelId) {
         if (level == null || subLevelId == null) return;
         PacketDistributor.sendToPlayersInDimension(level, new CompressionSyncPayload(
-                subLevelId, null, BlockPos.ZERO, 0, false, true, false, false, 0
+                subLevelId, null, BlockPos.ZERO, 0, false, true, false, false, 0, null, 0
         ));
     }
 }

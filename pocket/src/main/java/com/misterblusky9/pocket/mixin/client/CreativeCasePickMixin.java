@@ -1,8 +1,8 @@
 package com.misterblusky9.pocket.mixin.client;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
-import com.misterblusky9.pocket.build.BuildHostBlockEntity;
 import com.misterblusky9.pocket.client.CaseCloning;
 import com.misterblusky9.pocket.item.PocketCaseItem;
 import net.minecraft.client.Minecraft;
@@ -27,12 +27,12 @@ public abstract class CreativeCasePickMixin {
     ) {
         ItemStack picked = original.call(entity, hit);
         if (picked == null) return null;
-        boolean hat = BuildHostBlockEntity.token(picked) != null;
+        boolean hat = Hats.hatItem(picked);
         if (!hat && !PocketCaseItem.isUnique(picked)) return picked;
         if (player != null && player.hasInfiniteMaterials()) {
             CaseCloning.pick(picked);
             return null;
         }
-        return hat ? BuildHostBlockEntity.plain(picked) : new ItemStack(PocketCaseItem.containerItem(picked));
+        return hat ? Hats.get().plain(picked) : new ItemStack(PocketCaseItem.containerItem(picked));
     }
 }

@@ -5,25 +5,31 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.misterblusky9.pocket.item.PocketContainer;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.block.model.BakedQuad;
 import net.minecraft.client.renderer.entity.ItemRenderer;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.resources.model.BakedModel;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.ItemStack;
+import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.model.data.ModelData;
 import org.joml.Matrix4f;
 
+import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
  * The Creative Case uses exactly one model JSON. Its #15 quads are passed to
- * RenderType.endPortal() and omitted from the ordinary textured-quad pass.
+ * RenderType.endPortal() (or a shader-pack-safe textured fallback) and
+ * omitted from the ordinary textured-quad pass.
  * Their geometry and UVs come from that same baked model, not a second shell
  * JSON or hardcoded positions. The portal is drawn on the inward-facing side.
  */
@@ -31,6 +37,8 @@ public final class CreativeCasePortal {
     // The #15 atlas entry in creative_pocket_case.json is a dedicated marker.
     private static final ResourceLocation PORTAL_MARKER =
             ResourceLocation.withDefaultNamespace("block/obsidian");
+    private static final ResourceLocation VOID_TEXTURE =
+            ResourceLocation.withDefaultNamespace("textures/environment/end_sky.png");
     public static final double GROUND_DROP = 2.0D / 16.0D;
     private static BakedModel cachedModel;
     private static List<BakedQuad> shellQuads = List.of();
@@ -73,21 +81,66 @@ public final class CreativeCasePortal {
         poses.pushPose();
         poses.translate(-0.5D, -0.5D, -0.5D);
         Matrix4f matrix = poses.last().pose();
-        VertexConsumer portal = buffers.getBuffer(RenderType.endPortal());
+        boolean fallback = IrisState.shaderPackActive();
+        VertexConsumer portal = buffers.getBuffer(fallback
+                ? RenderType.entitySolid(VOID_TEXTURE) : RenderType.endPortal());
         for (BakedQuad quad : portalQuads) {
             int[] data = quad.getVertices();
             if (data.length % 4 != 0) continue;
             int stride = data.length / 4;
-            if (stride < 3) continue;
+            if (stride < (fallback ? 6 : 3)) continue;
+            TextureAtlasSprite sprite = quad.getSprite();
+            Direction face = quad.getDirection();
             // JSON cuboid faces are outward-wound; reveal their inside surface.
             for (int v = 3; v >= 0; v--) {
                 int offset = v * stride;
-                portal.addVertex(matrix, Float.intBitsToFloat(data[offset]),
+                VertexConsumer vertex = portal.addVertex(matrix, Float.intBitsToFloat(data[offset]),
                         Float.intBitsToFloat(data[offset + 1]),
                         Float.intBitsToFloat(data[offset + 2]));
+                if (fallback) {
+                    float u = (Float.intBitsToFloat(data[offset + 4]) - sprite.getU0())
+                            / (sprite.getU1() - sprite.getU0());
+                    float t = (Float.intBitsToFloat(data[offset + 5]) - sprite.getV0())
+                            / (sprite.getV1() - sprite.getV0());
+                    vertex.setColor(255, 255, 255, 255).setUv(u, t)
+                            .setOverlay(OverlayTexture.NO_OVERLAY)
+                            .setLight(LightTexture.FULL_BRIGHT)
+                            .setNormal(poses.last(), -face.getStepX(), -face.getStepY(), -face.getStepZ());
+                }
             }
         }
         poses.popPose();
+    }
+
+    private static final class IrisState {
+        private static final boolean INSTALLED = ModList.get().isLoaded("iris");
+        private static final Method GET_INSTANCE;
+        private static final Method IS_SHADER_PACK_IN_USE;
+
+        static {
+            Method instance = null;
+            Method active = null;
+            if (INSTALLED) {
+                try {
+                    Class<?> api = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                    instance = api.getMethod("getInstance");
+                    active = api.getMethod("isShaderPackInUse");
+                } catch (ReflectiveOperationException | LinkageError ignored) {
+                }
+            }
+            GET_INSTANCE = instance;
+            IS_SHADER_PACK_IN_USE = active;
+        }
+
+        private static boolean shaderPackActive() {
+            if (!INSTALLED) return false;
+            if (GET_INSTANCE == null || IS_SHADER_PACK_IN_USE == null) return true;
+            try {
+                return Boolean.TRUE.equals(IS_SHADER_PACK_IN_USE.invoke(GET_INSTANCE.invoke(null)));
+            } catch (ReflectiveOperationException | LinkageError ignored) {
+                return true;
+            }
+        }
     }
 
     private static BakedModel itemModel() {

@@ -15,6 +15,7 @@ public final class BeamSession {
     public record Pace(int baseTicks, float growth, int finalStepExtra) {
         public static final Pace HELD_BEAM = new Pace(14, 0.85F, 22);
         public static final Pace STATIC_COMPRESSOR = new Pace(40, 0.85F, 40);
+        public static final Pace COMPRESSOR_CORE = new Pace(24, 0.6F, 30);
 
         public int delay(int completedSteps, boolean finalStep) {
             int base = Math.round(this.baseTicks * (1.0F + completedSteps * this.growth));

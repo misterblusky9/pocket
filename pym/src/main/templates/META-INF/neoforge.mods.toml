@@ -31,6 +31,9 @@ config="pym.simulatedcoasters.mixins.json"
 config="pym.simurail.mixins.json"
 
 [[mixins]]
+config="pym.loconautics.mixins.json"
+
+[[mixins]]
 config="pym.electroenergetics.mixins.json"
 
 [[mixins]]
@@ -44,6 +47,9 @@ config="pym.aeroworks.mixins.json"
 
 [[mixins]]
 config="pym.offroad.mixins.json"
+
+[[mixins]]
+config="pym.tracks.mixins.json"
 
 [[mixins]]
 config="pym.bits_n_tracks.mixins.json"
@@ -179,6 +185,13 @@ side="BOTH"
 modId="aero_no_horizon"
 type="optional"
 versionRange="[1.0.4,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.${mod_id}]]
+modId="tracks"
+type="optional"
+versionRange="*"
 ordering="AFTER"
 side="BOTH"
 

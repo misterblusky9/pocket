@@ -1,8 +1,8 @@
 package com.misterblusky9.pocket.mixin.sable;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.misterblusky9.pocket.block.ModBlocks;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
 import com.misterblusky9.pocket.compat.simulated.WeldMergeMigration;
 import dev.ryanhcode.sable.api.SubLevelAssemblyHelper;
@@ -24,7 +24,7 @@ public abstract class SubLevelAssemblyWeldMoveMixin {
     ) {
         List<BlockPos> movable = new ArrayList<>();
         for (BlockPos pos : blocks) {
-            if (!level.getBlockState(pos).is(ModBlocks.POCKET_DUMMY.get())) movable.add(pos);
+            if (!Hats.get().isDummy(level.getBlockState(pos))) movable.add(pos);
         }
         if (movable.isEmpty()) return;
         CrossScaleWelds.beginAssemblyMove();

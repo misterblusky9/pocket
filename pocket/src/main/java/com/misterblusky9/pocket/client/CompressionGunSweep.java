@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.client;
 
 import com.misterblusky9.pocket.PocketSized;
+import com.misterblusky9.pocket.block.MountedCompressionCannonBaseBlockEntity;
 import com.misterblusky9.pocket.item.CompressionGunItem;
 import com.mojang.blaze3d.platform.GlStateManager;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -23,6 +24,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -48,6 +50,10 @@ final class CompressionGunSweep {
     }
 
     static final Geometry GUN = new Geometry(geometry("item"), geometry("cog"), 0.5F);
+    static final Geometry CANNON = new Geometry(cannonGeometry("base"), cannonGeometry("base"), 1.0F);
+    private static final ResourceLocation CANNON_MIDDLE = cannonGeometry("barrel_middle");
+    private static final ResourceLocation CANNON_NOSE = cannonGeometry("barrel_nose");
+    private static final float CANNON_LENS_HOUSING_Z = 17.0F;
     private static final float FACE_OFFSET = 0.0018F;
 
     private static final float SEALED_STRAIN = 0.55F;
@@ -82,7 +88,53 @@ final class CompressionGunSweep {
                 }
             };
 
+    private record CannonMeshes(Part lens, Part base, Part middle, Part nose) {
+        private void close() {
+            this.lens.close();
+            this.base.close();
+            this.middle.close();
+            this.nose.close();
+        }
+    }
+
+    private static @Nullable BakedModel cannonKey;
+    private static @Nullable CannonMeshes cannonMeshes;
+
     private CompressionGunSweep() {}
+
+    private static ResourceLocation cannonGeometry(String name) {
+        return ResourceLocation.fromNamespaceAndPath(
+                PocketSized.MOD_ID, "models/block/mounted_compression_cannon/" + name + ".json");
+    }
+
+    private static @Nullable CannonMeshes cannonMeshes(BakedModel key) {
+        if (key == cannonKey) return cannonMeshes;
+        if (cannonMeshes != null) cannonMeshes.close();
+        cannonKey = key;
+        cannonMeshes = buildCannon();
+        return cannonMeshes;
+    }
+
+    private static @Nullable CannonMeshes buildCannon() {
+        List<BlockElement> lens = new ArrayList<>();
+        List<BlockElement> body = new ArrayList<>();
+        for (BlockElement element : elements(CANNON.body())) {
+            boolean housing = Math.min(element.from.z(), element.to.z()) >= CANNON_LENS_HOUSING_Z
+                    && element.rotation != null
+                    && element.rotation.axis() == Direction.Axis.Z
+                    && element.rotation.angle() != 0.0F;
+            (housing ? lens : body).add(element);
+        }
+        List<Cell> bodyCells = cells(body, CANNON.cell());
+        if (bodyCells.isEmpty()) return null;
+        float lensPlane = MountedCompressionCannonBaseBlockEntity.LENS_DEPTH;
+        ToDoubleFunction<Vector3f> forward = center -> Math.max(0.0F, lensPlane - center.z);
+        return new CannonMeshes(
+                new Part(cells(lens, CANNON.cell()), center -> 0.0F),
+                new Part(bodyCells, forward),
+                new Part(cells(elements(CANNON_MIDDLE), CANNON.cell()), forward),
+                new Part(cells(elements(CANNON_NOSE), CANNON.cell()), forward));
+    }
 
     private static ResourceLocation geometry(String name) {
         return ResourceLocation.fromNamespaceAndPath(
@@ -164,6 +216,81 @@ final class CompressionGunSweep {
         if (meshes == null) return;
         float frontWidth = geometry.frontWidth();
 
+        begin(shader, buffers, frontWidth, front >= meshes.radius(), growing, renderTicks);
+
+        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ms.last().pose());
+        if (front > 0.0F) {
+            set(shader, "FrontDistance", front);
+            meshes.body().draw(shader, modelView, projection);
+        }
+
+        if (source > 0.0F) {
+            set(shader, "FrontDistance", source);
+            ms.pushPose();
+            spinCog.accept(ms);
+            meshes.cog().draw(shader, new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ms.last().pose()), projection);
+            ms.popPose();
+        }
+
+        end();
+    }
+
+    static void renderCannon(
+            BakedModel key,
+            float source,
+            float front,
+            float length,
+            int barrels,
+            boolean growing,
+            float renderTicks,
+            PoseStack ms,
+            MultiBufferSource buffers
+    ) {
+        if (!(source > 0.0F || front > 0.0F)) return;
+
+        ShaderInstance shader = PocketShaders.compressionField();
+        if (shader == null) return;
+
+        CannonMeshes meshes = cannonMeshes(key);
+        if (meshes == null) return;
+
+        begin(shader, buffers, CANNON.frontWidth(), front >= length, growing, renderTicks);
+
+        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
+        if (source > 0.0F) {
+            set(shader, "FrontDistance", source);
+            meshes.lens().draw(shader, modelView(ms), projection);
+        }
+        if (front > 0.0F) {
+            set(shader, "FrontDistance", front);
+            meshes.base().draw(shader, modelView(ms), projection);
+        }
+        for (int i = 1; i <= barrels; i++) {
+            float local = front - i;
+            if (local <= 0.0F) break;
+            ms.pushPose();
+            ms.translate(0.0F, 0.0F, -i);
+            set(shader, "FrontDistance", local);
+            (i == barrels ? meshes.nose() : meshes.middle()).draw(shader, modelView(ms), projection);
+            ms.popPose();
+        }
+
+        end();
+    }
+
+    private static Matrix4f modelView(PoseStack ms) {
+        return new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ms.last().pose());
+    }
+
+    private static void begin(
+            ShaderInstance shader,
+            MultiBufferSource buffers,
+            float frontWidth,
+            boolean fired,
+            boolean growing,
+            float renderTicks
+    ) {
         if (buffers instanceof MultiBufferSource.BufferSource batched) batched.endBatch();
 
         float[] sheenColour = growing ? GROW_SHEEN : SHRINK_SHEEN;
@@ -174,7 +301,7 @@ final class CompressionGunSweep {
         set(shader, "PulseRadius", -1000.0F);
         set(shader, "PulseWidth", 1.0F);
         set(shader, "PulseCell", 1.0F);
-        set(shader, "Strain", strain(front >= meshes.radius(), renderTicks));
+        set(shader, "Strain", strain(fired, renderTicks));
         set(shader, "ShimmerTime", renderTicks);
         set(shader, "Halted", 0.0F);
 
@@ -193,22 +320,9 @@ final class CompressionGunSweep {
         RenderSystem.depthMask(false);
         RenderSystem.polygonOffset(-1.0F, -10.0F);
         RenderSystem.enablePolygonOffset();
+    }
 
-        Matrix4f projection = new Matrix4f(RenderSystem.getProjectionMatrix());
-        Matrix4f modelView = new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ms.last().pose());
-        if (front > 0.0F) {
-            set(shader, "FrontDistance", front);
-            meshes.body().draw(shader, modelView, projection);
-        }
-
-        if (source > 0.0F) {
-            set(shader, "FrontDistance", source);
-            ms.pushPose();
-            spinCog.accept(ms);
-            meshes.cog().draw(shader, new Matrix4f(RenderSystem.getModelViewMatrix()).mul(ms.last().pose()), projection);
-            ms.popPose();
-        }
-
+    private static void end() {
         RenderSystem.disablePolygonOffset();
         RenderSystem.polygonOffset(0.0F, 0.0F);
         RenderSystem.depthMask(true);

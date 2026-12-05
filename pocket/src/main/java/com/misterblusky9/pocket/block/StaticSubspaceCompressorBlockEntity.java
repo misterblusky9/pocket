@@ -30,7 +30,6 @@ public final class StaticSubspaceCompressorBlockEntity extends KineticBlockEntit
         implements MachineBeamDriver.Host {
     public static final int MAX_SIGNAL = 15;
 
-    private static final int CHARGE_TICKS = 30;
     private static final int ACQUIRE_SLOWDOWN = 3;
     private static final double TRANSITION_SPEED_FACTOR = 0.35D;
 
@@ -119,11 +118,6 @@ public final class StaticSubspaceCompressorBlockEntity extends KineticBlockEntit
         return this.signal;
     }
 
-    private int redstoneSignal() {
-        if (this.level == null) return 0;
-        return Math.max(0, Math.min(MAX_SIGNAL, this.level.getBestNeighborSignal(this.worldPosition)));
-    }
-
     public boolean shouldCast() {
         return this.powered;
     }
@@ -132,30 +126,11 @@ public final class StaticSubspaceCompressorBlockEntity extends KineticBlockEntit
     public void tick() {
         if (this.level == null) return;
 
-        this.signal = redstoneSignal();
-        this.powered = this.signal > 0
-                && isSpeedRequirementFulfilled()
-                && Math.abs(getSpeed()) > 0.0F;
+        this.signal = 0;
+        this.powered = false;
 
         super.tick();
-        if (!(this.level instanceof ServerLevel level)) return;
-
-        if (!this.powered) {
-            reset(true);
-            return;
-        }
-
-        if (Pym.resize().driversSuspended(this.driver.targetId(), level.getGameTime())) {
-            reset(false);
-            return;
-        }
-
-        if (this.chargeAge < CHARGE_TICKS) {
-            this.chargeAge++;
-            return;
-        }
-
-        if (!this.driver.tick(level)) reset(false);
+        if (this.level instanceof ServerLevel) reset(true);
     }
 
     private void reset(boolean releaseVisuals) {
@@ -199,7 +174,7 @@ public final class StaticSubspaceCompressorBlockEntity extends KineticBlockEntit
 
     @Override
     public ScaleBounds bounds() {
-        return DeviceRanges.of(DeviceRanges.Device.COMPRESSORS);
+        return DeviceRanges.of(DeviceRanges.Device.STATIC_COMPRESSOR);
     }
 
     @Override

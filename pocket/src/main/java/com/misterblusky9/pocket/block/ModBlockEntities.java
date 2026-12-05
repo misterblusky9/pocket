@@ -39,6 +39,15 @@ public final class ModBlockEntities {
                     ).build(null)
             );
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SubspaceCompressorCoreBlockEntity>>
+            SUBSPACE_COMPRESSOR_CORE = BLOCK_ENTITIES.register(
+                    "subspace_compressor_core",
+                    () -> BlockEntityType.Builder.of(
+                            SubspaceCompressorCoreBlockEntity::new,
+                            ModBlocks.SUBSPACE_COMPRESSOR_CORE.get()
+                    ).build(null)
+            );
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SwitchBearingBlockEntity>>
             SWITCH_BEARING = BLOCK_ENTITIES.register(
                     "switch_bearing",
@@ -93,7 +102,6 @@ public final class ModBlockEntities {
                     ).build(null)
             );
 
-
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.simibubi.create.content.kinetics.base.KineticBlockEntity>>
             BLUEPRINT_ENCASED_SHAFT = BLOCK_ENTITIES.register("blueprint_encased_shaft",
                     () -> BlockEntityType.Builder.of(
@@ -115,15 +123,23 @@ public final class ModBlockEntities {
                                     ModBlockEntities.BLUEPRINT_ENCASED_LARGE_COGWHEEL.get(), pos, state),
                             ModBlocks.BLUEPRINT_ENCASED_LARGE_COGWHEEL.get()).build(null));
 
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HatStandBlockEntity>>
-            HAT_STAND = BLOCK_ENTITIES.register("hat_stand",
-                    () -> BlockEntityType.Builder.of(HatStandBlockEntity::new,
-                            ModBlocks.HAT_STAND.get(), ModBlocks.TALL_HAT_STAND.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MountedCompressionCannonBaseBlockEntity>>
+            MOUNTED_COMPRESSION_CANNON_BASE = BLOCK_ENTITIES.register("mounted_compression_cannon_base",
+                    () -> BlockEntityType.Builder.of(
+                            MountedCompressionCannonBaseBlockEntity::new,
+                            ModBlocks.MOUNTED_COMPRESSION_CANNON_BASE.get()).build(null));
 
-    static {
-        BLOCK_ENTITIES.addAlias(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(
-                com.misterblusky9.pocket.PocketSized.MOD_ID, "hatters_stand"), HAT_STAND.getId());
-    }
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShrinkpadBlockEntity>>
+            SHRINKPAD = BLOCK_ENTITIES.register("shrinkpad",
+                    () -> BlockEntityType.Builder.of(
+                            ShrinkpadBlockEntity::new,
+                            ModBlocks.SHRINKPAD.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShrinkrayControlsBlockEntity>>
+            SHRINKRAY_CONTROLS = BLOCK_ENTITIES.register("shrinkray_controls",
+                    () -> BlockEntityType.Builder.of(
+                            ShrinkrayControlsBlockEntity::new,
+                            ModBlocks.SHRINKRAY_CONTROLS.get()).build(null));
 
     private ModBlockEntities() {}
 }

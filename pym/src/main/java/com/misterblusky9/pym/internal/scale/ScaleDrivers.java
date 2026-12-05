@@ -50,6 +50,20 @@ public final class ScaleDrivers {
         return false;
     }
 
+    public static boolean driven(ServerSubLevel subLevel, long now) {
+        if (subLevel == null || subLevel.isRemoved() || subLevel.getUniqueId() == null) return false;
+        Lease lease = EXTERNAL.get(subLevel.getUniqueId());
+        if (lease != null && !lease.driver.isRemoved() && now <= lease.until) return true;
+        ScaleRecord record = ScaleState.recordOf(subLevel.getUniqueId());
+        double from = record == null ? ScaleState.getServerScale(subLevel) : record.target();
+        for (BlockEntitySubLevelActor actor : subLevel.getPlot().getBlockEntityActors()) {
+            if (!(actor instanceof ScaleDriver driver) || driver.isRemoved()) continue;
+            double wanted = driver.commandedScale();
+            if (Double.isFinite(wanted) && !ScaleBounds.same(wanted, from)) return true;
+        }
+        return false;
+    }
+
     public static void forget(UUID id) {
         if (id == null) return;
         EXTERNAL.remove(id);

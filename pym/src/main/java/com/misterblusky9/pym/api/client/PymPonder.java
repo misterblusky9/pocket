@@ -20,6 +20,7 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.DoubleUnaryOperator;
 
 public final class PymPonder {
     public static void scaleSection(
@@ -29,7 +30,19 @@ public final class PymPonder {
             double scale,
             int ticks
     ) {
+        scaleSection(scene, section, pivot, scale, ticks, DoubleUnaryOperator.identity());
+    }
+
+    public static void scaleSection(
+            SceneBuilder scene,
+            ElementLink<WorldSectionElement> section,
+            Vec3 pivot,
+            double scale,
+            int ticks,
+            DoubleUnaryOperator easing
+    ) {
         Objects.requireNonNull(scene);
+        Objects.requireNonNull(easing);
         Objects.requireNonNull(section);
         Objects.requireNonNull(pivot);
         validate(scale, ticks);
@@ -54,7 +67,7 @@ public final class PymPonder {
             public void tick(PonderScene context) {
                 super.tick(context);
                 if (target == null) return;
-                double progress = ticks == 0 ? 1.0D : (ticks - remainingTicks) / (double) ticks;
+                double progress = ticks == 0 ? 1.0D : easing.applyAsDouble((ticks - remainingTicks) / (double) ticks);
                 double current = initial + (scale - initial) * progress;
                 target.pym$setScale(current, ticks == 0);
             }
@@ -143,12 +156,17 @@ public final class PymPonder {
         }
 
         public ScaleGroup scaleTo(double target, int ticks) {
+            return scaleTo(target, ticks, DoubleUnaryOperator.identity());
+        }
+
+        public ScaleGroup scaleTo(double target, int ticks, DoubleUnaryOperator easing) {
+            Objects.requireNonNull(easing);
             validate(target, ticks);
             if (target > Float.MAX_VALUE || target < Float.MIN_VALUE) {
                 throw new IllegalArgumentException("Ponder group scale is not representable as a float");
             }
             scene.addInstruction(new GroupScaleInstruction(
-                    this, List.copyOf(sections), List.copyOf(entities), List.copyOf(areas), target, ticks));
+                    this, List.copyOf(sections), List.copyOf(entities), List.copyOf(areas), target, ticks, easing));
             return this;
         }
     }
@@ -165,6 +183,7 @@ public final class PymPonder {
         private final List<ElementLink<EntityElement>> entities;
         private final List<EntityArea> areas;
         private final double target;
+        private final DoubleUnaryOperator easing;
         private final List<SectionOrigin> sectionOrigins = new ArrayList<>();
         private final List<EntityOrigin> entityOrigins = new ArrayList<>();
         private double start;
@@ -175,7 +194,8 @@ public final class PymPonder {
                 List<ElementLink<EntityElement>> entities,
                 List<EntityArea> areas,
                 double target,
-                int ticks
+                int ticks,
+                DoubleUnaryOperator easing
         ) {
             super(false, ticks);
             this.group = group;
@@ -183,6 +203,7 @@ public final class PymPonder {
             this.entities = entities;
             this.areas = areas;
             this.target = target;
+            this.easing = easing;
         }
 
         @Override
@@ -231,7 +252,7 @@ public final class PymPonder {
             super.tick(context);
             double progress = totalTicks <= 1
                     ? 1.0D
-                    : (totalTicks - 1 - remainingTicks) / (double) (totalTicks - 1);
+                    : easing.applyAsDouble((totalTicks - 1 - remainingTicks) / (double) (totalTicks - 1));
             double factor = start + (target - start) * progress;
             double ratio = factor / start;
             group.factor = factor;

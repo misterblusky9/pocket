@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "pocket:block/subspace_compressor_core/block"
+    },
+    "facing=east": {
+      "model": "pocket:block/subspace_compressor_core/block",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "pocket:block/subspace_compressor_core/block",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "pocket:block/subspace_compressor_core/block",
+      "y": 270
+    }
+  }
+}

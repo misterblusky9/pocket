@@ -7,6 +7,14 @@
     {
       "type": "single",
       "resource": "pocket:fluid/pearlescent_levitite_blend_flow"
+    },
+    {
+      "type": "single",
+      "resource": "pocket:fluid/warped_blend_still"
+    },
+    {
+      "type": "single",
+      "resource": "pocket:fluid/warped_blend_flow"
     }
   ]
 }

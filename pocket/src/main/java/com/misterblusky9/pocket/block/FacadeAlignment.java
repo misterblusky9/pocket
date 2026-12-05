@@ -1,7 +1,6 @@
 package com.misterblusky9.pocket.block;
 
-import com.misterblusky9.pocket.build.BuildSites;
-import com.misterblusky9.pocket.build.CarriedBuilds;
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.scale.CompressionStage;
 import com.misterblusky9.pocket.network.FacadeAlignmentSyncPayload;
 import com.misterblusky9.pocket.item.ToolPermissions;
@@ -84,8 +83,7 @@ public final class FacadeAlignment {
     }
 
     public static double tilingScale(ServerSubLevel craft) {
-        if (BuildSites.isAttached(craft) || CarriedBuilds.isHat(craft)
-                || craft.getLevel().getBlockState(craft.getPlot().getCenterBlock()).is(ModBlocks.POCKET_DUMMY.get()))
+        if (Hats.isHat(craft) || Hats.isHatPlot(craft))
             return CompressionStage.SIXTEENTH.scale();
         return Pym.scale().settled(craft);
     }

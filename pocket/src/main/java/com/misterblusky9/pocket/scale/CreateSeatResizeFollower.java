@@ -40,6 +40,7 @@ final class CreateSeatResizeFollower implements ResizeFollower {
         Set<Entity> found = new LinkedHashSet<>();
         for (Entity entity : level.getEntities((Entity) null, search,
                 candidate -> candidate != null && candidate.isAlive() && !candidate.isSpectator())) {
+            if (RiderBeams.needsOwnBeam(entity, driver)) continue;
             if (Pym.entities().supports(entity) && seatSubLevel(entity) == subLevel) found.add(entity);
         }
         return found;
@@ -52,7 +53,7 @@ final class CreateSeatResizeFollower implements ResizeFollower {
                 : ScaleBounds.ANY;
     }
 
-    private static ServerSubLevel seatSubLevel(Entity passenger) {
+    static ServerSubLevel seatSubLevel(Entity passenger) {
         Entity vehicle = passenger == null ? null : passenger.getVehicle();
         if (vehicle == null || !isCreateSeatRide(passenger, vehicle)) return null;
 

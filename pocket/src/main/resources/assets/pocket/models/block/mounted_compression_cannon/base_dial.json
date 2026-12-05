@@ -1,0 +1,98 @@
+{
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    16,
+    16
+  ],
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "gauge": "pocket:block/mounted_compression_cannon/gauge",
+    "particle": "pocket:block/mounted_compression_cannon/gauge"
+  },
+  "elements": [
+    {
+      "name": "GaugeDial",
+      "from": [
+        0.22309,
+        5.99566,
+        5.9375
+      ],
+      "to": [
+        0.74809,
+        6.74566,
+        9.6875
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.02763,
+          7.06441,
+          8.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            15.5,
+            4.0,
+            16.0,
+            4.5
+          ],
+          "texture": "#gauge",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            13.5,
+            4.0,
+            14.0,
+            4.5
+          ],
+          "texture": "#gauge",
+          "rotation": 180
+        },
+        "east": {
+          "uv": [
+            13.5,
+            4.0,
+            16.0,
+            4.5
+          ],
+          "texture": "#gauge"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            4.0,
+            16.0,
+            4.5
+          ],
+          "texture": "#gauge",
+          "rotation": 180
+        },
+        "up": {
+          "uv": [
+            13.5,
+            4.0,
+            16.0,
+            4.5
+          ],
+          "texture": "#gauge",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            13.5,
+            4.0,
+            16.0,
+            4.5
+          ],
+          "texture": "#gauge",
+          "rotation": 90
+        }
+      }
+    }
+  ]
+}

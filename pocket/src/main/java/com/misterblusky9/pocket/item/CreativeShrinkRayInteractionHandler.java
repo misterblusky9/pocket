@@ -53,7 +53,7 @@ public final class CreativeShrinkRayInteractionHandler {
             ItemStack ray,
             double scale
     ) {
-        if (!CreativeShrinkRayItem.permits(ray, player, scale)) return;
+        if (!ScaleBounds.isValid(scale)) return;
         if (ScaleBounds.same(CreativeShrinkRayItem.selectedScale(ray), scale)) return;
         CreativeShrinkRayItem.setSelectedScale(ray, scale);
         if (player.level().isClientSide) {

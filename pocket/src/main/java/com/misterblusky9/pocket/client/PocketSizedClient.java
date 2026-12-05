@@ -48,7 +48,11 @@ public final class PocketSizedClient {
         FlexibleCouplingRenderer.init();
         CopycatFacadePartials.init();
         BlueprintCasingModel.init();
+        ShrinkpadModel.init();
         BlueprintEncasingClient.init();
+        ShrinkrayControlsRenderer.init();
+        SubspaceCompressorCoreRenderer.init();
+        MountedCompressionCannonBaseRenderer.init();
         SubspaceHarnessClient.init();
         HelmBearingHandler.register();
         FlexibleShaftItemHandler.register();
@@ -56,23 +60,20 @@ public final class PocketSizedClient {
         modBus.addListener(BlueprintEncasingClient::registerVisuals);
         modBus.addListener(PocketPackageModels::register);
         modBus.addListener(PocketItemTooltips::register);
+        ScaleTimerEffectClient.register(modBus);
         modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) -> event.register(
                 com.misterblusky9.pocket.item.ModMenus.LOST_AND_FOUND.get(), LostAndFoundScreen::new));
         modBus.addListener(PocketItemProperties::register);
-        modBus.addListener((net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent event) ->
-                event.registerItem(new com.simibubi.create.content.equipment.armor.CardboardArmorStealthOverlay(),
-                        com.misterblusky9.pocket.item.ModItems.SKULL_CAP.get()));
         if (ModList.get().isLoaded("curios")) modBus.addListener(CuriosCompressorRenderer::register);
-        if (com.misterblusky9.pocket.compat.WornHats.ACCESSORIES) modBus.addListener(com.misterblusky9.pocket.compat.accessories.AccessoriesRenderers::register);
+        if (com.misterblusky9.pocket.compat.AccessorySlots.ACCESSORIES) modBus.addListener(com.misterblusky9.pocket.compat.accessories.AccessoriesRenderers::register);
         modBus.addListener(TheMoonPackageRenderer::register);
         modBus.addListener(PocketShaders::register);
         modBus.addListener(HotGlueParticle::register);
-        modBus.addListener(SpinIndicatorParticle::register);
         modBus.addListener(PortableSubspaceCompressorRenderer::register);
         modBus.addListener(StaticSubspaceCompressorRenderer::register);
-        modBus.addListener(HatStandRenderer::register);
-        modBus.addListener(HatStandRenderer::registerDummyHead);
-        modBus.addListener(HatRendering::addLayers);
+        modBus.addListener(SubspaceCompressorCoreRenderer::register);
+        modBus.addListener(SubspaceCompressorCoreRenderer::registerVisual);
+        modBus.addListener(MountedCompressionCannonBaseRenderer::register);
         modBus.addListener(SwitchBearingRenderer::register);
         modBus.addListener(SwitchBearingRenderer::registerVisual);
         modBus.addListener(HelmBearingRenderer::register);
@@ -84,14 +85,17 @@ public final class PocketSizedClient {
         modBus.addListener(SubspaceRecyclerRenderer::registerVisual);
         modBus.addListener(SubspaceHarnessClient::register);
         modBus.addListener(SubspaceHarnessClient::registerVisual);
+        modBus.addListener(ShrinkpadRenderer::register);
+        modBus.addListener(ShrinkrayControlsRenderer::register);
         modBus.addListener(PocketKeys::register);
         modBus.addListener(BlueprintCasingModel::swap);
         modBus.addListener(BlueprintCasingModel::registerConnectivity);
         modBus.addListener(CopycatFacadeModel::swap);
+        modBus.addListener(PortGlowModel::swap);
+        modBus.addListener(ShrinkpadModel::swap);
         modBus.addListener(CopycatFacadeModel::registerColours);
         NeoForge.EVENT_BUS.addListener(CompressionFieldRenderer::render);
         NeoForge.EVENT_BUS.addListener(CompressionBeamRenderer::render);
-        NeoForge.EVENT_BUS.addListener(HatFirstPersonRenderer::render);
         java.util.function.BooleanSupplier colliderWand = () -> {
             var player = Minecraft.getInstance().player;
             return player != null && (player.getMainHandItem().getItem() instanceof ColliderWandItem
@@ -100,13 +104,10 @@ public final class PocketSizedClient {
         DebugOverlay.showCollidersWhile(colliderWand);
         DebugOverlay.showPlayerLodWhile(colliderWand);
         NeoForge.EVENT_BUS.addListener(SwitchBearingOutlineRenderer::render);
-        NeoForge.EVENT_BUS.addListener(HatFacePick::render);        NeoForge.EVENT_BUS.addListener(HatFacePick::suppressVanilla);
-        NeoForge.EVENT_BUS.addListener(HatStandOutline::render);
-        NeoForge.EVENT_BUS.addListener(HatStandNameTooltip::onTooltip);
-        NeoForge.EVENT_BUS.addListener(HatSchematics::onUse);
-        com.misterblusky9.pocket.compat.simulated.CrossScaleWelds.setClientHatResolver(BuildMirrors::sameBuild);
-        com.misterblusky9.pym.api.Hosted.wornBy(BuildMirrors::wornBy);
-        com.misterblusky9.pym.api.client.Mirrors.pickable(BuildMirrors::seatable);
+        NeoForge.EVENT_BUS.addListener(LensOutline::render);
+        NeoForge.EVENT_BUS.addListener(CaseTooltips::onTooltip);
+        NeoForge.EVENT_BUS.addListener(CaseOnHat::onUse);
+        com.misterblusky9.pocket.legacy.LegacyRegistry.adapter("SuitYourselfClientCompat", new Class<?>[0]);
         NeoForge.EVENT_BUS.addListener(BuildMirrors::tick);
         NeoForge.EVENT_BUS.addListener(BuildMirrors::clear);
         NeoForge.EVENT_BUS.addListener(MagnifyingGlassIndicator::render);
@@ -124,11 +125,12 @@ public final class PocketSizedClient {
                 }
         );
         NeoForge.EVENT_BUS.addListener(ScaleSelectionInput::onInteraction);
-        NeoForge.EVENT_BUS.addListener(HatStandWrenchInput::onInteraction);
-        NeoForge.EVENT_BUS.addListener(HatStandWrenchInput::onClientTick);
-        NeoForge.EVENT_BUS.addListener(DummyHeadHaunting::onClientTick);
         NeoForge.EVENT_BUS.addListener(FacadeAlignmentInput::onInteraction);
         NeoForge.EVENT_BUS.addListener(FacadeAlignmentInput::onScroll);
+        NeoForge.EVENT_BUS.addListener(ShrinkrayControlsInput::onScroll);
+        NeoForge.EVENT_BUS.addListener(ShrinkrayControlsLinking::onRightClickBlock);
+        NeoForge.EVENT_BUS.addListener(ShrinkrayControlsLinking::onLeftClickBlock);
+        NeoForge.EVENT_BUS.addListener(ShrinkrayControlsLinking::onClientTick);
         NeoForge.EVENT_BUS.addListener(MagnifyingGlassZoom::onClientTick);
         NeoForge.EVENT_BUS.addListener(PersonalCompressorKey::onClientTick);
         NeoForge.EVENT_BUS.addListener(MagnifyingGlassZoom::onScroll);

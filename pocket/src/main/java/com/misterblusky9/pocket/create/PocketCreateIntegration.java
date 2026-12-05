@@ -45,6 +45,7 @@ public final class PocketCreateIntegration {
     public static final double SWITCH_PISTON_STRESS_IMPACT = 4.0D;
     public static final double HELM_BEARING_STRESS_CAPACITY = 16.0D;
     public static final double SUBSPACE_HARNESS_STRESS_IMPACT = 4.0D;
+    public static final double SUBSPACE_COMPRESSOR_CORE_STRESS_IMPACT = 8.0D;
 
     public static void register(IEventBus modBus) {
         BLOCK_HIT_ACTIONS.register(modBus);
@@ -72,6 +73,9 @@ public final class PocketCreateIntegration {
         );
         BlockStressValues.IMPACTS.register(
                 ModBlocks.SUBSPACE_HARNESS.get(), () -> SUBSPACE_HARNESS_STRESS_IMPACT
+        );
+        BlockStressValues.IMPACTS.register(
+                ModBlocks.SUBSPACE_COMPRESSOR_CORE.get(), () -> SUBSPACE_COMPRESSOR_CORE_STRESS_IMPACT
         );
         BlockStressValues.setGeneratorSpeed(HelmBearingBlockEntity.RPM).accept(ModBlocks.HELM_BEARING.get());
         MovementBehaviour.REGISTRY.register(

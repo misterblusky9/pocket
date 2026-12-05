@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "pocket:self_resize_device"
+    "pocket:self_resize_device",
+    "pocket:creative_psc"
   ]
 }

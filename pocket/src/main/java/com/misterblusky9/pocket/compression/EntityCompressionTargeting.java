@@ -28,11 +28,14 @@ import org.joml.Vector3d;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 public final class EntityCompressionTargeting {
     public record Target(Entity entity, Vec3 hitPos) {}
+
+    private static final double THIN_INFLATE = 0.3D;
 
     private record Query(double range, boolean decorations) {}
 
@@ -77,13 +80,24 @@ public final class EntityCompressionTargeting {
     public static @Nullable Target findAlong(
             Level level, Vec3 start, Vec3 look, double range, @Nullable Entity exclude, boolean decorations
     ) {
+        return search(level, start, look, range, exclude, decorations, THIN_INFLATE, ClipContext.Block.COLLIDER, false);
+    }
+
+    public static @Nullable Target findInBeam(Level level, Vec3 start, Vec3 look, double range, double radius) {
+        return search(level, start, look, range, null, false, radius, ClipContext.Block.VISUAL, true);
+    }
+
+    private static @Nullable Target search(
+            Level level, Vec3 start, Vec3 look, double range, @Nullable Entity exclude, boolean decorations,
+            double inflate, ClipContext.Block blocks, boolean worldInflate
+    ) {
         if (level == null || range <= 0.0D || !Pym.entities().available()) return null;
         Vec3 end = start.add(look.scale(range));
 
         BlockHitResult blockHit = level.clip(exclude == null
-                ? new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
+                ? new ClipContext(start, end, blocks, ClipContext.Fluid.NONE,
                         net.minecraft.world.phys.shapes.CollisionContext.empty())
-                : new ClipContext(start, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, exclude));
+                : new ClipContext(start, end, blocks, ClipContext.Fluid.NONE, exclude));
         Search search = new Search(blockHit == null || blockHit.getType() == HitResult.Type.MISS
                 ? range * range
                 : start.distanceToSqr(worldPoint(level, blockHit)));
@@ -94,12 +108,13 @@ public final class EntityCompressionTargeting {
                 && entity instanceof LivingEntity
                 && (decorations || !(entity instanceof ArmorStand));
 
-        AABB worldSearch = new AABB(start, end).inflate(1.0D);
+        AABB worldSearch = new AABB(start, end).inflate(1.0D + inflate);
         LevelEntityGetter<Entity> getter = ((LevelEntityGetterAccessor) level).pocket$getEntities();
         query(getter, worldSearch, candidate -> {
             if (!eligible.test(candidate) || Sable.HELPER.getContaining(candidate) != null) return;
-            candidate.getBoundingBox().inflate(0.3D).clip(start, end)
-                    .ifPresent(point -> search.offer(candidate, point, start.distanceToSqr(point)));
+            AABB hitBox = candidate.getBoundingBox().inflate(pad(candidate, inflate, worldInflate));
+            Optional<Vec3> point = worldInflate && hitBox.contains(start) ? Optional.of(start) : hitBox.clip(start, end);
+            point.ifPresent(hit -> search.offer(candidate, hit, start.distanceToSqr(hit)));
         });
 
         SubLevelContainer container = SubLevelContainer.getContainer(level);
@@ -119,17 +134,30 @@ public final class EntityCompressionTargeting {
             Vec3 localEntry = toLocal(subLevel, entry);
             Vec3 localExit = toLocal(subLevel, exit);
             if (!finite(localStart) || !finite(localEnd) || !finite(localEntry) || !finite(localExit)) continue;
+            double localInflate = worldInflate
+                    ? inflate * localStart.distanceTo(localEnd) / Math.max(1.0E-9D, start.distanceTo(end))
+                    : inflate;
 
-            query(getter, new AABB(localEntry, localExit).inflate(1.0D), candidate -> {
+            query(getter, new AABB(localEntry, localExit).inflate(1.0D + localInflate), candidate -> {
                 if (!eligible.test(candidate) || Sable.HELPER.getContaining(candidate) != subLevel) return;
-                candidate.getBoundingBox().inflate(0.3D).clip(localStart, localEnd).ifPresent(point -> {
-                    Vec3 world = toWorld(subLevel, point);
+                AABB hitBox = candidate.getBoundingBox().inflate(pad(candidate, localInflate, worldInflate));
+                Optional<Vec3> point = worldInflate && hitBox.contains(localStart)
+                        ? Optional.of(localStart)
+                        : hitBox.clip(localStart, localEnd);
+                point.ifPresent(hit -> {
+                    Vec3 world = toWorld(subLevel, hit);
                     search.offer(candidate, world, start.distanceToSqr(world));
                 });
             });
         }
 
         return search.result();
+    }
+
+    private static double pad(Entity candidate, double inflate, boolean worldInflate) {
+        if (worldInflate) return inflate;
+        double scale = Pym.entities().scaleOf(candidate);
+        return ScaleBounds.isValid(scale) && scale < 1.0D ? inflate * scale : inflate;
     }
 
     private static void query(LevelEntityGetter<Entity> getter, AABB box, Consumer<Entity> visitor) {
@@ -142,6 +170,10 @@ public final class EntityCompressionTargeting {
 
     public static double scale(Entity entity) {
         return entity == null ? 1.0D : Pym.entities().scaleOf(entity) * containerScale(entity);
+    }
+
+    public static double targetScale(Entity entity) {
+        return entity == null ? 1.0D : Pym.entities().target(entity) * containerScale(entity);
     }
 
     public static boolean carriedNearby(Player player, double range, double scale) {
@@ -204,7 +236,7 @@ public final class EntityCompressionTargeting {
         return ScaleBounds.isValid(scale) ? scale : 1.0D;
     }
 
-    private static Vec3 worldPoint(Level level, BlockHitResult hit) {
+    static Vec3 worldPoint(Level level, BlockHitResult hit) {
         SubLevel subLevel = Sable.HELPER.getContaining(level, hit.getBlockPos());
         return subLevel == null ? hit.getLocation() : toWorld(subLevel, hit.getLocation());
     }

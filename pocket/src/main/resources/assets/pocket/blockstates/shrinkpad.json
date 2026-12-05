@@ -1,0 +1,39 @@
+{
+  "multipart": [
+    {
+      "apply": {"model": "pocket:block/shrinkpad/block"}
+    },
+    {
+      "when": {"north": "input"},
+      "apply": {"model": "pocket:block/shrinkpad/input"}
+    },
+    {
+      "when": {"east": "input"},
+      "apply": {"model": "pocket:block/shrinkpad/input", "y": 90}
+    },
+    {
+      "when": {"south": "input"},
+      "apply": {"model": "pocket:block/shrinkpad/input", "y": 180}
+    },
+    {
+      "when": {"west": "input"},
+      "apply": {"model": "pocket:block/shrinkpad/input", "y": 270}
+    },
+    {
+      "when": {"north": "none"},
+      "apply": {"model": "pocket:block/shrinkpad/socket_north"}
+    },
+    {
+      "when": {"east": "none"},
+      "apply": {"model": "pocket:block/shrinkpad/socket_east"}
+    },
+    {
+      "when": {"south": "none"},
+      "apply": {"model": "pocket:block/shrinkpad/socket_south"}
+    },
+    {
+      "when": {"west": "none"},
+      "apply": {"model": "pocket:block/shrinkpad/socket_west"}
+    }
+  ]
+}

@@ -25,10 +25,6 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class CompressionSessions {
-    private static final double SPREAD_PER_TICK = 1.45D;
-    private static final int MIN_ACQUIRE_TICKS = 10;
-    private static final int MAX_ACQUIRE_TICKS = 200;
-
     public static final int INSTANT_ACQUIRE_TICKS = 3;
 
     private static final BeamSession.Pace CREATIVE_PACE = new BeamSession.Pace(6, 0.0F, 0);
@@ -38,6 +34,7 @@ public final class CompressionSessions {
     private static final double AIM_RANGE = 160.0D;
 
     private static final Map<UUID, Session> SESSIONS = new ConcurrentHashMap<>();
+    private static final ThreadLocal<UUID> ACTING = new ThreadLocal<>();
 
     private CompressionSessions() {}
 
@@ -58,9 +55,10 @@ public final class CompressionSessions {
         if (id == null) return false;
 
         long now = player.level().getGameTime();
-        if (!ResizeActor.survival(() -> withinLimits(player, subLevel, floor, now, limits, propagateJoints))) return false;
+        double firstStep = ScaleLadder.stepToward(Pym.scale().settled(subLevel), floor);
+        if (!ResizeActor.survival(() -> withinLimits(player, subLevel, firstStep, now, limits, propagateJoints))) return false;
 
-        Session session = SESSIONS.get(id);
+        Session session = sessionFor(id);
 
         if (session != null && session.beam.heldBy(player)) {
             if (!ScaleBounds.same(session.floor, floor)) {
@@ -75,9 +73,10 @@ public final class CompressionSessions {
             return false;
         }
 
+        CompressionGroup group = CompressionGroup.of(subLevel, hitLocalPos, propagateJoints);
         int acquireTicks = instant
                 ? INSTANT_ACQUIRE_TICKS
-                : estimateAcquireTicks(subLevel);
+                : group.acquireTicks();
         float levititePerTick = player.isCreative() ? 0.0F : LEVITITE_PER_TICK;
 
         boolean growing = growingIntent;
@@ -99,17 +98,17 @@ public final class CompressionSessions {
             }
         }
 
-        if (Pym.resize().suspendDrivers(subLevel, now)) CompressionSyncPayload.sendRelease(subLevel);
+        suspendDrivers(group, now);
 
         session = new Session(id, new BeamSession(player.getUUID(), hand, acquireTicks, levititePerTick, now), floor);
+        session.group = group;
         session.blocked = cellLimit > 0;
         session.propagateJoints = propagateJoints;
         session.limits = limits;
         session.growing = growing;
         SESSIONS.put(id, session);
 
-        CompressionSyncPayload.sendBegin(
-                subLevel, player, hitLocalPos, acquireTicks, !instant, growing, cellLimit);
+        CompressionSyncPayload.sendBegin(group, player, acquireTicks, !instant, growing, cellLimit);
         return true;
     }
 
@@ -149,13 +148,15 @@ public final class CompressionSessions {
             }
         }
 
-        if (Pym.resize().suspendDrivers(subLevel, now)) CompressionSyncPayload.sendRelease(subLevel);
+        CompressionGroup group = CompressionGroup.of(subLevel, hitLocalPos, propagateJoints);
+        suspendDrivers(group, now);
         ResizeResult result = ResizeActor.as(player,
-                () -> request(subLevel, requested, limits, propagateJoints).submit());
+                () -> acting(subLevel, () -> request(subLevel, requested, limits, propagateJoints).submit()));
         if (!ResizeFeedback.report(player, result)) return;
 
         Session session = new Session(
                 id, new BeamSession(player.getUUID(), null, INSTANT_ACQUIRE_TICKS, 0.0F, now), requested);
+        session.group = group;
         session.autoRelease = true;
         session.uniformSteps = true;
 
@@ -163,7 +164,7 @@ public final class CompressionSessions {
         SESSIONS.put(id, session);
 
         CompressionSyncPayload.sendBegin(
-                subLevel, player, hitLocalPos, INSTANT_ACQUIRE_TICKS, false,
+                group, player, INSTANT_ACQUIRE_TICKS, false,
                 requested > current + ScaleBounds.EPSILON, 0);
     }
 
@@ -186,7 +187,7 @@ public final class CompressionSessions {
             ScaleBounds limits,
             boolean propagateJoints
     ) {
-        ResizeResult check = request(subLevel, requested, limits, propagateJoints).check();
+        ResizeResult check = acting(subLevel, () -> request(subLevel, requested, limits, propagateJoints).check());
         if (!check.accepted()) {
             ResizeFeedback.report(player, check);
             return false;
@@ -221,9 +222,9 @@ public final class CompressionSessions {
                 sampledAim = true;
             }
 
-            session.illuminated = session.beam.sealed() || session.subLevelId.equals(aimedSubLevelId);
+            session.illuminated = session.beam.sealed() || session.covers(aimedSubLevelId);
             session.beam.hold(now);
-            Pym.resize().sustainSuspension(session.subLevelId, now);
+            for (UUID member : session.memberIds()) Pym.resize().sustainSuspension(member, now);
             held = true;
         }
 
@@ -232,10 +233,46 @@ public final class CompressionSessions {
 
     public static boolean isHeld(UUID subLevelId) {
         if (subLevelId == null) return false;
-        for (Session session : SESSIONS.values()) {
-            if (subLevelId.equals(session.subLevelId)) return true;
+        return sessionFor(subLevelId) != null;
+    }
+
+    public static boolean holdsAgainstResize(UUID subLevelId) {
+        Session holder = sessionFor(subLevelId);
+        if (holder == null) return false;
+        UUID origin = ACTING.get();
+        return origin == null || !holder.covers(origin);
+    }
+
+    private static <T> T acting(ServerSubLevel origin, java.util.function.Supplier<T> resize) {
+        UUID previous = ACTING.get();
+        ACTING.set(origin.getUniqueId());
+        try {
+            return resize.get();
+        } finally {
+            if (previous == null) ACTING.remove();
+            else ACTING.set(previous);
         }
-        return false;
+    }
+
+    private static Session sessionFor(UUID subLevelId) {
+        if (subLevelId == null) return null;
+        Session direct = SESSIONS.get(subLevelId);
+        if (direct != null) return direct;
+        for (Session session : SESSIONS.values()) {
+            if (session.covers(subLevelId)) return session;
+        }
+        return null;
+    }
+
+    private static void suspendDrivers(CompressionGroup group, long now) {
+        for (CompressionGroup.Member member : group.members()) {
+            if (Pym.resize().suspendDrivers(member.subLevel(), now)) CompressionSyncPayload.sendRelease(member.subLevel());
+        }
+    }
+
+    private static boolean settled(Session session, ServerSubLevel subLevel) {
+        if (session.group == null) return Pym.scale().isSettled(subLevel);
+        return session.group.settled();
     }
 
     public static UUID lockedSubLevelId(ServerPlayer player) {
@@ -333,9 +370,9 @@ public final class CompressionSessions {
             return true;
         }
 
-        if (session.directDrive) return !Pym.scale().isSettled(subLevel);
+        if (session.directDrive) return !settled(session, subLevel);
 
-        if (!Pym.scale().isSettled(subLevel)) return true;
+        if (!settled(session, subLevel)) return true;
 
         double current = Pym.scale().settled(subLevel);
         boolean arrived = session.growing
@@ -354,7 +391,7 @@ public final class CompressionSessions {
         if (!ResizeActor.survival(() -> withinLimits(holder, subLevel, next, now, session.limits, session.propagateJoints))) return false;
 
         ResizeResult result = ResizeActor.survival(() -> ResizeActor.as(holder,
-                () -> request(subLevel, next, session.limits, session.propagateJoints).submit()));
+                () -> acting(subLevel, () -> request(subLevel, next, session.limits, session.propagateJoints).submit())));
         if (!ResizeFeedback.report(holder, result)) return false;
         beam.stepped();
         return true;
@@ -367,18 +404,6 @@ public final class CompressionSessions {
         ServerLevel level = session.level;
         if (level == null) return;
         CompressionSyncPayload.sendRelease(level, session.subLevelId);
-    }
-
-    public static int estimateAcquireTicks(ServerSubLevel subLevel) {
-        var bounds = subLevel.getPlot().getBoundingBox();
-        if (bounds == null) return MIN_ACQUIRE_TICKS;
-
-        double span = (bounds.maxX() - bounds.minX() + 1)
-                + (bounds.maxY() - bounds.minY() + 1)
-                + (bounds.maxZ() - bounds.minZ() + 1);
-
-        int ticks = (int) Math.round(span / SPREAD_PER_TICK);
-        return Math.max(MIN_ACQUIRE_TICKS, Math.min(MAX_ACQUIRE_TICKS, ticks));
     }
 
     private static ServerSubLevel findSubLevel(
@@ -420,6 +445,16 @@ public final class CompressionSessions {
         private boolean propagateJoints = true;
         private boolean growing;
         private ScaleBounds limits = ScaleBounds.SAFE;
+        private CompressionGroup group;
+
+        private boolean covers(UUID id) {
+            if (id == null) return false;
+            return this.subLevelId.equals(id) || (this.group != null && this.group.contains(id));
+        }
+
+        private java.util.Collection<UUID> memberIds() {
+            return this.group == null ? java.util.List.of(this.subLevelId) : this.group.ids();
+        }
 
         private Session(UUID subLevelId, BeamSession beam, double floor) {
             this.subLevelId = subLevelId;

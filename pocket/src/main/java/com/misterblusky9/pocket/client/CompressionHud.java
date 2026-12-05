@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.client;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.client.ScaleReadout;
 import com.misterblusky9.pocket.pocket.PocketedSubLevelEvents;
@@ -158,8 +159,7 @@ public final class CompressionHud {
     private static boolean tooBigToPocket(LocalPlayer player, CompressionAim.Aim aim) {
         if (holding(player, EmptyBoxItem.class).getItem() instanceof CreativePocketCaseItem) return false;
         SubLevel target = aim.subLevel();
-        boolean build = BuildMirrors.isStandingHatPart(target)
-                || player.level().getBlockState(target.getPlot().getCenterBlock()).is(ModBlocks.POCKET_DUMMY.get());
+        boolean build = Hats.get().onStand(target) || Hats.isHatPlot(target);
         return build
                 ? !PocketedSubLevelEvents.fitsPocket(player, PocketCaseItem.POCKETABLE_SCALE)
                 : !PocketedSubLevelEvents.groupFitsPocket(player, target);

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "DED",
+    "LPL",
+    "SSS"
+  ],
+  "key": {
+    "D": { "item": "minecraft:daylight_detector" },
+    "E": { "item": "create:electron_tube" },
+    "L": { "item": "simulated:laser_sensor" },
+    "P": { "item": "simulated:laser_pointer" },
+    "S": { "item": "create:sturdy_sheet" }
+  },
+  "result": {
+    "id": "pocket:shrinkpad",
+    "count": 1
+  }
+}

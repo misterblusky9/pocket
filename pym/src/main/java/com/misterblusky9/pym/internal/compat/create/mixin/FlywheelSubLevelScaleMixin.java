@@ -1,12 +1,10 @@
 package com.misterblusky9.pym.internal.compat.create.mixin;
 
-import com.misterblusky9.pym.api.ScaleBounds;
 import com.misterblusky9.pym.api.client.RenderFrame;
+import com.misterblusky9.pym.internal.compat.create.SubLevelEmbeddingScale;
 import com.mojang.logging.LogUtils;
 import dev.engine_room.flywheel.api.backend.RenderContext;
-import dev.engine_room.flywheel.api.visualization.VisualEmbedding;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.flywheel.SubLevelEmbedding;
 import dev.ryanhcode.sable.neoforge.mixinterface.compatibility.flywheel.BlockEntityStorageExtension;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -14,11 +12,6 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.Vec3i;
-import org.joml.Matrix3f;
-import org.joml.Matrix4f;
-import org.joml.Quaternionf;
-import org.joml.Vector3d;
-import org.joml.Vector3dc;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
@@ -78,32 +71,7 @@ public abstract class FlywheelSubLevelScaleMixin {
             SubLevelEmbedding info = storage.sable$getEmbeddingInfo(subLevel);
             if (info == null) continue;
 
-            Pose3dc renderPose = subLevel.renderPose();
-            Vector3dc scale = renderPose.scale();
-            if (Math.abs(scale.x() - 1.0D) <= ScaleBounds.EPSILON
-                    && Math.abs(scale.y() - 1.0D) <= ScaleBounds.EPSILON
-                    && Math.abs(scale.z() - 1.0D) <= ScaleBounds.EPSILON) continue;
-
-            VisualEmbedding embedding = info.embedding();
-            Vec3i localOrigin = embedding.renderOrigin();
-            Vector3dc position = renderPose.position();
-            Vector3d translation = renderPose.rotationPoint().sub(
-                    localOrigin.getX(), localOrigin.getY(), localOrigin.getZ(), new Vector3d());
-
-            translation.mul(-scale.x(), -scale.y(), -scale.z());
-            renderPose.orientation().transform(translation);
-            translation.add(
-                    position.x() - parentOrigin.getX(),
-                    position.y() - parentOrigin.getY(),
-                    position.z() - parentOrigin.getZ());
-
-            Matrix4f transform = new Matrix4f()
-                    .rotation(new Quaternionf(renderPose.orientation()))
-                    .scale((float) scale.x(), (float) scale.y(), (float) scale.z())
-                    .setTranslation((float) translation.x, (float) translation.y, (float) translation.z);
-
-            Matrix3f normal = transform.normal(new Matrix3f());
-            embedding.transforms(transform, normal);
+            SubLevelEmbeddingScale.apply(subLevel, info.embedding(), parentOrigin);
         }
 
         pym$consecutiveFailures = 0;

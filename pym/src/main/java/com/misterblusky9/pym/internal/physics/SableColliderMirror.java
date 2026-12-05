@@ -1,5 +1,6 @@
 package com.misterblusky9.pym.internal.physics;
 
+import com.misterblusky9.pym.internal.compat.toolgun.ToolgunCollision;
 import com.misterblusky9.pym.internal.debug.PymTrace;
 import com.misterblusky9.pym.internal.physics.ColliderGeometry.SectionKey;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
@@ -164,7 +165,7 @@ public final class SableColliderMirror {
             clearSections(level, subLevel, state.sections.keySet());
             CompiledCollider.Bounds original = originalBounds(subLevel);
             if (original != null) rebuildBodyOctree(level, subLevel, original);
-            restoreOriginalChunks(level, subLevel);
+            if (!ToolgunCollision.disabled(subLevel)) restoreOriginalChunks(level, subLevel);
         }
         release(state);
     }

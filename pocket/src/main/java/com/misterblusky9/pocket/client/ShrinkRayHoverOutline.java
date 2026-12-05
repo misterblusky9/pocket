@@ -1,7 +1,6 @@
 package com.misterblusky9.pocket.client;
 
-import com.misterblusky9.pocket.block.HatStandBlockEntity;
-import com.misterblusky9.pocket.build.HatSeals;
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.compression.EntityCompressionTargeting;
 import com.misterblusky9.pocket.item.PocketedSubLevelSealHandler;
 import com.misterblusky9.pocket.item.CreativeShrinkRayItem;
@@ -126,7 +125,7 @@ public final class ShrinkRayHoverOutline {
 
     private static void outlineStandSeal(LocalPlayer player) {
         if (!(Minecraft.getInstance().hitResult instanceof BlockHitResult hit)) return;
-        HatStandBlockEntity stand = HatSeals.base(player.level(), hit);
+        Hats.Stand stand = Hats.get().standBase(player.level(), hit);
         CaseSealAim aim = CaseSealAim.of(player, stand);
         if (aim == null || aim.colour() == CaseSealAim.NO_COLOUR) return;
         Outliner.getInstance().showAABB(STAND_SLOT, PocketedSubLevelSealHandler.baseBox(stand))

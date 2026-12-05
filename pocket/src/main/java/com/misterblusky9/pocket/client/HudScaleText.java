@@ -49,34 +49,7 @@ public final class HudScaleText {
     }
 
     private static String glyph(double scale) {
-        long unit = ScaleFormat.unitDenominator(scale, EXACT);
-        if (unit > 0L) return "¹/" + subscript(unit);
-
-        long whole = (long) Math.floor(scale + EXACT);
-        String fraction = fractionGlyph(Math.max(0.0D, scale - whole));
-        if (fraction == null) return null;
-        return whole == 0 ? fraction : whole + fraction;
-    }
-
-    private static String fractionGlyph(double part) {
-        if (same(part, 0.1D)) return "¹/₁₀";
-        if (same(part, 0.2D)) return "¹/₅";
-        if (same(part, 0.25D)) return "¹/₄";
-        if (same(part, 1.0D / 3.0D)) return "¹/₃";
-        if (same(part, 0.5D)) return "¹/₂";
-        if (same(part, 2.0D / 3.0D)) return "²/₃";
-        if (same(part, 0.75D)) return "³/₄";
-        return null;
-    }
-
-    private static String subscript(long value) {
-        StringBuilder out = new StringBuilder();
-        for (char digit : Long.toString(value).toCharArray()) out.append((char) ('₀' + (digit - '0')));
-        return out.toString();
-    }
-
-    private static boolean same(double a, double b) {
-        return Math.abs(a - b) <= EXACT;
+        return ScaleFormat.glyph(scale);
     }
 
     private HudScaleText() {}

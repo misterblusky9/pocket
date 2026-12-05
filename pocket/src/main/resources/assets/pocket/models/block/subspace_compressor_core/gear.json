@@ -1,0 +1,399 @@
+{
+	"credit": "Made with Blockbench",
+	"texture_size": [
+		16,
+		16
+	],
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"mounted_potato_cannon_1_compression": "pocket:block/subspace_compressor_core/mounted_potato_cannon_1_compression",
+		"particle": "pocket:block/subspace_compressor_core/body"
+	},
+	"elements": [
+		{
+			"name": "Gear",
+			"from": [
+				1,
+				6.5,
+				0
+			],
+			"to": [
+				15,
+				9.5,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "Gear",
+			"from": [
+				6.5,
+				1,
+				0
+			],
+			"to": [
+				9.5,
+				15,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "Gear",
+			"from": [
+				1,
+				6.5,
+				0
+			],
+			"to": [
+				15,
+				9.5,
+				4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					10.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "Gear",
+			"from": [
+				6.5,
+				1,
+				0
+			],
+			"to": [
+				9.5,
+				15,
+				4
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					10.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "GearCaseOuter",
+			"from": [
+				4,
+				4,
+				0.01
+			],
+			"to": [
+				12,
+				12,
+				3.99
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						15.5,
+						15.5,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						15.5,
+						15.5,
+						16,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		}
+	]
+}

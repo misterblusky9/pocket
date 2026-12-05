@@ -1,11 +1,13 @@
 package com.misterblusky9.pocket.scale;
 
+import com.misterblusky9.pocket.network.ScaleRefusalPayload;
 import com.misterblusky9.pym.api.PlotContents;
 import com.misterblusky9.pym.api.RefusalText;
 import com.misterblusky9.pym.api.ResizeResult;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 
 public final class ResizeFeedback {
@@ -24,6 +26,9 @@ public final class ResizeFeedback {
         MutableComponent message = RefusalText.component(reason);
         if (result.status() == ResizeResult.Status.OUT_OF_BOUNDS) message.withStyle(ChatFormatting.RED);
         player.displayClientMessage(message, true);
+        if (result.status() == ResizeResult.Status.OUT_OF_BOUNDS && player instanceof ServerPlayer serverPlayer) {
+            ScaleRefusalPayload.send(serverPlayer, result.offender());
+        }
         return false;
     }
 

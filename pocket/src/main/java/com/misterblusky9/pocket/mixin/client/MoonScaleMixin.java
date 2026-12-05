@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.mixin.client;
 
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.misterblusky9.pocket.client.MoonCompressionFieldRenderer;
 import com.misterblusky9.pocket.client.MoonScaleClient;
 import net.minecraft.client.Camera;
@@ -7,16 +8,14 @@ import net.minecraft.client.renderer.LevelRenderer;
 import org.joml.Matrix4f;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Constant;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.ModifyConstant;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(LevelRenderer.class)
 public abstract class MoonScaleMixin {
-    @ModifyConstant(
+    @ModifyExpressionValue(
             method = "renderSky",
-            constant = @Constant(floatValue = 20.0F, ordinal = 0),
+            at = @At(value = "CONSTANT", args = "floatValue=20.0F", ordinal = 0),
             require = 1
     )
     private float pocket$scaleMoonHalfSize(float original) {

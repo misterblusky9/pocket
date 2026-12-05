@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.item;
 
 import com.misterblusky9.pym.api.ScaleBounds;
 import com.misterblusky9.pocket.debug.PocketTrace;
+import com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity;
 import com.misterblusky9.pocket.compat.simulated.JointGroups;
 import com.misterblusky9.pocket.compat.simulated.WeldTransfer;
 import com.misterblusky9.pocket.compat.simulated.WeldStore;
@@ -258,6 +259,17 @@ public class PocketCaseItem extends PackageItem {
         return plans;
     }
 
+    private static void remapControlsLinks(CompoundTag fullTag, UUID storedRoot, Vec3i rootDelta,
+                                           List<MemberPlan> plans) {
+        java.util.Map<UUID, JointGroups.Target> identities = new java.util.HashMap<>();
+        identities.put(storedRoot, new JointGroups.Target(fullTag.getUUID("uuid"), rootDelta));
+        for (MemberPlan plan : plans) {
+            identities.put(plan.stored(), new JointGroups.Target(plan.payload().getUUID("uuid"), plan.delta()));
+        }
+        ShrinkrayControlsBlockEntity.remapPayload(fullTag, identities);
+        for (MemberPlan plan : plans) ShrinkrayControlsBlockEntity.remapPayload(plan.payload(), identities);
+    }
+
     private static @Nullable List<ServerSubLevel> restoreWelded(
             ServerLevel serverLevel,
             ServerSubLevelContainer container,
@@ -397,7 +409,7 @@ public class PocketCaseItem extends PackageItem {
         CompoundTag tag = customTag(result);
         tag.putUUID(TOKEN_KEY, fresh);
         result.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
-        com.misterblusky9.pocket.build.BuildHostBlockEntity.stampEpoch(result, storage.epoch(fresh));
+        com.misterblusky9.pocket.build.CaseStamps.stampEpoch(result, storage.epoch(fresh));
         storage.remember(fresh, result, level.registryAccess());
         return result;
     }
@@ -647,6 +659,12 @@ public class PocketCaseItem extends PackageItem {
                 bounds.minY() - scaffoldOrigin.getY(),
                 bounds.minZ() - scaffoldOrigin.getZ()
         });
+        build.setUserDataTag(data);
+    }
+
+    public static void hatAnchor(ServerSubLevel build, int[] anchor) {
+        CompoundTag data = build.getUserDataTag() == null ? new CompoundTag() : build.getUserDataTag().copy();
+        data.putIntArray(HAT_ANCHOR_KEY, anchor.clone());
         build.setUserDataTag(data);
     }
 
@@ -961,15 +979,12 @@ public class PocketCaseItem extends PackageItem {
         return true;
     }
 
-    public static boolean placeOnHat(ServerLevel level, ServerPlayer player,
-                                     com.misterblusky9.pocket.build.BuildHostBlockEntity stand,
+    public static boolean placeOnHat(ServerLevel level, ServerPlayer player, @Nullable ServerSubLevel hat, boolean locked,
                                      BlockPos anchor, net.minecraft.world.level.block.Rotation rotation,
                                      net.minecraft.world.level.block.Mirror mirror) {
         ItemStack stack = player.getMainHandItem();
         UUID token = token(stack);
-        ServerSubLevel hat = stand.getHat() == null ? null : BuildSites.live(stand.getHat());
-        if (token == null || isSealed(stack) || hat == null || hat.getLevel() != level || !player.mayBuild()
-                || com.misterblusky9.pocket.build.HatSeals.locks(stand, player)
+        if (token == null || isSealed(stack) || hat == null || hat.getLevel() != level || !player.mayBuild() || locked
                 || payloadState(level, stack) != PayloadState.AVAILABLE) return false;
         CarriedBuilds.close(token);
         ServerLevel stored = BuildSites.storedIn(level, token);
@@ -1353,6 +1368,7 @@ public class PocketCaseItem extends PackageItem {
         List<MemberPlan> memberPlans = planMembers(serverLevel, destinationContainer, backend.sourceLevel(),
                 fullTag, storedIdentity, transfer.destinationPlotX(), transfer.destinationPlotZ(), rootDelta, token);
         if (memberPlans == null) return fail(feedbackPlayer, "pocket.case.no_free_plots");
+        remapControlsLinks(fullTag, storedIdentity, rootDelta, memberPlans);
 
         boolean drainsBeforeLoad = serverLevel.dimensionType().ultraWarm()
                 && fullTag.contains(INTEGRITY_KEY, Tag.TAG_COMPOUND);

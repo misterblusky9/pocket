@@ -15,7 +15,6 @@ public abstract class VistaViewFinderNearPlaneMixin {
             index = 2)
     private float pocket$viewFinderNearPlane(float near) {
         if (!ViewFinderController.isActive()) return near;
-        return VistaViewFinderScale.near(near,
-                VistaViewFinderScale.of(ViewFinderControllerAccessor.pocket$viewFinder()));
+        return VistaViewFinderScale.near(near, VistaViewFinderScale.of(ViewFinderController.getViewFinder()));
     }
 }

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "pocket:block/mounted_compression_cannon/base"
+    },
+    "facing=east": {
+      "model": "pocket:block/mounted_compression_cannon/base",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "pocket:block/mounted_compression_cannon/base",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "pocket:block/mounted_compression_cannon/base",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,2344 @@
+{
+	"credit": "Made with Blockbench",
+	"texture_size": [
+		16,
+		16
+	],
+	"render_type": "minecraft:cutout",
+	"textures": {
+		"port": "pocket:block/shrinkray_port",
+		"mounted_potato_cannon_1_compression": "pocket:block/subspace_compressor_core/mounted_potato_cannon_1_compression",
+		"body": "pocket:block/subspace_compressor_core/body",
+		"axis": "pocket:block/subspace_compressor_core/axis",
+		"axis_top": "pocket:block/subspace_compressor_core/axis_top",
+		"mounted_potato_cannon_2_compression": "pocket:block/subspace_compressor_core/mounted_potato_cannon_2_compression",
+		"portable_fluid_interface": "pocket:block/subspace_compressor_core/portable_fluid_interface",
+		"pipes1": "pocket:block/subspace_compressor_core/pipes1",
+		"pump_compression_cannon": "pocket:block/subspace_compressor_core/pump_compression_cannon",
+		"compression_gun": "pocket:block/subspace_compressor_core/compression_gun",
+		"elevator_pulley": "pocket:block/subspace_compressor_core/elevator_pulley",
+		"pipes": "pocket:block/subspace_compressor_core/pipes",
+		"levitite_tank": "pocket:block/subspace_compressor_core/levitite_tank",
+		"levitite_tank_window_single": "pocket:block/subspace_compressor_core/levitite_tank_window_single",
+		"particle": "pocket:block/subspace_compressor_core/body"
+	},
+	"elements": [
+		{
+			"name": "Gear",
+			"from": [
+				1,
+				6.5,
+				12
+			],
+			"to": [
+				15,
+				9.5,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "Gear",
+			"from": [
+				6.5,
+				1,
+				12
+			],
+			"to": [
+				9.5,
+				15,
+				16
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "Gear",
+			"from": [
+				6.5,
+				1,
+				12
+			],
+			"to": [
+				9.5,
+				15,
+				16
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					5.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "Gear",
+			"from": [
+				1,
+				6.5,
+				12
+			],
+			"to": [
+				15,
+				9.5,
+				16
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					5.5
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						7,
+						14.5,
+						14,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						12.5,
+						12.5,
+						14,
+						14.5
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						0,
+						14,
+						7,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "GearCaseOuter",
+			"from": [
+				4,
+				4,
+				12.01
+			],
+			"to": [
+				12,
+				12,
+				15.99
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						15.5,
+						15.5,
+						16,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						15.5,
+						15.5,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"west": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						14,
+						12,
+						16,
+						16
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "crystal",
+			"from": [
+				5.5,
+				5.5,
+				17.5
+			],
+			"to": [
+				10.5,
+				10.5,
+				19.5
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						4.25,
+						2,
+						5.5,
+						2.5
+					],
+					"rotation": 270,
+					"texture": "#body"
+				},
+				"south": {
+					"uv": [
+						4.25,
+						2,
+						5.5,
+						3.25
+					],
+					"rotation": 90,
+					"texture": "#body"
+				},
+				"west": {
+					"uv": [
+						4.25,
+						2.75,
+						5.5,
+						3.25
+					],
+					"rotation": 270,
+					"texture": "#body"
+				},
+				"up": {
+					"uv": [
+						5,
+						2,
+						5.5,
+						3.25
+					],
+					"rotation": 90,
+					"texture": "#body"
+				},
+				"down": {
+					"uv": [
+						4.25,
+						2,
+						4.75,
+						3.25
+					],
+					"rotation": 90,
+					"texture": "#body"
+				}
+			}
+		},
+		{
+			"name": "Axis",
+			"from": [
+				0,
+				6,
+				6
+			],
+			"to": [
+				16,
+				10,
+				10
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6,
+						0,
+						10,
+						8
+					],
+					"rotation": 270,
+					"texture": "#axis"
+				},
+				"east": {
+					"uv": [
+						6,
+						6,
+						10,
+						10
+					],
+					"texture": "#axis_top"
+				},
+				"south": {
+					"uv": [
+						6,
+						0,
+						10,
+						8
+					],
+					"rotation": 90,
+					"texture": "#axis"
+				},
+				"west": {
+					"uv": [
+						6,
+						6,
+						10,
+						10
+					],
+					"rotation": 180,
+					"texture": "#axis_top"
+				},
+				"up": {
+					"uv": [
+						6,
+						0,
+						10,
+						8
+					],
+					"rotation": 90,
+					"texture": "#axis"
+				},
+				"down": {
+					"uv": [
+						6,
+						0,
+						10,
+						8
+					],
+					"rotation": 90,
+					"texture": "#axis"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				1,
+				2,
+				8
+			],
+			"to": [
+				15,
+				15,
+				12
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						1,
+						8,
+						6,
+						12.64286
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"east": {
+					"uv": [
+						11,
+						0,
+						13,
+						6.5
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						0,
+						8,
+						7,
+						14.5
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						13,
+						0,
+						11,
+						6.5
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						13,
+						0,
+						15,
+						7
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"down": {
+					"uv": [
+						15,
+						0,
+						13,
+						7
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_1_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				12,
+				0,
+				0
+			],
+			"to": [
+				16,
+				12,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						2,
+						2,
+						8
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						6,
+						2,
+						8,
+						8
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						2,
+						6,
+						8
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						12,
+						2,
+						14,
+						8
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				12,
+				12,
+				0
+			],
+			"to": [
+				16,
+				16,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						2,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						6,
+						0,
+						8,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						6,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						12,
+						0,
+						14,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				12,
+				0,
+				4
+			],
+			"to": [
+				16,
+				4,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						14,
+						6,
+						16,
+						8
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				12,
+				12,
+				4
+			],
+			"to": [
+				16,
+				16,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"rotation": 90,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						14,
+						0,
+						16,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						10,
+						0,
+						8,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				12,
+				4,
+				4
+			],
+			"to": [
+				15,
+				12,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						11,
+						1.5,
+						13,
+						5.5
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						14,
+						2,
+						16,
+						6
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						10,
+						0,
+						8.5,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				0,
+				12,
+				4
+			],
+			"to": [
+				4,
+				16,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						12,
+						0,
+						14,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						8,
+						2,
+						10,
+						0
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				1,
+				4,
+				4
+			],
+			"to": [
+				4,
+				12,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						12,
+						2,
+						14,
+						6
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						11,
+						1.5,
+						13,
+						5.5
+					],
+					"texture": "#mounted_potato_cannon_1_compression"
+				},
+				"up": {
+					"uv": [
+						8.5,
+						0,
+						10,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				0,
+				0,
+				4
+			],
+			"to": [
+				4,
+				4,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						0,
+						0
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						12,
+						6,
+						14,
+						8
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						8,
+						2,
+						10,
+						0
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"rotation": 270,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						8,
+						0,
+						10,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				0,
+				0,
+				0
+			],
+			"to": [
+				4,
+				12,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						8,
+						2,
+						2
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						14,
+						2,
+						16,
+						8
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						0,
+						6,
+						6
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						6,
+						8,
+						8,
+						2
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				0,
+				12,
+				0
+			],
+			"to": [
+				4,
+				16,
+				4
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						2,
+						2,
+						0
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"east": {
+					"uv": [
+						14,
+						0,
+						16,
+						2
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"south": {
+					"uv": [
+						8,
+						6,
+						6,
+						8
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"west": {
+					"uv": [
+						6,
+						2,
+						8,
+						0
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"up": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				},
+				"down": {
+					"uv": [
+						8,
+						2,
+						10,
+						4
+					],
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				4,
+				1,
+				17
+			],
+			"to": [
+				12,
+				3,
+				19.925
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						6,
+						1,
+						2,
+						2
+					],
+					"texture": "#portable_fluid_interface"
+				},
+				"east": {
+					"uv": [
+						4,
+						6,
+						5,
+						7.5
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"south": {
+					"uv": [
+						6,
+						1,
+						2,
+						2
+					],
+					"texture": "#portable_fluid_interface"
+				},
+				"west": {
+					"uv": [
+						6.5,
+						6,
+						7.5,
+						7.5
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"up": {
+					"uv": [
+						8,
+						0.5,
+						4,
+						2
+					],
+					"texture": "#pipes1"
+				},
+				"down": {
+					"uv": [
+						8,
+						0.5,
+						4,
+						2
+					],
+					"texture": "#pipes1"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				11,
+				0,
+				8
+			],
+			"to": [
+				15,
+				2,
+				10
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						8,
+						2,
+						7,
+						1
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"south": {
+					"uv": [
+						7,
+						1,
+						5,
+						0
+					],
+					"texture": "#pipes1"
+				},
+				"west": {
+					"uv": [
+						4,
+						1.5,
+						5,
+						2.5
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"up": {
+					"uv": [
+						7,
+						1.5,
+						5,
+						2.5
+					],
+					"texture": "#pipes1"
+				},
+				"down": {
+					"uv": [
+						7,
+						7,
+						5,
+						8
+					],
+					"texture": "#pipes1"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				11,
+				0,
+				10
+			],
+			"to": [
+				15,
+				2,
+				21
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						8,
+						8,
+						7,
+						2.5
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"south": {
+					"uv": [
+						7,
+						1,
+						5,
+						0
+					],
+					"texture": "#pipes1"
+				},
+				"west": {
+					"uv": [
+						4,
+						2.5,
+						5,
+						8
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"up": {
+					"uv": [
+						7,
+						2.5,
+						5,
+						8
+					],
+					"texture": "#pipes1"
+				},
+				"down": {
+					"uv": [
+						7,
+						1.5,
+						5,
+						7
+					],
+					"texture": "#pipes1"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				1,
+				0,
+				8
+			],
+			"to": [
+				5,
+				2,
+				10
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						4,
+						2.5,
+						5,
+						1.5
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"south": {
+					"uv": [
+						5,
+						1,
+						7,
+						0
+					],
+					"texture": "#pipes1"
+				},
+				"west": {
+					"uv": [
+						8,
+						1,
+						7,
+						2
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"up": {
+					"uv": [
+						5,
+						1.5,
+						7,
+						2.5
+					],
+					"texture": "#pipes1"
+				},
+				"down": {
+					"uv": [
+						5,
+						7,
+						7,
+						8
+					],
+					"texture": "#pipes1"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				1,
+				0,
+				10
+			],
+			"to": [
+				5,
+				2,
+				21
+			],
+			"faces": {
+				"east": {
+					"uv": [
+						4,
+						8,
+						5,
+						2.5
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"south": {
+					"uv": [
+						5,
+						1,
+						7,
+						0
+					],
+					"texture": "#pipes1"
+				},
+				"west": {
+					"uv": [
+						8,
+						2.5,
+						7,
+						8
+					],
+					"rotation": 270,
+					"texture": "#pipes1"
+				},
+				"up": {
+					"uv": [
+						5,
+						2.5,
+						7,
+						8
+					],
+					"texture": "#pipes1"
+				},
+				"down": {
+					"uv": [
+						5,
+						1.5,
+						7,
+						7
+					],
+					"texture": "#pipes1"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				3,
+				3,
+				16
+			],
+			"to": [
+				13,
+				13,
+				17
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					18
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						0,
+						0,
+						5,
+						5
+					],
+					"texture": "#port"
+				},
+				"east": {
+					"uv": [
+						14,
+						9,
+						14.5,
+						14
+					],
+					"rotation": 180,
+					"texture": "#portable_fluid_interface"
+				},
+				"south": {
+					"uv": [
+						0,
+						0,
+						5,
+						5
+					],
+					"rotation": 180,
+					"texture": "#port"
+				},
+				"west": {
+					"uv": [
+						9.5,
+						9,
+						10,
+						14
+					],
+					"rotation": 180,
+					"texture": "#portable_fluid_interface"
+				},
+				"up": {
+					"uv": [
+						9.5,
+						13.5,
+						14.5,
+						14
+					],
+					"rotation": 180,
+					"texture": "#portable_fluid_interface"
+				},
+				"down": {
+					"uv": [
+						9.5,
+						9,
+						14.5,
+						9.5
+					],
+					"rotation": 180,
+					"texture": "#portable_fluid_interface"
+				}
+			}
+		},
+		{
+			"name": "lens",
+			"from": [
+				3.99979,
+				3.9995,
+				20.5
+			],
+			"to": [
+				11.99979,
+				11.9995,
+				20.5
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					17
+				]
+			},
+			"faces": {
+				"north": {
+					"uv": [
+						3.25,
+						9.75,
+						5.25,
+						7.75
+					],
+					"rotation": 180,
+					"texture": "#compression_gun"
+				},
+				"south": {
+					"uv": [
+						3.25,
+						9.75,
+						5.25,
+						7.75
+					],
+					"rotation": 180,
+					"texture": "#compression_gun"
+				}
+			}
+		},
+		{
+			"name": "inner_amethyst_case",
+			"from": [
+				11.99021,
+				11.9905,
+				23
+			],
+			"to": [
+				4.01021,
+				4.0105,
+				17
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					18
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						4,
+						1.5,
+						6,
+						0
+					],
+					"rotation": 270,
+					"texture": "#body"
+				},
+				"west": {
+					"uv": [
+						4,
+						1.5,
+						6,
+						0
+					],
+					"rotation": 90,
+					"texture": "#body"
+				},
+				"up": {
+					"uv": [
+						4,
+						1.5,
+						6,
+						0
+					],
+					"rotation": 180,
+					"texture": "#body"
+				},
+				"down": {
+					"uv": [
+						4,
+						1.5,
+						6,
+						0
+					],
+					"texture": "#body"
+				}
+			}
+		},
+		{
+			"name": "outer_amethyst_case",
+			"from": [
+				3.99021,
+				3.9905,
+				17
+			],
+			"to": [
+				12.01021,
+				12.0105,
+				23
+			],
+			"rotation": {
+				"angle": 45,
+				"axis": "z",
+				"origin": [
+					8,
+					8,
+					18
+				]
+			},
+			"faces": {
+				"east": {
+					"uv": [
+						4,
+						0,
+						6,
+						1.5
+					],
+					"rotation": 270,
+					"texture": "#body"
+				},
+				"west": {
+					"uv": [
+						4,
+						0,
+						6,
+						1.5
+					],
+					"rotation": 90,
+					"texture": "#body"
+				},
+				"up": {
+					"uv": [
+						4,
+						0,
+						6,
+						1.5
+					],
+					"rotation": 180,
+					"texture": "#body"
+				},
+				"down": {
+					"uv": [
+						4,
+						0,
+						6,
+						1.5
+					],
+					"texture": "#body"
+				}
+			}
+		},
+		{
+			"name": "pipe_south",
+			"from": [
+				3.025,
+				3.05,
+				-0.975
+			],
+			"to": [
+				12.975,
+				12.975,
+				1
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						11,
+						11,
+						16,
+						16
+					],
+					"rotation": 90,
+					"texture": "#pipes"
+				},
+				"east": {
+					"uv": [
+						9.5,
+						11,
+						10.5,
+						16
+					],
+					"rotation": 180,
+					"texture": "#pipes"
+				},
+				"west": {
+					"uv": [
+						9.5,
+						11,
+						10.5,
+						16
+					],
+					"texture": "#pipes"
+				},
+				"up": {
+					"uv": [
+						9.5,
+						11,
+						10.5,
+						16
+					],
+					"rotation": 90,
+					"texture": "#pipes"
+				},
+				"down": {
+					"uv": [
+						9.5,
+						11,
+						10.5,
+						16
+					],
+					"rotation": 270,
+					"texture": "#pipes"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				4,
+				0,
+				0
+			],
+			"to": [
+				12,
+				4,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						4,
+						12,
+						0
+					],
+					"rotation": 180,
+					"texture": "#levitite_tank"
+				},
+				"south": {
+					"uv": [
+						4,
+						4,
+						12,
+						0
+					],
+					"rotation": 180,
+					"texture": "#levitite_tank"
+				},
+				"down": {
+					"uv": [
+						11.5,
+						14.5,
+						15.5,
+						10.5
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "glass",
+			"from": [
+				5,
+				3,
+				1
+			],
+			"to": [
+				11,
+				0,
+				7
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						0,
+						7.5,
+						1.5
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						0,
+						7.5,
+						1.5
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						0,
+						7.5,
+						1.5
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						0,
+						7.5,
+						1.5
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"down": {
+					"uv": [
+						13,
+						11,
+						16,
+						8
+					],
+					"texture": "#pipes1"
+				}
+			}
+		},
+		{
+			"name": "glass",
+			"from": [
+				5,
+				0,
+				1
+			],
+			"to": [
+				11,
+				3,
+				7
+			],
+			"faces": {
+				"down": {
+					"uv": [
+						0,
+						6,
+						6,
+						0
+					],
+					"rotation": 180,
+					"texture": "#levitite_tank_window_single"
+				}
+			}
+		},
+		{
+			"name": "cube",
+			"from": [
+				4,
+				12,
+				0
+			],
+			"to": [
+				12,
+				16,
+				8
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4,
+						0,
+						12,
+						4
+					],
+					"rotation": 180,
+					"texture": "#levitite_tank"
+				},
+				"south": {
+					"uv": [
+						4,
+						0,
+						12,
+						4
+					],
+					"rotation": 180,
+					"texture": "#levitite_tank"
+				},
+				"up": {
+					"uv": [
+						11.5,
+						10.5,
+						15.5,
+						14.5
+					],
+					"rotation": 180,
+					"texture": "#mounted_potato_cannon_2_compression"
+				}
+			}
+		},
+		{
+			"name": "glass",
+			"from": [
+				5,
+				16,
+				1
+			],
+			"to": [
+				11,
+				13,
+				7
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						4.5,
+						1.5,
+						7.5,
+						0
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"east": {
+					"uv": [
+						4.5,
+						1.5,
+						7.5,
+						0
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"south": {
+					"uv": [
+						4.5,
+						1.5,
+						7.5,
+						0
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"west": {
+					"uv": [
+						4.5,
+						1.5,
+						7.5,
+						0
+					],
+					"rotation": 180,
+					"texture": "#pipes1"
+				},
+				"up": {
+					"uv": [
+						13,
+						8,
+						16,
+						11
+					],
+					"texture": "#pipes1"
+				}
+			}
+		},
+		{
+			"name": "glass",
+			"from": [
+				5,
+				13,
+				1
+			],
+			"to": [
+				11,
+				16,
+				7
+			],
+			"faces": {
+				"up": {
+					"uv": [
+						0,
+						0,
+						6,
+						6
+					],
+					"rotation": 180,
+					"texture": "#levitite_tank_window_single"
+				}
+			}
+		}
+	],
+	"display": {
+		"thirdperson_righthand": {
+			"rotation": [
+				67,
+				-165,
+				-3
+			],
+			"translation": [
+				0,
+				1.25,
+				-0.25
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"thirdperson_lefthand": {
+			"rotation": [
+				67,
+				-165,
+				-3
+			],
+			"translation": [
+				0,
+				1.25,
+				-0.25
+			],
+			"scale": [
+				0.375,
+				0.375,
+				0.375
+			]
+		},
+		"firstperson_righthand": {
+			"rotation": [
+				0,
+				-135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"firstperson_lefthand": {
+			"rotation": [
+				0,
+				-135,
+				0
+			],
+			"scale": [
+				0.4,
+				0.4,
+				0.4
+			]
+		},
+		"ground": {
+			"scale": [
+				0.25,
+				0.25,
+				0.25
+			]
+		},
+		"gui": {
+			"rotation": [
+				30,
+				45,
+				0
+			],
+			"translation": [
+				-0.5,
+				0,
+				0
+			],
+			"scale": [
+				0.55,
+				0.55,
+				0.55
+			]
+		},
+		"head": {
+			"rotation": [
+				0,
+				180,
+				0
+			],
+			"translation": [
+				0,
+				0,
+				-0.5
+			]
+		},
+		"fixed": {
+			"rotation": [
+				0,
+				180,
+				0
+			],
+			"scale": [
+				0.5,
+				0.5,
+				0.5
+			]
+		}
+	}
+}

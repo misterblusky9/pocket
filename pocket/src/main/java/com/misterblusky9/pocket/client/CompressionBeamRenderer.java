@@ -5,9 +5,11 @@ import net.neoforged.neoforge.event.level.LevelEvent;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import com.misterblusky9.pocket.compression.CannonArc;
 import com.misterblusky9.pocket.compression.EntityCompressionTargeting;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
@@ -21,7 +23,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
-import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -29,6 +30,7 @@ import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.SubLevelShape;
 import com.misterblusky9.pym.api.ScaleBounds;
 import com.misterblusky9.pym.api.client.LineEmitter;
+import com.misterblusky9.pym.api.client.ParticleScale;
 import org.joml.Vector3d;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
@@ -37,14 +39,15 @@ import org.joml.Vector3dc;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Random;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 @EventBusSubscriber(modid = PocketSized.MOD_ID, value = Dist.CLIENT)
 public final class CompressionBeamRenderer {
-    private static final int SHRINK_COLOUR = 0x9AF0FF;
-    private static final int GROW_COLOUR = 0xFFD24A;
+    public static final int SHRINK_COLOUR = 0x9AF0FF;
+    public static final int GROW_COLOUR = 0xFFD24A;
     private static final float LINE_WIDTH = 0.0375F;
 
     private static final Vec3 BARREL_OFFSET = new Vec3(0.75D, -0.15D, 1.5D);
@@ -56,14 +59,12 @@ public final class CompressionBeamRenderer {
             com.misterblusky9.pocket.item.CompressionGunItem.CHARGE_TICKS;
 
     private static final double TRAVEL_SPEED = 6.5D;
-
-    private static final double LAUNCH_ARC = 1.05D;
-    private static final float ARC_SETTLE_TICKS = 5.0F;
-
-    public static final int SURGE_TRAVEL_TICKS = 5;
+    private static final int AIM_DELAY_TICKS = 1;
+    private static final int RELEASE_TICKS = 4;
+    private static final float GLOW_IN_TICKS = 2.0F;
+    public static final int SURGE_TRAVEL_TICKS = CompressionConduitMaterial.OUTBOUND_TICKS;
     private static final float SURGE_WIDTH = 0.28F;
     private static final float SURGE_SWELL = 2.6F;
-
     private static final float WIDTH_AT_MUZZLE = 1.35F;
     private static final float WIDTH_AT_TIP = 0.55F;
 
@@ -73,18 +74,22 @@ public final class CompressionBeamRenderer {
     private static final double IMPACT_SPREAD = 0.09D;
 
     private static final double SEGMENT_SPACING = 1.1D;
-    private static final int MIN_NODES = 4;
-    private static final int MAX_NODES = 64;
-
     private static final double NODE_RADIUS_BASE = 0.055D;
-    private static final double WOBBLE_REFERENCE_LENGTH = 4.0D;
-    private static final double MAX_WOBBLE_FACTOR = 4.0D;
-
-    private static final float NODE_FOLLOW_ENDS = 0.95F;
-    private static final float NODE_FOLLOW_MIDDLE = 0.72F;
-
     private static final double SURGE_WOBBLE = 0.10D;
+    private static final double JITTER_AMPLITUDE = 0.0009D;
+    private static final double JITTER_WAVELENGTH = 2.5D;
+    private static final double JITTER_RATE = 0.7D;
     private static final float SURGE_DECAY = 0.86F;
+    private static final double PHASE_STEP = 0.017D;
+    private static final double SEALED_JITTER = 0.6D;
+    private static final double MAX_TRAVEL_TICKS = 10.0D;
+    private static final double MIN_TRAVEL_TICKS = 3.0D;
+    private static final double MIN_CARRY_REACH = 0.01D;
+    private static final int MIN_SEGMENTS = 3;
+    private static final int MAX_SEGMENTS = 63;
+    private static final float MIN_COLLAPSE = 0.001F;
+    private static final double CONDUIT_RADIUS = 0.045D;
+    private static final double CONDUIT_TEXTURE_SCALE = 1.25D;
 
     private static final Map<UUID, Beam> ACTIVE = new ConcurrentHashMap<>();
     private static final Random RANDOM = new Random();
@@ -94,11 +99,15 @@ public final class CompressionBeamRenderer {
     public static void setFiring(UUID playerId, boolean firing, boolean growing) {
         if (playerId == null) return;
         if (!firing) {
-            ACTIVE.remove(playerId);
-            CompressionGunMuzzleTracker.clear(playerId);
+            Beam beam = ACTIVE.get(playerId);
+            if (beam != null) beam.stop();
             return;
         }
-        ACTIVE.computeIfAbsent(playerId, Beam::new).setGrowing(growing);
+        ACTIVE.compute(playerId, (id, existing) -> {
+            Beam beam = existing == null || !existing.firing ? new Beam(id) : existing;
+            beam.growing = growing;
+            return beam;
+        });
     }
 
     private static void recoil(UUID playerId) {
@@ -110,7 +119,7 @@ public final class CompressionBeamRenderer {
     public static void setTarget(UUID playerId, UUID subLevelId) {
         if (playerId == null) return;
         Beam beam = ACTIVE.get(playerId);
-        if (beam != null) beam.lockedTarget = subLevelId;
+        if (beam != null && beam.firing) beam.lockedTarget = subLevelId;
     }
 
     public static Vec3 landingOn(UUID playerId, UUID subLevelId) {
@@ -143,6 +152,11 @@ public final class CompressionBeamRenderer {
         }
     }
 
+    static float muzzleGlow(UUID playerId, float partialTick) {
+        Beam beam = playerId == null ? null : ACTIVE.get(playerId);
+        return beam == null ? 0 : beam.muzzleGlow(partialTick);
+    }
+
     public static boolean surge(UUID playerId, UUID subLevelId) {
         Beam beam = ACTIVE.get(playerId);
         if (beam == null || !beam.canCarry()) return false;
@@ -161,6 +175,10 @@ public final class CompressionBeamRenderer {
         CompressionGunMuzzleTracker.clear();
     }
 
+    static Detached detached(UUID id, boolean growing) {
+        return new Detached(id, growing);
+    }
+
     public static void tick() {
         if (ACTIVE.isEmpty()) return;
 
@@ -171,14 +189,17 @@ public final class CompressionBeamRenderer {
         }
 
         for (Map.Entry<UUID, Beam> entry : ACTIVE.entrySet()) {
-            CompressionBeamOwner owner = ownerOf(level, entry.getKey());
-            if (owner == null) continue;
-            entry.getValue().tick(owner, level);
+            Beam beam = entry.getValue();
+            if (beam.tick(ownerOf(level, entry.getKey()), level)) {
+                ACTIVE.remove(entry.getKey(), beam);
+                CompressionGunMuzzleTracker.clear(entry.getKey());
+            }
         }
     }
 
     public static void render(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_TRANSLUCENT_BLOCKS) return;
+        CompressionGunMuzzleTracker.worldProjection(event.getProjectionMatrix());
         if (ACTIVE.isEmpty()) return;
 
         Minecraft minecraft = Minecraft.getInstance();
@@ -192,9 +213,7 @@ public final class CompressionBeamRenderer {
 
         boolean drew = false;
         for (Map.Entry<UUID, Beam> entry : ACTIVE.entrySet()) {
-            CompressionBeamOwner owner = ownerOf(level, entry.getKey());
-            if (owner == null) continue;
-            if (entry.getValue().render(poses, buffer, camera, partialTick, owner.muzzle(partialTick), owner)) {
+            if (entry.getValue().render(poses, buffer, camera, partialTick, ownerOf(level, entry.getKey()), level)) {
                 drew = true;
             }
         }
@@ -204,7 +223,8 @@ public final class CompressionBeamRenderer {
 
     private static CompressionBeamOwner ownerOf(Level level, UUID id) {
         Player player = level.getPlayerByUUID(id);
-        return player == null ? null : new PlayerOwner(player);
+        if (player != null) return new PlayerOwner(player);
+        return SubspaceCompressorClient.owner(id);
     }
 
     private record PlayerOwner(Player player) implements CompressionBeamOwner {
@@ -271,38 +291,80 @@ public final class CompressionBeamRenderer {
         return start.add(local.xRot(pitch).yRot(yaw));
     }
 
-    private record Landing(Vec3 point, boolean struck, boolean targetSurface) {}
+    private record Landing(Vec3 point, boolean struck, boolean targetSurface, UUID surfaceId, Vec3 plotPoint) {
+        Landing(Vec3 point, boolean struck, boolean targetSurface) {
+            this(point, struck, targetSurface, null, null);
+        }
+
+        double surfaceScale(Level level) {
+            ClientSubLevel subLevel = surface(level);
+            double scale = subLevel == null ? ScaleBounds.FULL : Pym.scale().of(subLevel);
+            return ScaleBounds.isValid(scale) ? scale : ScaleBounds.FULL;
+        }
+
+        Vec3 resolve(Level level) {
+            ClientSubLevel subLevel = this.plotPoint == null ? null : surface(level);
+            if (subLevel == null) return this.point;
+            Vector3d world = subLevel.renderPose().transformPosition(
+                    new Vector3d(this.plotPoint.x, this.plotPoint.y, this.plotPoint.z));
+            return new Vec3(world.x, world.y, world.z);
+        }
+
+        private ClientSubLevel surface(Level level) {
+            if (this.surfaceId == null) return null;
+            SubLevelContainer container = SubLevelContainer.getContainer(level);
+            SubLevel found = container == null ? null : container.getSubLevel(this.surfaceId);
+            return found instanceof ClientSubLevel subLevel && !subLevel.isRemoved() ? subLevel : null;
+        }
+    }
 
     private static Landing endpointOf(CompressionBeamOwner owner, Level level, UUID lockedTarget) {
+        double gravity = owner.gravity();
+        if (gravity > 0.0D) return arcEndpointOf(owner, level, lockedTarget, gravity);
         double range = owner.range();
+        Vec3 eye = owner.aimOrigin();
+        Vec3 look = owner.aimDirection();
+        Vec3 end = eye.add(look.scale(range));
+
+        BlockHitResult hit = owner.clip(level, eye, end);
+
         EntityCompressionTargeting.Target entityTarget = owner.entityTarget(range);
         if (entityTarget != null) {
             return new Landing(entityTarget.hitPos(), true, false);
         }
 
-        Vec3 eye = owner.aimOrigin();
-        Vec3 look = owner.aimDirection();
-        Vec3 end = eye.add(look.scale(range));
-
-        Entity emitter = owner.emitter();
-        BlockHitResult hit = level.clip(emitter == null
-                ? new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE,
-                        net.minecraft.world.phys.shapes.CollisionContext.empty())
-                : new ClipContext(eye, end, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, emitter));
-
-        SubLevel struck = hit == null || hit.getType() == HitResult.Type.MISS
-                ? null : Sable.HELPER.getContaining(level, hit.getBlockPos());
-
         if (hit == null || hit.getType() == HitResult.Type.MISS) {
             return new Landing(eye.add(look.scale(range * MISS_REACH_FRACTION * owner.scale())), false, false);
         }
+        return hitLanding(level, hit, lockedTarget);
+    }
 
-        SubLevel found = struck;
+    private static Landing arcEndpointOf(CompressionBeamOwner owner, Level level, UUID lockedTarget, double gravity) {
+        double range = owner.range();
+        Entity emitter = owner.emitter();
+        List<Vec3> arc = CannonArc.points(owner.aimOrigin(), owner.aimDirection(), range, gravity);
+        for (int i = 1; i < arc.size(); i++) {
+            Vec3 from = arc.get(i - 1);
+            Vec3 to = arc.get(i);
+            Vec3 piece = to.subtract(from);
+            double span = piece.length();
+            if (span < 1.0E-9D) continue;
+            EntityCompressionTargeting.Target entityTarget =
+                    EntityCompressionTargeting.findAlong(level, from, piece.scale(1.0D / span), span, emitter, false);
+            if (entityTarget != null) return new Landing(entityTarget.hitPos(), true, false);
+            BlockHitResult hit = owner.clip(level, from, to);
+            if (hit != null && hit.getType() != HitResult.Type.MISS) return hitLanding(level, hit, lockedTarget);
+        }
+        return new Landing(CannonArc.along(arc, range * MISS_REACH_FRACTION * owner.scale()), false, false);
+    }
+
+    private static Landing hitLanding(Level level, BlockHitResult hit, UUID lockedTarget) {
+        SubLevel found = Sable.HELPER.getContaining(level, hit.getBlockPos());
         if (!(found instanceof ClientSubLevel subLevel) || subLevel.isRemoved()) {
             return new Landing(
                     hit.getLocation(),
                     true,
-                    lockedTarget != null && lockedTarget.equals(idOf(found)));
+                    lockedTarget != null && lockedTarget.equals(CompressionFieldRenderer.rootOf(idOf(found))));
         }
 
         Pose3dc pose = subLevel.renderPose();
@@ -320,7 +382,8 @@ public final class CompressionBeamRenderer {
         return new Landing(
                 new Vec3(local.x + position.x(), local.y + position.y(), local.z + position.z()),
                 true,
-                lockedTarget != null && lockedTarget.equals(idOf(found)));
+                lockedTarget != null && lockedTarget.equals(CompressionFieldRenderer.rootOf(idOf(found))),
+                idOf(found), hit.getLocation());
     }
 
     private static UUID idOf(SubLevel subLevel) {
@@ -333,7 +396,7 @@ public final class CompressionBeamRenderer {
             Vec3 eye,
             Vec3 look
     ) {
-        var container = dev.ryanhcode.sable.api.sublevel.SubLevelContainer.getContainer(level);
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
         if (container == null) return null;
 
         SubLevel found = container.getSubLevel(subLevelId);
@@ -385,188 +448,182 @@ public final class CompressionBeamRenderer {
             Level level,
             Vec3 point,
             Vec3 towardsMuzzle,
-            float energy
+            float energy,
+            double scale
     ) {
         int count = IMPACT_PARTICLES_PER_TICK + (energy > 0.35F ? IMPACT_PARTICLES_SURGE : 0);
-        for (int i = 0; i < count; i++) {
-            Vec3 velocity = towardsMuzzle.scale(IMPACT_SPEED).add(
-                    (RANDOM.nextDouble() - 0.5D) * IMPACT_SPREAD,
-                    (RANDOM.nextDouble() - 0.5D) * IMPACT_SPREAD,
-                    (RANDOM.nextDouble() - 0.5D) * IMPACT_SPREAD);
+        try (ParticleScale.Scope ignored = ParticleScale.emitAt(scale)) {
+            for (int i = 0; i < count; i++) {
+                Vec3 velocity = towardsMuzzle.scale(IMPACT_SPEED).add(
+                        (RANDOM.nextDouble() - 0.5D) * IMPACT_SPREAD,
+                        (RANDOM.nextDouble() - 0.5D) * IMPACT_SPREAD,
+                        (RANDOM.nextDouble() - 0.5D) * IMPACT_SPREAD);
 
-            level.addParticle(
-                    RANDOM.nextInt(4) == 0 ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK,
-                    point.x, point.y, point.z,
-                    velocity.x, velocity.y, velocity.z);
+                level.addParticle(
+                        RANDOM.nextInt(4) == 0 ? ParticleTypes.END_ROD : ParticleTypes.ELECTRIC_SPARK,
+                        point.x, point.y, point.z,
+                        velocity.x, velocity.y, velocity.z);
+            }
         }
     }
 
     private static final class Beam {
-        private final List<Node> nodes = new ArrayList<>();
+        private final CompressionConduitPath path = new CompressionConduitPath();
+        private final List<Landing> history = new ArrayList<>();
         private final LineOutline line = new LineOutline();
         private final UUID owner;
-
-        private double nodeRadius;
+        private final double phase;
         private double ownerScale = ScaleBounds.FULL;
-        private volatile float energy;
-
+        private double gravity;
+        private Vec3 heading = new Vec3(0.0D, 0.0D, -1.0D);
+        private float energy;
         private float chargeTicks;
-
-        private float arcTicks;
-        private float arcAmount;
-        private double reach;
-        private double previousReach;
-
-        private Vec3 muzzle = Vec3.ZERO;
-        private Vec3 endpoint = Vec3.ZERO;
-
+        private int releaseAge;
+        private long ticks;
+        private long strokeStart = -1L;
+        private long chargedAt = -1L;
+        private boolean firing = true;
         private boolean growing;
-
         private volatile UUID lockedTarget;
         private volatile boolean targetSurface;
+        private volatile Vec3 endpoint;
         private UUID establishedSurfaceTarget;
-
-        private volatile UUID surgeTarget;
-        private float surgeAge = -1.0F;
-        private float previousSurgeAge = -1.0F;
+        private Landing attached;
+        private Landing previousAttached;
+        private UUID surgeTarget;
+        private long fieldPulseAt = Long.MAX_VALUE;
+        private Vec3 lastMuzzle;
+        private Entity lastEmitter;
+        private ClientSubLevel lastHost;
+        private MuzzleFlash.Placement lastFlash;
 
         private Beam(UUID owner) {
             this.owner = owner;
+            this.phase = (owner.hashCode() & 0xFFFF) * PHASE_STEP;
             this.line.getParams()
                     .colored(SHRINK_COLOUR)
                     .disableLineNormals()
                     .lineWidth(LINE_WIDTH);
         }
 
-        private boolean canCarry() {
-            return this.chargeTicks >= CHARGE_TICKS && this.nodes.size() >= 2;
+        private void stop() {
+            this.firing = false;
+            this.releaseAge = 0;
+            this.path.freeze();
+            this.lockedTarget = null;
+            this.targetSurface = false;
+            this.establishedSurfaceTarget = null;
+            this.attached = null;
+            finishPendingPulse();
         }
 
-        private void beginSurge(UUID subLevelId) {
-            this.surgeTarget = subLevelId;
-            this.surgeAge = 0.0F;
-            this.previousSurgeAge = 0.0F;
+        private float muzzleGlow(float partialTick) {
+            if (this.chargedAt < 0L) return 0.0F;
+            if (!this.firing) return Mth.clamp(1.0F - (this.releaseAge + partialTick) / RELEASE_TICKS, 0.0F, 1.0F);
+            return Mth.clamp((this.ticks - this.chargedAt + partialTick) / GLOW_IN_TICKS, 0.0F, 1.0F);
+        }
+
+        private boolean canCarry() {
+            return this.firing && this.chargeTicks >= CHARGE_TICKS && this.path.reach() > MIN_CARRY_REACH;
+        }
+
+        private void beginSurge(UUID target) {
+            finishPendingPulse();
+            this.surgeTarget = target;
+            this.fieldPulseAt = this.ticks + SURGE_TRAVEL_TICKS;
+            this.strokeStart = this.ticks;
             this.energy = 1.0F;
         }
 
-        private void tickSurge() {
-            if (this.surgeAge < 0.0F) return;
-
-            this.previousSurgeAge = this.surgeAge;
-            this.surgeAge += 1.0F;
-
-            if (this.surgeAge < SURGE_TRAVEL_TICKS) return;
-
-            UUID target = this.surgeTarget;
+        private void finishPendingPulse() {
+            if (this.surgeTarget != null) CompressionFieldRenderer.pulse(this.surgeTarget, this.owner);
             this.surgeTarget = null;
-            this.surgeAge = -1.0F;
-            this.previousSurgeAge = -1.0F;
-            if (target != null) CompressionFieldRenderer.pulse(target, this.owner);
+            this.fieldPulseAt = Long.MAX_VALUE;
         }
 
-        private float surgePosition(float partialTick) {
-            if (this.surgeAge < 0.0F) return -1.0F;
-            float age = Mth.lerp(partialTick, this.previousSurgeAge, this.surgeAge);
-            return age / SURGE_TRAVEL_TICKS;
-        }
-
-        private void setGrowing(boolean value) {
-            if (this.growing == value) return;
-            this.growing = value;
-            this.line.getParams().colored(value ? GROW_COLOUR : SHRINK_COLOUR);
-        }
-
-        private void tick(CompressionBeamOwner owner, Level level) {
+        private boolean tick(CompressionBeamOwner owner, Level level) {
+            this.ticks++;
             this.energy *= SURGE_DECAY;
+            if (this.ticks >= this.fieldPulseAt) finishPendingPulse();
+            if (!this.firing) return !this.path.initialized() || ++this.releaseAge >= RELEASE_TICKS;
+            if (owner == null) return false;
+
+            this.ownerScale = owner.scale();
+            this.gravity = owner.gravity();
+            if (this.gravity > 0.0D) this.heading = owner.aimDirection();
+            Vec3 muzzle = owner.muzzle(1.0F);
+            if (owner.precharged()) this.chargeTicks = CHARGE_TICKS;
             boolean charging = this.chargeTicks < CHARGE_TICKS;
             this.chargeTicks = Math.min(CHARGE_TICKS, this.chargeTicks + 1.0F);
             if (charging && this.chargeTicks >= CHARGE_TICKS) owner.chargedUp();
-            tickSurge();
-
-            this.muzzle = owner.muzzle(1.0F);
-            this.ownerScale = owner.scale();
-
-            Landing landing = endpointOf(owner, level, this.lockedTarget);
+            if (this.chargedAt < 0L && this.chargeTicks >= CHARGE_TICKS) this.chargedAt = this.ticks;
+            UUID target = this.lockedTarget;
+            Landing landing = endpointOf(owner, level, target);
             this.endpoint = landing.point();
-            this.targetSurface = this.lockedTarget != null && landing.targetSurface();
+            this.targetSurface = target != null && landing.targetSurface();
+            if (this.chargeTicks < CHARGE_TICKS) return false;
 
-            this.previousReach = this.reach;
-            if (this.chargeTicks < CHARGE_TICKS) {
-                this.reach = 0.0D;
-                this.nodes.clear();
-                return;
+            if (this.history.isEmpty()) {
+                for (int i = 0; i <= AIM_DELAY_TICKS; i++) this.history.add(landing);
+            } else {
+                this.history.add(0, landing);
+                this.history.remove(this.history.size() - 1);
             }
-
-            double wanted = this.muzzle.distanceTo(this.endpoint);
-            boolean targetSurface = this.lockedTarget != null && landing.targetSurface();
-            boolean established = targetSurface && this.lockedTarget.equals(this.establishedSurfaceTarget);
-
-            if (established || this.reach >= wanted) this.reach = wanted;
-            else this.reach = Math.min(wanted, this.reach + TRAVEL_SPEED * this.ownerScale);
-
-            boolean reached = this.reach + 1.0E-6D >= wanted;
-            if (targetSurface && reached) this.establishedSurfaceTarget = this.lockedTarget;
-            else if (!targetSurface && this.lockedTarget == null) this.establishedSurfaceTarget = null;
-
-            this.arcTicks += 1.0F;
-            this.arcAmount = (float) Math.exp(-this.arcTicks / ARC_SETTLE_TICKS);
-
-            updateNodes();
-
-            if (reached && landing.struck() && !this.nodes.isEmpty()) {
-                if (targetSurface) {
-                    CompressionFieldRenderer.nucleate(this.lockedTarget, this.endpoint);
-                }
-                Vec3 back = this.muzzle.subtract(this.endpoint);
-                if (back.lengthSqr() > 1.0E-6D) {
-                    spawnImpactParticles(level, this.endpoint, back.normalize(), this.energy);
+            Landing delayed = this.history.get(AIM_DELAY_TICKS);
+            boolean established = this.attached != null
+                    || this.targetSurface && target.equals(this.establishedSurfaceTarget);
+            Vec3[] guide = guide(level, muzzle, target);
+            double fullLength = CompressionConduitPath.length(guide);
+            double speed = Math.max(TRAVEL_SPEED * this.ownerScale, fullLength / MAX_TRAVEL_TICKS);
+            speed = Math.min(speed, Math.max(fullLength / MIN_TRAVEL_TICKS, 1.0E-6D));
+            this.path.update(guide, established ? fullLength : speed);
+            boolean reached = this.path.reached();
+            if (this.targetSurface && reached) this.establishedSurfaceTarget = target;
+            else if (!this.targetSurface && target == null) this.establishedSurfaceTarget = null;
+            this.previousAttached = this.attached;
+            this.attached = reached && delayed.struck() ? delayed : null;
+            if (reached && this.targetSurface) CompressionFieldRenderer.nucleate(target, landing.point());
+            if (reached && delayed.struck()) {
+                Vec3 tip = this.path.tip();
+                Vec3 back = muzzle.subtract(tip);
+                double scale = Math.min(this.ownerScale, delayed.surfaceScale(level));
+                Minecraft minecraft = Minecraft.getInstance();
+                if (back.lengthSqr() > 1.0E-6D && (level != minecraft.level || !minecraft.isPaused())) {
+                    spawnImpactParticles(level, tip, back.normalize(), this.energy, scale);
                 }
             }
+            return false;
         }
 
-        private void updateNodes() {
-            Vec3 direction = this.endpoint.subtract(this.muzzle);
-            if (direction.lengthSqr() < 1.0E-9D) return;
-
-            Vec3 tip = this.muzzle.add(direction.normalize().scale(this.reach));
-
-            this.nodeRadius = (NODE_RADIUS_BASE + SURGE_WOBBLE * this.energy) * this.ownerScale * Math.sqrt(
-                    Mth.clamp(this.reach / (WOBBLE_REFERENCE_LENGTH * this.ownerScale),
-                            1.0D, MAX_WOBBLE_FACTOR * MAX_WOBBLE_FACTOR));
-
-            int wanted = Mth.clamp(
-                    (int) Math.round(this.reach / (SEGMENT_SPACING * this.ownerScale)) + 1, MIN_NODES, MAX_NODES);
-
-            while (this.nodes.size() < wanted) {
-                double t = this.nodes.size() / (double) Math.max(1, wanted - 1);
-                this.nodes.add(new Node(this.muzzle.lerp(tip, t)));
+        private Vec3[] guide(Level level, Vec3 muzzle, UUID target) {
+            Vec3[] result = new Vec3[CompressionConduitPath.GUIDE_SEGMENTS + 1];
+            Vec3[] targets = new Vec3[AIM_DELAY_TICKS + 1];
+            for (int i = 0; i < targets.length; i++) targets[i] = this.history.get(i).resolve(level);
+            boolean sealed = this.targetSurface && target != null && CompressionFieldRenderer.isSealed(target);
+            double length = muzzle.distanceTo(targets[AIM_DELAY_TICKS]);
+            double wobble = JITTER_AMPLITUDE * length
+                    * (1.0D + SURGE_WOBBLE / NODE_RADIUS_BASE * this.energy)
+                    * (sealed ? SEALED_JITTER : 1.0D);
+            double wave = 2.0D * Math.PI * length / (JITTER_WAVELENGTH * this.ownerScale);
+            double time = this.ticks * JITTER_RATE;
+            for (int i = 0; i < result.length; i++) {
+                double t = i / (double) CompressionConduitPath.GUIDE_SEGMENTS;
+                double delay = t * AIM_DELAY_TICKS;
+                int low = (int) delay;
+                int high = Math.min(low + 1, AIM_DELAY_TICKS);
+                double envelope = Math.sin(t * Math.PI) * wobble;
+                double along = t * wave;
+                double jx = Math.sin(this.phase + along * 1.00D + time * 1.63D);
+                double jy = Math.sin(this.phase * 1.3D + along * 1.27D - time * 1.91D);
+                double jz = Math.sin(this.phase * 1.7D + along * 0.83D + time * 1.17D);
+                Vec3 aim = targets[low].lerp(targets[high], delay - low);
+                double flight = this.gravity > 0.0D ? CannonArc.time(muzzle, this.heading, aim) : 0.0D;
+                double bow = this.gravity * flight * flight * t * (1.0D - t);
+                result[i] = muzzle.lerp(aim, t).add(jx * envelope, jy * envelope + bow, jz * envelope);
             }
-            while (this.nodes.size() > wanted) this.nodes.remove(this.nodes.size() - 1);
-
-            int last = this.nodes.size() - 1;
-            for (int i = 0; i <= last; i++) {
-                Node node = this.nodes.get(i);
-                node.previousPosition = node.position;
-
-                if (i == 0) {
-                    node.position = this.muzzle;
-                } else if (i == last) {
-                    node.position = tip;
-                } else {
-                    double t = i / (double) last;
-                    double taper = Math.sin(t * Math.PI);
-
-                    double arc = LAUNCH_ARC * this.ownerScale * this.arcAmount * taper;
-
-                    Vec3 ideal = this.muzzle.lerp(tip, t).add(
-                            (RANDOM.nextDouble() - 0.5D) * this.nodeRadius * taper,
-                            (RANDOM.nextDouble() - 0.5D) * this.nodeRadius * taper - arc,
-                            (RANDOM.nextDouble() - 0.5D) * this.nodeRadius * taper);
-                    float follow = Mth.lerp(
-                            (float) taper, NODE_FOLLOW_ENDS, NODE_FOLLOW_MIDDLE);
-                    node.position = node.position.lerp(ideal, follow);
-                }
-            }
+            result[0] = muzzle;
+            result[result.length - 1] = targets[AIM_DELAY_TICKS];
+            return result;
         }
 
         private boolean render(
@@ -574,22 +631,44 @@ public final class CompressionBeamRenderer {
                 SuperRenderTypeBuffer buffer,
                 Vec3 camera,
                 float partialTick,
-                Vec3 frameMuzzle,
-                CompressionBeamOwner owner
+                CompressionBeamOwner owner,
+                Level level
         ) {
-            if (this.nodes.size() < 2) return false;
-            LineEmitter.firedBy(this.line.getParams(), owner.emitter());
+            if (owner != null) {
+                this.lastMuzzle = owner.muzzle(partialTick);
+                this.lastEmitter = owner.emitter();
+                this.lastHost = owner.hostSubLevel();
+                this.lastFlash = owner.flash(partialTick);
+            } else if (this.firing) {
+                return false;
+            }
+            if (this.lastMuzzle == null) return false;
+            Vec3 frameTip = null;
+            if (this.firing && this.attached != null && this.attached.surfaceId() != null
+                    && this.previousAttached != null
+                    && Objects.equals(this.previousAttached.surfaceId(), this.attached.surfaceId())
+                    && Objects.equals(this.previousAttached.plotPoint(), this.attached.plotPoint())) {
+                frameTip = this.attached.resolve(level);
+            }
+            int segments = Mth.clamp((int) Math.round(this.path.length() / (SEGMENT_SPACING * this.ownerScale)),
+                    MIN_SEGMENTS, MAX_SEGMENTS);
+            List<Vec3> points = this.path.frame(partialTick, this.lastMuzzle, frameTip, this.path.length() / segments);
+            if (points.size() < 2) return false;
+            float cut = this.firing
+                    ? 1.0F
+                    : 1.0F - (this.releaseAge + partialTick) / RELEASE_TICKS * (1.0F + CompressionConduitMaterial.BREAK_BAND);
+            if (cut <= -CompressionConduitMaterial.BREAK_BAND) return false;
 
-            this.nodes.get(0).pinTo(frameMuzzle);
-            if (Mth.lerp(partialTick, (float) this.previousReach, (float) this.reach) <= 0.01F) return false;
-
-            int segments = this.nodes.size() - 1;
-            float surge = surgePosition(partialTick);
             int base = this.growing ? GROW_COLOUR : SHRINK_COLOUR;
-
-            for (int i = 0; i < segments; i++) {
-                float t = i / (float) Math.max(1, segments - 1);
-
+            float age = this.strokeStart < 0L ? -1.0F : this.ticks + partialTick - 1.0F - this.strokeStart;
+            float surge = age >= 0.0F && age < SURGE_TRAVEL_TICKS ? age / SURGE_TRAVEL_TICKS : -1.0F;
+            LineEmitter.firedBy(this.line.getParams(), this.lastEmitter);
+            LineEmitter.onSubLevel(this.line.getParams(), this.lastHost);
+            int count = points.size() - 1;
+            for (int i = 0; i < count; i++) {
+                float t = i / (float) Math.max(1, count - 1);
+                float collapse = CompressionConduitMaterial.collapse((i + 0.5F) / count, cut);
+                if (collapse <= MIN_COLLAPSE) continue;
                 float swell = 1.0F;
                 float heat = 0.0F;
                 if (surge >= 0.0F) {
@@ -597,44 +676,50 @@ public final class CompressionBeamRenderer {
                     heat = nearness * nearness;
                     swell = 1.0F + SURGE_SWELL * heat;
                 }
-
                 float taper = Mth.lerp(t, WIDTH_AT_MUZZLE, WIDTH_AT_TIP);
                 this.line.getParams()
-                        .lineWidth(LINE_WIDTH * taper * swell)
-                        .colored(heat <= 0.0F ? base : brighten(base, heat));
-
-                Vec3 from = this.nodes.get(i).interpolated(partialTick);
-                Vec3 to = this.nodes.get(i + 1).interpolated(partialTick);
-                this.line.set(from, to).render(poses, buffer, camera, partialTick);
+                        .lineWidth(LINE_WIDTH * taper * swell * collapse)
+                        .colored(heat <= 0.0F ? base : CompressionConduitMaterial.tint(base, heat));
+                this.line.set(points.get(i), points.get(i + 1)).render(poses, buffer, camera, partialTick);
             }
+            List<Vec3> relative = points.stream().map(point -> point.subtract(camera)).toList();
+            CompressionConduitMaterial.draw(poses, buffer, relative, base,
+                    CONDUIT_RADIUS * this.ownerScale, CONDUIT_TEXTURE_SCALE * this.ownerScale,
+                    this.ticks + partialTick, age, this.attached != null, cut);
+            MuzzleFlash.placed(poses, buffer, this.lastFlash, camera, this.growing, muzzleGlow(partialTick));
             return true;
         }
     }
 
-    private static int brighten(int colour, float amount) {
-        float t = Mth.clamp(amount, 0.0F, 1.0F);
-        int r = Math.round(Mth.lerp(t, (colour >> 16) & 0xFF, 255.0F));
-        int g = Math.round(Mth.lerp(t, (colour >> 8) & 0xFF, 255.0F));
-        int b = Math.round(Mth.lerp(t, colour & 0xFF, 255.0F));
-        return (r << 16) | (g << 8) | b;
-    }
+    static final class Detached {
+        private final Beam beam;
 
-    private static final class Node {
-        private Vec3 position;
-        private Vec3 previousPosition;
-
-        private Node(Vec3 position) {
-            this.position = position;
-            this.previousPosition = position;
+        private Detached(UUID id, boolean growing) {
+            this.beam = new Beam(id);
+            this.beam.growing = growing;
         }
 
-        private Vec3 interpolated(float partialTick) {
-            return this.previousPosition.lerp(this.position, partialTick);
+        void growing(boolean growing) {
+            this.beam.growing = growing;
         }
 
-        private void pinTo(Vec3 point) {
-            this.position = point;
-            this.previousPosition = point;
+        boolean firing() {
+            return this.beam.firing;
+        }
+
+        void stop() {
+            if (this.beam.firing) this.beam.stop();
+        }
+
+        boolean tick(CompressionBeamOwner owner, Level level) {
+            return this.beam.tick(owner, level);
+        }
+
+        boolean render(
+                PoseStack poses, SuperRenderTypeBuffer buffer, Vec3 camera, float partialTick,
+                CompressionBeamOwner owner, Level level
+        ) {
+            return this.beam.render(poses, buffer, camera, partialTick, owner, level);
         }
     }
 }

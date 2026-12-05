@@ -31,7 +31,7 @@ import net.minecraft.world.level.Level;
 
 import java.util.List;
 
-public final class SelfResizeDeviceItem extends Item implements ScaleSelectingItem, PriorityInteractionItem {
+public class SelfResizeDeviceItem extends Item implements ScaleSelectingItem, PriorityInteractionItem {
     public static final int CAPACITY = 1000;
     public static final int LEVITITE_PER_USE = 100;
     private static final int COOLDOWN_TICKS = 10;
@@ -74,7 +74,7 @@ public final class SelfResizeDeviceItem extends Item implements ScaleSelectingIt
         double target = ScaleBounds.same(current, selected) ? ScaleBounds.FULL : selected;
         if (ScaleBounds.same(target, current)) return InteractionResult.PASS;
 
-        if (!player.isCreative() && CompressionGunTank.drain(stack, LEVITITE_PER_USE) == 0) {
+        if (!player.isCreative() && !(stack.getItem() instanceof CreativePscItem) && CompressionGunTank.drain(stack, LEVITITE_PER_USE) == 0) {
             player.displayClientMessage(Component.translatable("pocket.message.no_power"), true);
             AllSoundEvents.CARDBOARD_SWORD.playFrom(player, 0.75F, 1.85F);
             return InteractionResult.FAIL;

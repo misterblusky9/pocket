@@ -29,6 +29,7 @@
     "LineOutlineScaleMixin",
     "OutlineParamsEmitterMixin",
     "FlywheelSubLevelScaleMixin",
+    "FlywheelSubLevelEmbeddingCreateMixin",
     "SchematicQuillScaleMixin",
     "SchematicToolScaleMixin",
     "SchematicToolAimMixin",

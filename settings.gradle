@@ -8,3 +8,8 @@ rootProject.name = 'Create-Pocket-Sized'
 
 include 'pym'
 include 'pocket'
+def suitYourself = file('../suit-yourself')
+if (new File(suitYourself, 'build.gradle').isFile()) {
+    include 'suit-yourself'
+    project(':suit-yourself').projectDir = suitYourself
+}

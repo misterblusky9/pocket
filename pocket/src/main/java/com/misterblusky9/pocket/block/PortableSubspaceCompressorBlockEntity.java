@@ -8,7 +8,7 @@ import com.misterblusky9.pym.api.RefusalText;
 import com.misterblusky9.pym.api.ScaleBounds;
 
 import com.misterblusky9.pocket.PocketSized;
-import com.misterblusky9.pocket.compression.CompressionSessions;
+import com.misterblusky9.pocket.compression.CompressionGroup;
 import com.misterblusky9.pocket.network.CompressionSyncPayload;
 import com.misterblusky9.pocket.scale.CompressionStage;
 import com.misterblusky9.pocket.scale.ScaleCommandSource;
@@ -25,6 +25,8 @@ import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelAccessor;
@@ -64,12 +66,15 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
     }
 
     private ScrollOptionBehaviour<LockMode> lock;
-    private CompressionStage desiredStage = CompressionStage.NORMAL;
-    private CompressionStage acquisitionTarget;
-    private CompressionStage commandedTarget;
+    private double desiredScale = ScaleBounds.FULL;
+    private double acquisitionTarget = Double.NaN;
+    private double commandedTarget = Double.NaN;
+    private double controlledScale = Double.NaN;
+    private int controlledSignal;
 
     private int acquisitionAge;
     private int acquisitionTicks;
+    private CompressionGroup acquisitionGroup;
     private boolean sealed;
     private boolean fieldActive;
     private boolean operational;
@@ -115,7 +120,7 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
 
         if (Pym.resize().driversSuspended(
                 subLevel.getUniqueId(), subLevel.getLevel().getGameTime())) {
-            this.commandedTarget = null;
+            this.commandedTarget = Double.NaN;
             this.sealed = false;
             this.fieldActive = false;
             clearAcquisition();
@@ -123,55 +128,61 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
         }
 
         this.operational = Math.abs(getSpeed()) >= MIN_OPERATING_RPM;
-        this.desiredStage = stageForSignal(readRedstoneSignal());
+        int signal = readRedstoneSignal();
+        if (!Double.isNaN(this.controlledScale) && signal != this.controlledSignal) {
+            this.controlledScale = Double.NaN;
+            setChanged();
+        }
+        this.desiredScale = Double.isNaN(this.controlledScale) ? stageForSignal(signal).scale() : this.controlledScale;
 
         UUID id = subLevel.getUniqueId();
-        boolean settled = Pym.scale().isSettled(id);
+        boolean settled = this.acquisitionGroup != null && this.acquisitionGroup.contains(id)
+                ? this.acquisitionGroup.settled()
+                : Pym.scale().isSettled(id);
         double current = Pym.scale().settled(subLevel);
 
         if (!this.operational) {
-            this.commandedTarget = null;
+            this.commandedTarget = Double.NaN;
             this.sealed = false;
-            this.acquisitionTarget = null;
+            this.acquisitionTarget = Double.NaN;
             this.acquisitionAge = 0;
             if (settled) releaseField();
             return;
         }
 
-        if (!settled && this.commandedTarget == null) {
+        if (!settled && Double.isNaN(this.commandedTarget)) {
             releaseField();
             clearAcquisition();
             return;
         }
 
         if (this.sealed) {
-            this.commandedTarget = this.desiredStage;
+            this.commandedTarget = this.desiredScale;
 
-            boolean growing = this.desiredStage.scale() > current;
-            if (this.fieldActive && !Pym.scale().isAt(subLevel, this.desiredStage.scale()) && growing != this.lastFieldGrowing) {
+            boolean growing = this.desiredScale > current;
+            if (this.fieldActive && !Pym.scale().isAt(subLevel, this.desiredScale) && growing != this.lastFieldGrowing) {
                 CompressionSyncPayload.sendMachineBegin(
-                        subLevel,
-                        this.worldPosition,
+                        groupFor(subLevel),
                         Math.max(1, this.acquisitionTicks),
                         growing
                 );
                 this.lastFieldGrowing = growing;
             }
 
-            if (settled && Pym.scale().isAt(subLevel, this.desiredStage.scale())) finishJob();
+            if (settled && Pym.scale().isAt(subLevel, this.desiredScale)) finishJob();
             return;
         }
 
         if (!settled) return;
 
-        if (Pym.scale().isAt(subLevel, this.desiredStage.scale())) {
-            this.commandedTarget = null;
+        if (Pym.scale().isAt(subLevel, this.desiredScale)) {
+            this.commandedTarget = Double.NaN;
             releaseField();
             clearAcquisition();
             return;
         }
 
-        if (this.desiredStage.scale() < current) {
+        if (this.desiredScale < current) {
             PlotContents contents = Pym.resize().contents(subLevel);
             String blocked = ResizeFeedback.cannotShrink(contents);
             if (blocked != null) {
@@ -192,8 +203,8 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
 
         clearJamMessage();
 
-        if (this.acquisitionTarget != this.desiredStage || !this.fieldActive) {
-            beginAcquisition(subLevel, current, this.desiredStage);
+        if (!ScaleBounds.same(this.acquisitionTarget, this.desiredScale) || !this.fieldActive) {
+            beginAcquisition(subLevel, current, this.desiredScale);
             return;
         }
 
@@ -201,34 +212,48 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
         if (this.acquisitionAge < this.acquisitionTicks) return;
 
         this.sealed = true;
-        this.commandedTarget = this.desiredStage;
+        this.commandedTarget = this.desiredScale;
     }
 
     private void beginAcquisition(
             ServerSubLevel subLevel,
             double current,
-            CompressionStage target
+            double target
     ) {
         releaseField();
         this.acquisitionTarget = target;
-        this.commandedTarget = null;
+        this.commandedTarget = Double.NaN;
         this.sealed = false;
         this.acquisitionAge = 0;
-        this.acquisitionTicks = CompressionSessions.estimateAcquireTicks(subLevel);
+        this.acquisitionGroup = CompressionGroup.of(subLevel, this.worldPosition, propagatesJoints());
+        this.acquisitionTicks = this.acquisitionGroup.acquireTicks();
         this.fieldActive = true;
 
-        this.lastFieldGrowing = target.scale() > current;
+        this.lastFieldGrowing = target > current;
         CompressionSyncPayload.sendMachineBegin(
-                subLevel,
-                this.worldPosition,
+                this.acquisitionGroup,
                 this.acquisitionTicks,
                 this.lastFieldGrowing
         );
     }
 
+    private CompressionGroup groupFor(ServerSubLevel subLevel) {
+        if (this.acquisitionGroup == null || this.acquisitionGroup.root() != subLevel) {
+            this.acquisitionGroup = CompressionGroup.of(subLevel, this.worldPosition, propagatesJoints());
+        }
+        return this.acquisitionGroup;
+    }
+
     private int readRedstoneSignal() {
         if (this.level == null) return 0;
-        return Math.max(0, Math.min(15, this.level.getBestNeighborSignal(this.worldPosition)));
+        int best = 0;
+        for (Direction side : Direction.values()) {
+            BlockPos neighbour = this.worldPosition.relative(side);
+            if (this.level.getBlockState(neighbour).getBlock() instanceof ShrinkrayControlsBlock) continue;
+            best = Math.max(best, this.level.getSignal(neighbour, side));
+            if (best >= 15) break;
+        }
+        return Math.max(0, Math.min(15, best));
     }
 
     public static CompressionStage stageForSignal(int rawSignal) {
@@ -241,9 +266,26 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
     }
 
     @Override
-    public CompressionStage commandedStage() {
-        if (!this.operational || !this.sealed) return null;
+    public double commandedScale() {
+        if (!this.operational || !this.sealed || Double.isNaN(this.commandedTarget)) return NO_COMMAND;
         return this.commandedTarget;
+    }
+
+    public void command(double scale) {
+        if (!ScaleBounds.isValid(scale)) return;
+        this.controlledScale = bounds().clamp(scale);
+        this.controlledSignal = readRedstoneSignal();
+        setChanged();
+    }
+
+    public boolean isCommanded() {
+        return !Double.isNaN(this.controlledScale);
+    }
+
+    public void release() {
+        if (Double.isNaN(this.controlledScale)) return;
+        this.controlledScale = Double.NaN;
+        setChanged();
     }
 
     @Override
@@ -258,7 +300,7 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
 
     @Override
     public ScaleBounds bounds() {
-        return DeviceRanges.of(DeviceRanges.Device.COMPRESSORS);
+        return DeviceRanges.of(DeviceRanges.Device.BLOCK_SHRINKRAYS);
     }
 
     @Override
@@ -276,7 +318,7 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
             CompressionStage from,
             CompressionStage to
     ) {
-        if (!this.operational || !this.sealed || this.commandedTarget == null) return false;
+        if (!this.operational || !this.sealed || Double.isNaN(this.commandedTarget)) return false;
 
         CompressionSyncPayload.sendPulse(subLevel, null);
         return true;
@@ -292,9 +334,25 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
     @Override
     public void onTransitionCompleted(
             ServerSubLevel subLevel,
-            CompressionStage stage
+            double scale
     ) {
-        if (this.commandedTarget != null && stage == this.commandedTarget) finishJob();
+        if (!Double.isNaN(this.commandedTarget) && ScaleBounds.same(scale, this.commandedTarget)) finishJob();
+    }
+
+    @Override
+    protected void write(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.write(tag, registries, clientPacket);
+        if (clientPacket || Double.isNaN(this.controlledScale)) return;
+        tag.putDouble("ControlledScale", this.controlledScale);
+        tag.putInt("ControlledSignal", this.controlledSignal);
+    }
+
+    @Override
+    protected void read(CompoundTag tag, HolderLookup.Provider registries, boolean clientPacket) {
+        super.read(tag, registries, clientPacket);
+        if (clientPacket) return;
+        this.controlledScale = tag.contains("ControlledScale") ? tag.getDouble("ControlledScale") : Double.NaN;
+        this.controlledSignal = tag.getInt("ControlledSignal");
     }
 
     @Override
@@ -324,14 +382,15 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
     }
 
     private void finishJob() {
-        this.commandedTarget = null;
+        this.commandedTarget = Double.NaN;
         this.sealed = false;
         releaseField();
         clearAcquisition();
     }
 
     private void clearAcquisition() {
-        this.acquisitionTarget = null;
+        this.acquisitionGroup = null;
+        this.acquisitionTarget = Double.NaN;
         this.acquisitionAge = 0;
         this.acquisitionTicks = 0;
     }
@@ -346,7 +405,7 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
 
     private void resetAndRelease() {
         this.operational = false;
-        this.commandedTarget = null;
+        this.commandedTarget = Double.NaN;
         this.sealed = false;
         releaseField();
         clearAcquisition();

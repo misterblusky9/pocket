@@ -9,7 +9,12 @@ import com.misterblusky9.pocket.config.DeviceRanges;
 import com.misterblusky9.pocket.compression.PersonalLock;
 import com.misterblusky9.pocket.network.PersonalCompressorScalePayload;
 import com.misterblusky9.pocket.network.PersonalLockPayload;
+import org.jetbrains.annotations.Nullable;
 import com.misterblusky9.pocket.network.ShrinkRayScalePayload;
+import com.misterblusky9.pocket.network.ShrinkrayControlsSelectPayload;
+import com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity;
+import com.misterblusky9.pocket.item.ModItems;
+import net.minecraft.core.BlockPos;
 import com.misterblusky9.pocket.network.ShrinkRaySettingsPayload;
 import com.misterblusky9.pym.api.ScaleBounds;
 import com.simibubi.create.AllSoundEvents;
@@ -111,9 +116,12 @@ public final class ScaleSelectionScreen extends Screen {
 
     private PocketGuiTexture background = PocketGuiTexture.SHRINKRAY;
     private final @Nullable InteractionHand hand;
+    private final @Nullable BlockPos controls;
+    private ItemStack controlsDisplay = ItemStack.EMPTY;
     private final List<IconButton> targetingButtons = new ArrayList<>(3);
 
     private ScaleBounds range = ScaleBounds.SAFE;
+    private boolean anyScale;
     private double[] stops = new double[0];
     private double[] detents = new double[0];
     private double[] fieldDetents = new double[0];
@@ -138,12 +146,31 @@ public final class ScaleSelectionScreen extends Screen {
             ResourceLocation.withDefaultNamespace("textures/entity/pig/pig.png");
 
     private boolean playerPreview;
+    private boolean pehkuiLook;
     private boolean pvpToggleVisible;
     private boolean unlocked;
 
     public ScaleSelectionScreen(@Nullable InteractionHand hand) {
         super(Component.translatable("pocket.screen.scale_selection"));
         this.hand = hand;
+        this.controls = null;
+    }
+
+    public ScaleSelectionScreen(BlockPos controls) {
+        super(Component.translatable("pocket.screen.scale_selection"));
+        this.hand = null;
+        this.controls = controls.immutable();
+        this.controlsDisplay = new ItemStack(ModItems.SHRINKRAY_CONTROLS.get());
+    }
+
+    private @Nullable ShrinkrayControlsBlockEntity controlsBlock() {
+        if (this.controls == null || Minecraft.getInstance().level == null) return null;
+        return Minecraft.getInstance().level.getBlockEntity(this.controls)
+                instanceof ShrinkrayControlsBlockEntity be ? be : null;
+    }
+
+    private ScaleBounds rangeFor(ItemStack stack, ScaleSelectingItem tool, LocalPlayer player) {
+        return tool.selectionRange(stack, player);
     }
 
     @Override
@@ -154,16 +181,28 @@ public final class ScaleSelectionScreen extends Screen {
             onClose();
             return;
         }
-        ScaleSelectingItem tool = (ScaleSelectingItem) stack.getItem();
-
-        applyRange(tool.selectionRange(stack, player));
-
-        this.initial = tool.selection(stack, player);
+        ShrinkrayControlsBlockEntity controlsBlock = controlsBlock();
+        if (this.controls != null && controlsBlock == null) {
+            onClose();
+            return;
+        }
+        if (controlsBlock != null) {
+            applyRange(ShrinkrayControlsBlockEntity.range());
+            this.initial = controlsBlock.selected();
+            this.shrinkRayMenu = false;
+            this.playerPreview = false;
+        } else {
+            ScaleSelectingItem tool = (ScaleSelectingItem) stack.getItem();
+            applyRange(rangeFor(stack, tool, player));
+            this.anyScale = tool.typesAnyScale();
+            this.initial = tool.selection(stack, player);
+            this.shrinkRayMenu = stack.getItem() instanceof CreativeShrinkRayItem;
+            this.playerPreview = stack.getItem() instanceof SelfResizeDeviceItem;
+        }
         this.value = ScaleBounds.isValid(this.initial) ? this.initial : ScaleBounds.FULL;
         this.previewValue = this.value;
-        this.shrinkRayMenu = stack.getItem() instanceof CreativeShrinkRayItem;
-        this.playerPreview = stack.getItem() instanceof SelfResizeDeviceItem;
-        this.background = this.playerPreview ? PocketGuiTexture.PERSONAL_COMPRESSOR : PocketGuiTexture.SHRINKRAY;
+        this.pehkuiLook = this.controls != null;
+        this.background = this.pehkuiLook ? PocketGuiTexture.PERSONAL_COMPRESSOR : PocketGuiTexture.SHRINKRAY;
         if (this.shrinkRayMenu) {
             this.targeting = CreativeShrinkRayItem.targetingMode(stack);
         }
@@ -256,7 +295,7 @@ public final class ScaleSelectionScreen extends Screen {
         refreshTargetingButtons();
         applyRange(CreativeShrinkRayItem.limits(mode, Minecraft.getInstance().player));
         releaseField(false);
-        set(this.range.clamp(this.value));
+        if (!this.anyScale) set(this.range.clamp(this.value));
     }
 
     private void refreshTargetingButtons() {
@@ -293,7 +332,7 @@ public final class ScaleSelectionScreen extends Screen {
         Component name = stack.getHoverName();
         graphics.drawString(this.font, name,
                 this.left + (BODY_WIDTH - this.font.width(name)) / 2,
-                this.top + 3, this.playerPreview ? PEHKUI_TEXT : TITLE_TEXT, false);
+                this.top + 3, this.pehkuiLook ? PEHKUI_TEXT : TITLE_TEXT, false);
         graphics.drawString(this.font, Component.translatable("pocket.screen.shrinkray.scale"),
                 this.left + SCALE_LABEL_LEFT, this.top + SCALE_LABEL_TOP, 0xFFFFFF, false);
         if (this.shrinkRayMenu || this.pvpToggleVisible) {
@@ -641,7 +680,7 @@ public final class ScaleSelectionScreen extends Screen {
     }
 
     private PocketValueSettingsTexture.Sheet value(PocketValueSettingsTexture part) {
-        return part.on(this.playerPreview ? PocketValueSettingsTexture.PEHKUI : part.getLocation());
+        return part.on(this.pehkuiLook ? PocketValueSettingsTexture.PEHKUI : part.getLocation());
     }
 
     private void renderBoard(GuiGraphics graphics) {
@@ -668,7 +707,7 @@ public final class ScaleSelectionScreen extends Screen {
         value(PocketValueSettingsTexture.CURSOR_LEFT).render(graphics, cursorX - 3, cursorY);
         UIRenderHelper.drawCropped(graphics, cursorX, cursorY, width, 14, 0, value(PocketValueSettingsTexture.CURSOR));
         value(PocketValueSettingsTexture.CURSOR_RIGHT).render(graphics, cursorX + width, cursorY);
-        graphics.drawString(this.font, text, cursorX + 2, cursorY + 3, this.playerPreview ? PEHKUI_TEXT : CURSOR_TEXT, false);
+        graphics.drawString(this.font, text, cursorX + 2, cursorY + 3, this.pehkuiLook ? PEHKUI_TEXT : CURSOR_TEXT, false);
     }
 
     private void purpleFrame(GuiGraphics graphics, int x, int y, int w, int h) {
@@ -796,7 +835,7 @@ public final class ScaleSelectionScreen extends Screen {
     private void typed(String text) {
         if (this.syncing || !this.field.isFocused()) return;
         double parsed = parse(text);
-        if (this.range.contains(parsed)) set(parsed, false);
+        if (accepts(parsed)) set(parsed, false);
     }
 
     private void releaseField(boolean commit) {
@@ -815,9 +854,14 @@ public final class ScaleSelectionScreen extends Screen {
         if (this.field.getValue().equals(fieldText(this.value))) return;
         double parsed = parse(this.field.getValue());
         if (!Double.isNaN(parsed)) {
-            set(ScaleBounds.isValid(parsed) ? this.range.clamp(parsed) : this.range.min(), false);
+            if (this.anyScale && ScaleBounds.isValid(parsed)) set(parsed, false);
+            else set(ScaleBounds.isValid(parsed) ? this.range.clamp(parsed) : this.range.min(), false);
         }
         syncField();
+    }
+
+    private boolean accepts(double scale) {
+        return ScaleBounds.isValid(scale) && (this.anyScale || this.range.contains(scale));
     }
 
     private void set(double next) {
@@ -867,10 +911,19 @@ public final class ScaleSelectionScreen extends Screen {
         if (player == null || stack == null) return;
         if (this.field != null && this.field.isFocused()) commitField();
 
+        if (this.controls != null) {
+            ShrinkrayControlsBlockEntity controlsBlock = controlsBlock();
+            if (controlsBlock != null && ScaleBounds.isValid(this.value) && this.range.contains(this.value)) {
+                controlsBlock.select(this.value);
+                PacketDistributor.sendToServer(new ShrinkrayControlsSelectPayload(this.controls, this.value));
+            }
+            return;
+        }
+
         ScaleSelectingItem tool = (ScaleSelectingItem) stack.getItem();
-        if (ScaleBounds.isValid(this.value) && this.range.contains(this.value)) {
+        if (accepts(this.value)) {
             if (stack.getItem() instanceof CreativeShrinkRayItem) {
-                CreativeShrinkRayItem.setTargetingMode(stack, this.targeting, player);
+                CreativeShrinkRayItem.setTargetingMode(stack, this.targeting);
             }
             tool.select(stack, this.value);
 
@@ -891,6 +944,7 @@ public final class ScaleSelectionScreen extends Screen {
     private ItemStack held() {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return null;
+        if (this.controls != null) return this.controlsDisplay;
         if (this.hand == null) return PersonalCompressors.find(player);
         ItemStack stack = player.getItemInHand(this.hand);
         return stack.getItem() instanceof ScaleSelectingItem ? stack : null;

@@ -1,6 +1,7 @@
 package com.misterblusky9.pym.internal.physics;
 
 import com.misterblusky9.pym.api.ScaleBounds;
+import com.misterblusky9.pym.internal.compat.toolgun.ToolgunCollision;
 import com.misterblusky9.pym.internal.debug.PymTrace;
 import com.misterblusky9.pym.internal.scale.ScaleState;
 import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
@@ -41,7 +42,7 @@ public final class ScaledSweepGuard {
         if (id == null) return;
 
         double scale = ScaleState.getServerScale(subLevel);
-        if (Math.abs(scale - 1.0D) <= ScaleBounds.EPSILON) {
+        if (Math.abs(scale - 1.0D) <= ScaleBounds.EPSILON || ToolgunCollision.disabled(subLevel)) {
             LAST_POSITION.remove(id);
             return;
         }

@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.item;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.build.BuildSites;
 import com.misterblusky9.pocket.compat.simulated.WeldRecord;
 import com.misterblusky9.pocket.compat.simulated.WeldStore;
@@ -56,7 +57,7 @@ public final class PocketKnifeSplit {
             refuse(player, "pocket.cut.craft_resizing");
             return;
         }
-        source = BuildSites.unfold(source);
+        source = Hats.get().unfold(source);
         if (source == null) return;
         if (min.getX() > max.getX() || min.getY() > max.getY() || min.getZ() > max.getZ()) return;
         AABB selection = new AABB(min.getX(), min.getY(), min.getZ(),

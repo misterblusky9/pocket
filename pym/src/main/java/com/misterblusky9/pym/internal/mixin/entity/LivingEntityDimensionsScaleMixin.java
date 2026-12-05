@@ -18,6 +18,15 @@ public abstract class LivingEntityDimensionsScaleMixin {
             CallbackInfoReturnable<EntityDimensions> cir
     ) {
         LivingEntity self = (LivingEntity) (Object) this;
+        if (pose == Pose.SLEEPING) {
+            double sleeper = EntityScaleTracker.fixedDimensionScale(self);
+            if (Math.abs(sleeper - 1.0D) <= ScaleBounds.EPSILON) return;
+            EntityDimensions bed = cir.getReturnValue();
+            float factor = (float) sleeper;
+            cir.setReturnValue(EntityDimensions.fixed(bed.width() * factor, bed.height() * factor)
+                    .withEyeHeight(bed.eyeHeight() * factor));
+            return;
+        }
         double scale = EntityScaleTracker.dimensionScale(self);
         if (Math.abs(scale - 1.0D) <= ScaleBounds.EPSILON) return;
         cir.setReturnValue(EntityScaleTracker.applyScale(cir.getReturnValue(), scale));

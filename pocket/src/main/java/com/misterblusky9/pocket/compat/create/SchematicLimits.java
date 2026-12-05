@@ -9,7 +9,7 @@ import java.util.List;
 
 public final class SchematicLimits implements SchematicListener {
     private static final List<DeviceRanges.Device> CRAFT_DEVICES = List.of(
-            DeviceRanges.Device.CREATIVE_SHRINK_RAY, DeviceRanges.Device.COMPRESSION_GUN, DeviceRanges.Device.COMPRESSORS);
+            DeviceRanges.Device.BLOCK_SHRINKRAYS, DeviceRanges.Device.CREATIVE_SHRINK_RAY);
 
     @Override
     public boolean permits(ServerLevel level, double scale) {

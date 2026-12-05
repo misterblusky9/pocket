@@ -94,8 +94,9 @@ public final class Resizer {
             double to = member == origin ? goal : ScaleSnap.snap(from * ratio);
             ResizeResult refusal = refusal(member, from, to, request);
             if (refusal != null) {
-                return ResizePlan.refused(origin, member == origin
-                        || refusal.status() == ResizeResult.Status.OUT_OF_BOUNDS
+                return ResizePlan.refused(origin, refusal.status() == ResizeResult.Status.OUT_OF_BOUNDS
+                        ? refusal.blaming(member.getUniqueId())
+                        : member == origin
                         ? refusal
                         : ResizeResult.refused(refusal.status(), RefusalText.of(CONNECTED, refusal.message())));
             }
@@ -140,6 +141,18 @@ public final class Resizer {
                 NeoForge.EVENT_BUS.post(new ResizeFollowedEvent(entry.getKey(), entry.getValue()));
             }
         }
+    }
+
+    public static Set<ServerSubLevel> members(ServerSubLevel origin, boolean joints) {
+        Set<ServerSubLevel> members = new LinkedHashSet<>();
+        if (origin == null || origin.isRemoved() || origin.getUniqueId() == null) return members;
+        ServerSubLevelContainer container = ServerSubLevelContainer.getContainer(origin.getLevel());
+        if (container == null) {
+            members.add(origin);
+            return members;
+        }
+        collect(container, origin, joints, members);
+        return members;
     }
 
     public static ResizeResult adopt(ServerSubLevel subLevel, double scale) {
@@ -229,8 +242,8 @@ public final class Resizer {
         ScaleBounds bounds = request.bounds();
         if (!bounds.permits(from, to)) {
             return ResizeResult.refused(ResizeResult.Status.OUT_OF_BOUNDS, to < from
-                    ? RefusalText.of("pym.refusal.below", ScaleFormat.label(bounds.min()))
-                    : RefusalText.of("pym.refusal.above", ScaleFormat.label(bounds.max())));
+                    ? RefusalText.of("pym.refusal.below", ScaleFormat.compact(bounds.min()))
+                    : RefusalText.of("pym.refusal.above", ScaleFormat.compact(bounds.max())));
         }
         String shrink = PlotScan.refuseShrink(subLevel, from, to);
         if (shrink != null) return ResizeResult.refused(ResizeResult.Status.BLOCKED, shrink);

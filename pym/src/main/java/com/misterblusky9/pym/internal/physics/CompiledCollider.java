@@ -99,7 +99,8 @@ public final class CompiledCollider {
             long pivotY,
             long pivotZ,
             Bounds bounds,
-            Mode mode
+            Mode mode,
+            boolean collisionOff
     ) {}
 
     private final UUID craftId;

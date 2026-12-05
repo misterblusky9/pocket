@@ -49,6 +49,7 @@ final class TrackingResizeFollower implements ResizeFollower {
     private static boolean follows(Entity entity, ServerSubLevel subLevel, ScaleDriver driver) {
         if (entity == null || !entity.isAlive() || entity.isPassenger() || entity.isSpectator()) return false;
         if (entity instanceof Projectile) return false;
+        if (RiderBeams.needsOwnBeam(entity, driver)) return false;
         if (entity instanceof Player player) {
             if (!(driver instanceof PortableSubspaceCompressorBlockEntity) || PersonalLock.protects(player)) return false;
         }

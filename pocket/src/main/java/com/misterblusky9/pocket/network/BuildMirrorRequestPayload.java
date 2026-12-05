@@ -25,11 +25,6 @@ public record BuildMirrorRequestPayload(UUID token) implements CustomPacketPaylo
             UUIDUtil.STREAM_CODEC.map(BuildMirrorRequestPayload::new, BuildMirrorRequestPayload::token);
 
     public void handle(ServerPlayer player) {
-        BuildMirrorPayload live = BuildSites.mirror(token, player);
-        if (live != null) {
-            PacketDistributor.sendToPlayer(player, live);
-            return;
-        }
         BuildMirrorPayload carried = CarriedBuilds.mirror(token, player);
         if (carried != null) {
             PacketDistributor.sendToPlayer(player, carried);

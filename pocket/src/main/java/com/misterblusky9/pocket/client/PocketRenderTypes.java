@@ -94,6 +94,27 @@ public final class PocketRenderTypes extends RenderType {
                     .setTexturingState(ENTITY_GLINT_TEXTURING)
                     .createCompositeState(false));
 
+    public static final RenderType COMPRESSOR_BEAM = new Layered(
+            "pocket:compressor_beam",
+            DefaultVertexFormat.POSITION_TEX_COLOR,
+            VertexFormat.Mode.QUADS,
+            256,
+            () -> {
+                dev.simulated_team.simulated.index.SimRenderTypes.laser().setupRenderState();
+                com.mojang.blaze3d.systems.RenderSystem.depthMask(false);
+            },
+            () -> {
+                com.mojang.blaze3d.systems.RenderSystem.depthMask(true);
+                dev.simulated_team.simulated.index.SimRenderTypes.laser().clearRenderState();
+            });
+
+    private static final class Layered extends RenderType {
+        private Layered(String name, VertexFormat format, VertexFormat.Mode mode, int bufferSize,
+                        Runnable setupState, Runnable clearState) {
+            super(name, format, mode, bufferSize, false, true, setupState, clearState);
+        }
+    }
+
     private PocketRenderTypes(
             String name,
             VertexFormat format,

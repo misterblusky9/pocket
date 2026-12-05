@@ -1,7 +1,6 @@
 package com.misterblusky9.pocket.client;
 
-import com.misterblusky9.pocket.block.HatStandBlockEntity;
-import com.misterblusky9.pocket.build.HatSeals;
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.item.CaseSeal;
 import com.misterblusky9.pocket.item.ModDataComponents;
 import com.misterblusky9.pocket.item.ModItems;
@@ -25,15 +24,15 @@ public record CaseSealAim(@Nullable PackageEntity pocketed, @Nullable CaseSeal s
     @Nullable
     public static CaseSealAim of(LocalPlayer player) {
         if (Minecraft.getInstance().hitResult instanceof BlockHitResult hit && holdingTool(player))
-            return of(player, HatSeals.base(player.level(), hit));
+            return of(player, Hats.get().standBase(player.level(), hit));
         if (!(Minecraft.getInstance().hitResult instanceof EntityHitResult hit)) return null;
         return of(player, hit.getEntity());
     }
 
     @Nullable
-    public static CaseSealAim of(LocalPlayer player, @Nullable HatStandBlockEntity stand) {
+    public static CaseSealAim of(LocalPlayer player, @Nullable Hats.Stand stand) {
         if (stand == null) return null;
-        CaseSeal seal = stand.getActivator().get(ModDataComponents.SEAL.get());
+        CaseSeal seal = stand.activator().get(ModDataComponents.SEAL.get());
         return new CaseSealAim(null, seal, seal == null && holdingGlue(player), seal != null && seal.canCut(player));
     }
 
@@ -41,7 +40,7 @@ public record CaseSealAim(@Nullable PackageEntity pocketed, @Nullable CaseSeal s
     public static CaseSealAim of(LocalPlayer player, Entity entity) {
         if (!(entity instanceof PackageEntity pocketed) || !holdingTool(player)) return null;
         ItemStack box = pocketed.getBox();
-        if (box == null || !PocketCaseItem.isSealable(box)) return null;
+        if (box == null || !(PocketCaseItem.isSealable(box) || PocketCaseItem.isSealed(box))) return null;
 
         CaseSeal seal = PocketCaseItem.caseSeal(box);
         return new CaseSealAim(pocketed, seal, seal == null && holdingGlue(player), seal != null && seal.canCut(player));

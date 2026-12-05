@@ -1,0 +1,6 @@
+{
+  "parent": "pocket:block/shrinkray_controls/block",
+  "textures": {
+    "0": "pocket:block/shrinkray_controls/contraption_controls_frame_powered"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "credit": "Made with Blockbench",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "side": "pocket:block/shrinkpad/side",
+    "top": "pocket:block/shrinkpad/top",
+    "shrinkpad": "pocket:block/shrinkpad/shrinkpad",
+    "particle": "pocket:block/shrinkpad/side"
+  },
+  "elements": [
+    {
+      "name": "shrinkpad_outer",
+      "from": [0, 0, 0],
+      "to": [16, 16, 16],
+      "faces": {
+        "north": {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": "north"},
+        "east": {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": "east"},
+        "south": {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": "south"},
+        "west": {"uv": [0, 0, 16, 16], "texture": "#side", "cullface": "west"},
+        "up": {"uv": [0, 0, 16, 16], "texture": "#top", "cullface": "up"},
+        "down": {"uv": [8, 0, 16, 8], "texture": "#shrinkpad", "cullface": "down"}
+      }
+    },
+    {
+      "name": "shrinkpad_inner",
+      "from": [1, 16, 1],
+      "to": [15, 15, 15],
+      "faces": {
+        "north": {"uv": [0.5, 0, 7.5, 0.5], "texture": "#shrinkpad", "rotation": 180},
+        "east": {"uv": [7.5, 0.5, 8, 7.5], "texture": "#shrinkpad", "rotation": 90},
+        "south": {"uv": [0.5, 7.5, 7.5, 8], "texture": "#shrinkpad"},
+        "west": {"uv": [0, 0.5, 0.5, 7.5], "texture": "#shrinkpad", "rotation": 270},
+        "up": {"uv": [0.5, 0.5, 7.5, 7.5], "texture": "#shrinkpad", "rotation": 90}
+      }
+    }
+  ]
+}

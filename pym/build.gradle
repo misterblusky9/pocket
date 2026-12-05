@@ -82,7 +82,7 @@ neoForge {
 }
 
 dependencies {
-    implementation "maven.modrinth:T9PomCSv:NGuyFOeE"
+    implementation "maven.modrinth:T9PomCSv:fg9dTRz9"
     compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"
     compileOnly "maven.modrinth:t5W7Jfwy:nKHizsl6"
     gametestRuntimeOnly "maven.modrinth:t5W7Jfwy:nKHizsl6"
@@ -93,6 +93,7 @@ dependencies {
     createtestRuntimeOnly "com.tterrag.registrate:Registrate:${registrate_version}"
     compileOnly "maven.modrinth:hNGBYvQN:hwxjOCxE"
     compileOnly "maven.modrinth:qYJdIoAx:ZMfRgLy5"
+    compileOnly "maven.modrinth:VeDZqxHa:UFlwCsft"
 
     compileOnly(annotationProcessor("com.github.bawnorton.mixinsquared:mixinsquared-common:0.3.3"))
     implementation(jarJar("com.github.bawnorton.mixinsquared:mixinsquared-neoforge:0.3.3"))

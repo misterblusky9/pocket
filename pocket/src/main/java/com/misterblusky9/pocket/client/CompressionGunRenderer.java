@@ -88,6 +88,7 @@ public final class CompressionGunRenderer extends CustomRenderedItemModelRendere
         CompressionGunSweep.render(
                 body, state.source, state.sweep, growing, transformType,
                 AnimationTickHolder.getRenderTime(), ms, buffer, pose -> spinCog(pose, state.angle));
+        MuzzleFlash.gun(ms, buffer, holder.player(), growing, AnimationTickHolder.getPartialTicks());
         ms.popPose();
     }
 

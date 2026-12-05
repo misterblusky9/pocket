@@ -1,0 +1,48 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.misterblusky9.pym.internal.compat.loconautics.mixin",
+  "plugin": "com.misterblusky9.pym.internal.compat.loconautics.LoconauticsMixinPlugin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "RailSnapScaleMixin",
+    "PoseTweakScaleMixin",
+    "RollFrameScaleMixin",
+    "SubLevelDataDirectionMixin",
+    "SubLevelFramesDirectionMixin",
+    "SablePsiFramesDirectionMixin",
+    "SableTrainDriverScaleMixin",
+    "RailCarriageDirectionMixin",
+    "RailSeamsScaleMixin",
+    "SablePlotFrameDirectionMixin",
+    "KnuckleBlockEntityDirectionMixin",
+    "TurntableBearingDirectionMixin",
+    "SableTrainSpawnerScaleMixin",
+    "RerailApproachScaleMixin",
+    "SubLevelSplitWatcherScaleMixin",
+    "HandleBodyAccess",
+    "TrainForceContextMixin",
+    "BufferSpringForceMixin",
+    "TrainBrakesHostPushMixin",
+    "RollDynamicsHostPushMixin",
+    "RailGlueScaleMixin",
+    "WheelSupportsScaleMixin",
+    "GhostWheelBodiesScaleMixin",
+    "RailCarriageScaleMixin",
+    "TrainDriverResizeMixin",
+    "TrainRailAdvanceScaleMixin",
+    "TrainPropulsionScaleMixin",
+    "RailSearchOriginMixin"
+  ],
+  "client": [
+    "RollerAnimatorDirectionMixin",
+    "SableTrainRelocatorDirectionMixin",
+    "BogeyRailPointsDirectionMixin",
+    "BogeyWheelAnimatorDirectionMixin",
+    "SableTrainParticlesScaleMixin",
+    "TrackVisualSubLevelCullingMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

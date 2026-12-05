@@ -122,7 +122,7 @@ public final class LostAndFoundMenu extends AbstractContainerMenu {
         Slot slot = slots.get(index);
         if (index < WINDOW || !(player instanceof ServerPlayer viewer) || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack stack = slot.getItem();
-        if (!PocketCaseItem.isUnique(stack) && com.misterblusky9.pocket.build.BuildHostBlockEntity.token(stack) == null)
+        if (!PocketCaseItem.isUnique(stack) && !com.misterblusky9.pocket.compat.Hats.hatItem(stack))
             return ItemStack.EMPTY;
         deposit(viewer, stack);
         slot.set(ItemStack.EMPTY);

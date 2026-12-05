@@ -23,7 +23,6 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-
 public final class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(PocketSized.MOD_ID);
 
@@ -88,8 +87,33 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.STATIC_SUBSPACE_COMPRESSOR.get(), new Item.Properties())
     );
 
+    public static final DeferredItem<BlockItem> SUBSPACE_COMPRESSOR_CORE = ITEMS.register(
+            "subspace_compressor_core",
+            () -> new BlockItem(ModBlocks.SUBSPACE_COMPRESSOR_CORE.get(), new Item.Properties())
+    );
+
+    public static final DeferredItem<BlockItem> MOUNTED_COMPRESSION_CANNON_BASE =
+            ITEMS.registerSimpleBlockItem(ModBlocks.MOUNTED_COMPRESSION_CANNON_BASE);
+
+    public static final DeferredItem<BlockItem> MOUNTED_COMPRESSION_CANNON_BARREL =
+            ITEMS.registerSimpleBlockItem(ModBlocks.MOUNTED_COMPRESSION_CANNON_BARREL);
+
+    public static final DeferredItem<ShrinkpadItem> SHRINKPAD = ITEMS.register(
+            "shrinkpad",
+            () -> new ShrinkpadItem(ModBlocks.SHRINKPAD.get(), new Item.Properties())
+    );
+
+    public static final DeferredItem<ShrinkrayControlsItem> SHRINKRAY_CONTROLS = ITEMS.register(
+            "shrinkray_controls",
+            () -> new ShrinkrayControlsItem(ModBlocks.SHRINKRAY_CONTROLS.get(), new Item.Properties())
+    );
+
     public static final DeferredItem<SelfResizeDeviceItem> SELF_RESIZE_DEVICE = ITEMS.register(
             "self_resize_device", () -> new SelfResizeDeviceItem(new Item.Properties().stacksTo(1))
+    );
+
+    public static final DeferredItem<CreativePscItem> CREATIVE_PSC = ITEMS.register(
+            "creative_psc", () -> new CreativePscItem(new Item.Properties().stacksTo(1).rarity(Rarity.EPIC))
     );
 
     public static final DeferredItem<ColliderWandItem> COLLIDER_WAND = ITEMS.register(
@@ -166,43 +190,8 @@ public final class ModItems {
                     SUBSPACE_HARNESS_PLACEABLE)
     );
 
-    public static final DeferredItem<HatStandItem> HAT_STAND = ITEMS.register(
-            "hat_stand", () -> new HatStandItem(ModBlocks.HAT_STAND.get(), new Item.Properties()));
-
-    public static final DeferredItem<HatStandItem> TALL_HAT_STAND = ITEMS.register(
-            "tall_hat_stand", () -> new HatStandItem(ModBlocks.TALL_HAT_STAND.get(), new Item.Properties()));
-
-    public static final DeferredItem<StandingAndWallBlockItem> DUMMY_HEAD = ITEMS.register(
-            "dummy_head", () -> new StandingAndWallBlockItem(ModBlocks.DUMMY_HEAD.get(), ModBlocks.DUMMY_WALL_HEAD.get(),
-                    new Item.Properties(), Direction.DOWN));
-
     public static final DeferredRegister<ArmorMaterial> ARMOR_MATERIALS =
             DeferredRegister.create(Registries.ARMOR_MATERIAL, PocketSized.MOD_ID);
-
-    public static final DeferredHolder<ArmorMaterial, ArmorMaterial> SKULL_CAP_MATERIAL = ARMOR_MATERIALS.register(
-            "skull_cap", () -> {
-                ArmorMaterial leather = ArmorMaterials.LEATHER.value();
-                EnumMap<ArmorItem.Type, Integer> defense = new EnumMap<>(ArmorItem.Type.class);
-                for (ArmorItem.Type type : ArmorItem.Type.values()) defense.put(type, 0);
-                return new ArmorMaterial(defense, leather.enchantmentValue(), leather.equipSound(),
-                        leather.repairIngredient(),
-                        List.of(new ArmorMaterial.Layer(ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "skull_cap"))),
-                        0.0F, 0.0F);
-            });
-
-    public static final DeferredItem<ArmorItem> SKULL_CAP = ITEMS.register(
-            "skull_cap", () -> new ArmorItem(SKULL_CAP_MATERIAL, ArmorItem.Type.HELMET,
-                    new Item.Properties().stacksTo(1)) {
-                @Override
-                public ItemAttributeModifiers getDefaultAttributeModifiers() {
-                    return ItemAttributeModifiers.EMPTY;
-                }
-            });
-
-    static {
-        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "hatters_stand"), HAT_STAND.getId());
-        ITEMS.addAlias(ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "hat_sleeve"), SKULL_CAP.getId());
-    }
 
     private ModItems() {}
 }

@@ -7,8 +7,10 @@ import com.misterblusky9.pocket.client.CompressionGunRenderHandler;
 import com.misterblusky9.pocket.client.CompressionGunRenderer;
 import com.misterblusky9.pocket.compression.CompressionSessions;
 import com.misterblusky9.pocket.compression.CompressionTargeting;
+import com.misterblusky9.pocket.compression.ShrinkSturdy;
 import com.misterblusky9.pocket.compression.EntityCompressionSessions;
 import com.misterblusky9.pocket.compression.EntityCompressionTargeting;
+import com.misterblusky9.pocket.compression.HeldLensFeeds;
 import com.misterblusky9.pocket.moon.MoonCompressionSessions;
 import com.misterblusky9.pocket.moon.MoonScale;
 import com.misterblusky9.pocket.moon.MoonTargeting;
@@ -40,6 +42,7 @@ import net.minecraft.world.item.UseAnim;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.BlockHitResult;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
@@ -140,6 +143,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
 
         if (!CompressionGunTank.canFire(player, stack)) {
             player.displayClientMessage(Component.translatable("pocket.message.no_power"), true);
+            HeldLensFeeds.release(player);
             beam(player, false, growing);
             return;
         }
@@ -158,6 +162,22 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
         ScaleBounds limits = DeviceRanges.of(DeviceRanges.Device.COMPRESSION_GUN);
         double goal = growing ? limits.max() : limits.min();
         CompressionStage moonGoal = CompressionStage.nearest(goal);
+
+        BlockHitResult lens = EntityCompressionTargeting.find(player, RANGE) == null
+                ? HeldLensFeeds.aimed(player, RANGE)
+                : null;
+        if (lens != null) {
+            EntityCompressionSessions.releaseCannon(player);
+            CompressionSessions.releaseAll(player);
+            MoonCompressionSessions.release(player);
+            beam(player, true, growing);
+            if (!HeldLensFeeds.feed(player, player.getUsedItemHand(), lens, goal, limits)) {
+                player.displayClientMessage(Component.translatable("pocket.message.no_power"), true);
+                shutDown(player);
+            }
+            return;
+        }
+        HeldLensFeeds.release(player);
 
         if (EntityCompressionSessions.renewCannon(player, goal, RANGE)) return;
         if (MoonCompressionSessions.renew(player, moonGoal)) return;
@@ -191,7 +211,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
         }
 
         CompressionTargeting.Target target = CompressionTargeting.find(player, RANGE);
-        if (target == null) return;
+        if (target == null || ShrinkSturdy.at(player.level(), target.hitLocalPos())) return;
 
         CompressionSessions.hold(
                 player,
@@ -232,6 +252,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
     }
 
     private static void shutDown(ServerPlayer player) {
+        HeldLensFeeds.release(player);
         EntityCompressionSessions.releaseCannon(player);
         CompressionSessions.releaseAll(player);
         MoonCompressionSessions.release(player);

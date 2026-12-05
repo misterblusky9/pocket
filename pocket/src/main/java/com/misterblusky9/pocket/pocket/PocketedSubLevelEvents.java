@@ -1,13 +1,12 @@
 package com.misterblusky9.pocket.pocket;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pym.api.PlotContents;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
 
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.block.ModBlocks;
-import com.misterblusky9.pocket.build.BuildHostBlockEntity;
-import com.misterblusky9.pocket.build.BuildSites;
 import com.misterblusky9.pym.api.Detached;
 import com.misterblusky9.pym.api.Hosted;
 import com.misterblusky9.pocket.item.ModItems;
@@ -53,28 +52,32 @@ public final class PocketedSubLevelEvents {
         SubLevel found = findSubLevel(event);
         if (found == null) return;
 
-        double settled = Pym.scale().settled(found);
-        if (Math.abs(Pym.scale().of(found) - settled) > PICKUP_SCALE_TOLERANCE
-                || !Pym.scale().isAt(found, settled)) return;
-
         ItemStack held = event.getItemStack();
-        if (!PocketCaseItem.isContainer(held)) return;
-
-        ServerSubLevel root = Hosted.rootOf(found);
-        BuildHostBlockEntity host = found instanceof ServerSubLevel server
-                ? BuildSites.hostOf(root != null ? root : server) : null;
-        boolean build = host != null
-                || event.getLevel().getBlockState(found.getPlot().getCenterBlock()).is(ModBlocks.POCKET_DUMMY.get());
-        if (!held.is(ModItems.CREATIVE_POCKET_CASE.get())
-                && (build ? !fitsPocket(player, PocketCaseItem.POCKETABLE_SCALE)
-                : !groupFitsPocket(player, found))) return;
+        if (!claims(player, found, held)) return;
 
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.SUCCESS);
 
         if (!(event.getLevel() instanceof ServerLevel serverLevel)
                 || !(found instanceof ServerSubLevel target)) return;
+        capture(serverLevel, player, target, held);
+    }
 
+    public static boolean claims(Player player, SubLevel found, ItemStack held) {
+        double settled = Pym.scale().settled(found);
+        if (Math.abs(Pym.scale().of(found) - settled) > PICKUP_SCALE_TOLERANCE
+                || !Pym.scale().isAt(found, settled)) return false;
+
+        if (!PocketCaseItem.isContainer(held)) return false;
+
+        ServerSubLevel host = found instanceof ServerSubLevel server ? Hats.get().standBuild(server) : null;
+        boolean build = host != null || Hats.isHatPlot(found);
+        return held.is(ModItems.CREATIVE_POCKET_CASE.get())
+                || (build ? fitsPocket(player, PocketCaseItem.POCKETABLE_SCALE) : groupFitsPocket(player, found));
+    }
+
+    public static void capture(ServerLevel serverLevel, Player player, ServerSubLevel target, ItemStack held) {
+        ServerSubLevel host = Hats.get().standBuild(target);
         if (host == null && (Detached.isOpen(target) || Hosted.isHosted(target))) {
             player.displayClientMessage(Component.translatable("pocket.message.cannot_pocket_mounted"), true);
             return;
@@ -82,7 +85,7 @@ public final class PocketedSubLevelEvents {
         List<ServerSubLevel> welded = host == null ? group(serverLevel, player, target) : List.of();
         if (welded == null) return;
         ServerSubLevel subLevel = host == null ? ready(serverLevel, player, target, welded) ? target : null
-                : host.release(player, candidate -> ready(serverLevel, player, candidate, null));
+                : Hats.get().release(host, player, candidate -> ready(serverLevel, player, candidate, null));
         if (subLevel == null) return;
         pocket(serverLevel, player, subLevel, held, welded, host == null);
     }

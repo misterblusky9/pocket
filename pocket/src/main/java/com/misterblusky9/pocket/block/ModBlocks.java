@@ -1,16 +1,13 @@
 package com.misterblusky9.pocket.block;
 
 import com.misterblusky9.pocket.PocketSized;
-import com.misterblusky9.pocket.build.PocketDummyBlock;
 import com.simibubi.create.content.decoration.encasing.CasingBlock;
 import com.simibubi.create.foundation.data.SharedProperties;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SkullBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.WallSkullBlock;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.PushReaction;
@@ -50,6 +47,61 @@ public final class ModBlocks {
                     )
             );
 
+    private static final int LIT_LIGHT = 10;
+
+    public static final DeferredHolder<Block, SubspaceCompressorCoreBlock> SUBSPACE_COMPRESSOR_CORE =
+            BLOCKS.register(
+                    "subspace_compressor_core",
+                    () -> new SubspaceCompressorCoreBlock(
+                            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
+                                    .mapColor(MapColor.METAL)
+                                    .noOcclusion()
+                                    .lightLevel(state -> state.getValue(MountedCompressionCannonBarrelBlock.GLOW)
+                                            == MountedCompressionCannonBarrelBlock.Glow.OFF ? 0 : LIT_LIGHT)
+                    )
+            );
+
+    public static final DeferredHolder<Block, MountedCompressionCannonBaseBlock> MOUNTED_COMPRESSION_CANNON_BASE =
+            BLOCKS.register(
+                    "mounted_compression_cannon_base",
+                    () -> new MountedCompressionCannonBaseBlock(
+                            BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
+                                    .noOcclusion()
+                    )
+            );
+
+    public static final DeferredHolder<Block, MountedCompressionCannonBarrelBlock> MOUNTED_COMPRESSION_CANNON_BARREL =
+            BLOCKS.register(
+                    "mounted_compression_cannon_barrel",
+                    () -> new MountedCompressionCannonBarrelBlock(
+                            BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
+                                    .noOcclusion()
+                                    .lightLevel(state -> state.getValue(MountedCompressionCannonBarrelBlock.NOSE)
+                                            && state.getValue(MountedCompressionCannonBarrelBlock.GLOW)
+                                            != MountedCompressionCannonBarrelBlock.Glow.OFF ? LIT_LIGHT : 0)
+                    )
+            );
+
+    public static final DeferredHolder<Block, ShrinkpadBlock> SHRINKPAD =
+            BLOCKS.register(
+                    "shrinkpad",
+                    () -> new ShrinkpadBlock(BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
+                            .noOcclusion()
+                            .lightLevel(state -> state.getValue(ShrinkpadBlock.LIT) ? LIT_LIGHT : 0)
+                            .isViewBlocking((state, level, pos) -> true)
+                            .isSuffocating((state, level, pos) -> true)
+                            .isRedstoneConductor((state, level, pos) -> true))
+            );
+
+    public static final DeferredHolder<Block, ShrinkrayControlsBlock> SHRINKRAY_CONTROLS =
+            BLOCKS.register(
+                    "shrinkray_controls",
+                    () -> new ShrinkrayControlsBlock(
+                            BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
+                                    .noOcclusion()
+                    )
+            );
+
     public static final DeferredHolder<Block, SwitchBearingBlock> SWITCH_BEARING =
             BLOCKS.register(
                     "switch_bearing",
@@ -85,14 +137,6 @@ public final class ModBlocks {
                     "blueprint_casing",
                     () -> new CasingBlock(BlockBehaviour.Properties.ofFullCopy(SharedProperties.stone()).sound(SoundType.WOOD))
             );
-
-    public static final DeferredHolder<Block, SkullBlock> DUMMY_HEAD =
-            BLOCKS.register("dummy_head", () -> new SkullBlock(DummyHead.TYPE,
-                    BlockBehaviour.Properties.of().strength(1.0F).pushReaction(PushReaction.DESTROY)));
-
-    public static final DeferredHolder<Block, WallSkullBlock> DUMMY_WALL_HEAD =
-            BLOCKS.register("dummy_wall_head", () -> new WallSkullBlock(DummyHead.TYPE,
-                    BlockBehaviour.Properties.of().strength(1.0F).lootFrom(DUMMY_HEAD).pushReaction(PushReaction.DESTROY)));
 
     static {
         BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "diagram_tile"), BLUEPRINT_CASING.getId());
@@ -136,24 +180,6 @@ public final class ModBlocks {
             BLOCKS.register("blueprint_encased_large_cogwheel",
                     () -> new BlueprintEncasedCogwheelBlock(
                             BlockBehaviour.Properties.ofFullCopy(com.simibubi.create.AllBlocks.ANDESITE_ENCASED_LARGE_COGWHEEL.get()), true));
-
-    public static final DeferredHolder<Block, HatStandBlock> HAT_STAND =
-            BLOCKS.register("hat_stand", () -> new HatStandBlock(
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion()));
-
-    public static final DeferredHolder<Block, TallHatStandBlock> TALL_HAT_STAND =
-            BLOCKS.register("tall_hat_stand", () -> new TallHatStandBlock(
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).noOcclusion()));
-
-    public static final DeferredHolder<Block, PocketDummyBlock> POCKET_DUMMY =
-            BLOCKS.register("pocket_dummy", () -> new PocketDummyBlock(
-                    BlockBehaviour.Properties.ofFullCopy(Blocks.OAK_PLANKS).strength(-1.0F, 3600000.0F)
-                            .noOcclusion().pushReaction(PushReaction.BLOCK)));
-
-    static {
-        BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "hatters_stand"), HAT_STAND.getId());
-        BLOCKS.addAlias(ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "hatters_head_tile"), POCKET_DUMMY.getId());
-    }
 
     private ModBlocks() {}
 }

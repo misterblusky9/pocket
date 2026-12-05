@@ -575,7 +575,7 @@ public final class PymLodGameTests {
                 .thenSucceed();
     }
 
-    @GameTest(template = FLOOR, timeoutTicks = 200)
+    @GameTest(template = FLOOR, timeoutTicks = 200, batch = "pym_hollow_cube")
     public static void lodGiantInsideHollowCube(GameTestHelper helper) {
         Map<BlockPos, BlockState> blocks = new LinkedHashMap<>();
         for (int x = 0; x < 40; x++) {

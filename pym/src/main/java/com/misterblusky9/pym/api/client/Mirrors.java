@@ -4,7 +4,6 @@ import com.misterblusky9.pym.api.Rules;
 import com.misterblusky9.pym.internal.PlacedSubLevels;
 import com.misterblusky9.pym.internal.mixin.sable.SubLevelContainerAccessor;
 import com.mojang.serialization.Codec;
-import dev.engine_room.flywheel.api.visualization.VisualizationManager;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
@@ -17,6 +16,7 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.ClientLevelPlot;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.neoforged.fml.ModList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.core.Vec3i;
@@ -100,8 +100,7 @@ public final class Mirrors {
         light.runLightUpdates();
         lit.forEach(level::onChunkLoaded);
         mirror.setFinalized();
-        VisualizationManager visuals = VisualizationManager.get(level);
-        if (visuals != null) entities(mirror).forEach(visuals.entities()::queueRemove);
+        if (ModList.get().isLoaded("flywheel")) FlywheelMirrorCleanup.remove(level, mirror);
         return mirror;
     }
 

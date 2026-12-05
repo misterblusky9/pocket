@@ -14,7 +14,7 @@ public final class PersonalCompressorKey {
         while (PocketKeys.PERSONAL_COMPRESSOR.consumeClick()) {
             if (player == null || minecraft.screen != null || PersonalCompressors.find(player) == null) continue;
             if (player.isShiftKeyDown()) {
-                minecraft.setScreen(new ScaleSelectionScreen(null));
+                minecraft.setScreen(new ScaleSelectionScreen((net.minecraft.world.InteractionHand) null));
             } else {
                 PacketDistributor.sendToServer(PersonalCompressorUsePayload.INSTANCE);
             }

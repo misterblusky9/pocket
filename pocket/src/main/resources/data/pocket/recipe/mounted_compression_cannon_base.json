@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SMS",
+    "EPL",
+    "GGG"
+  ],
+  "key": {
+    "S": { "item": "create:sturdy_sheet" },
+    "M": { "item": "create:speedometer" },
+    "E": { "item": "create:electron_tube" },
+    "P": { "item": "minecraft:ender_pearl" },
+    "L": { "item": "simulated:laser_sensor" },
+    "G": { "item": "create:metal_girder" }
+  },
+  "result": {
+    "id": "pocket:mounted_compression_cannon_base",
+    "count": 1
+  }
+}

@@ -1,0 +1,82 @@
+{
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "3": "pocket:block/shrinkray_controls/pipes1",
+    "particle": "pocket:block/shrinkray_controls/contraption_controls_frame"
+  },
+  "elements": [
+    {
+      "from": [
+        4.95,
+        10.5,
+        7.95
+      ],
+      "to": [
+        11.05,
+        13,
+        14.05
+      ],
+      "rotation": {
+        "angle": -22.5,
+        "axis": "x",
+        "origin": [
+          8,
+          12,
+          7
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            13,
+            10.5,
+            16,
+            11
+          ],
+          "texture": "#3",
+          "rotation": 180
+        },
+        "east": {
+          "uv": [
+            15.5,
+            11,
+            16,
+            8
+          ],
+          "texture": "#3",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            13,
+            8,
+            16,
+            8.5
+          ],
+          "texture": "#3",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            13,
+            8,
+            13.5,
+            11
+          ],
+          "texture": "#3",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            13,
+            8,
+            16,
+            11
+          ],
+          "texture": "#3",
+          "rotation": 180
+        }
+      }
+    }
+  ]
+}

@@ -41,10 +41,6 @@ public final class PhotomancyCompat implements SableBlueprintEvent {
         NeoForge.EVENT_BUS.addListener(PhotomancyCompat::onLevelUnload);
     }
 
-    public static boolean isHat(SubLevel subLevel) {
-        return subLevel.getLevel().getBlockState(subLevel.getPlot().getCenterBlock()).is(ModBlocks.POCKET_DUMMY.get());
-    }
-
     @Override
     public ResourceLocation id() {
         return ID;

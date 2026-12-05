@@ -1,10 +1,10 @@
 package com.misterblusky9.pocket.item;
 
-import com.misterblusky9.pocket.block.HatStandBlockEntity;
-import com.misterblusky9.pocket.build.BuildHostBlockEntity;
 import com.misterblusky9.pocket.build.BuildSites;
 import com.misterblusky9.pocket.build.CarriedBuilds;
-import com.misterblusky9.pocket.compat.WornHats;
+import com.misterblusky9.pocket.compat.AccessorySlots;
+import com.misterblusky9.pocket.compat.Hats;
+import com.misterblusky9.pocket.legacy.LegacyHats;
 import com.misterblusky9.pocket.pocket.PocketedSubLevelSavedData;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.ChatFormatting;
@@ -32,6 +32,8 @@ import java.util.UUID;
 public final class PocketRecovery {
     public enum Kind { HATS, CASES, ALL }
 
+    enum Source { CASE, LEGACY_HAT, HAT }
+
     public static final Component MISSING = Component.translatable("pocket.recover.missing")
             .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY));
 
@@ -48,7 +50,7 @@ public final class PocketRecovery {
         return data != null && data.contains(MISSING_KEY);
     }
 
-    record Lost(UUID token, ServerLevel level, boolean hat, ItemStack item, boolean missing, long modified) {}
+    record Lost(UUID token, ServerLevel level, Source source, ItemStack item, boolean missing, long modified) {}
 
     public static int open(CommandSourceStack source, Kind kind) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
@@ -63,43 +65,37 @@ public final class PocketRecovery {
         for (ServerLevel level : server.getAllLevels()) {
             PocketedSubLevelSavedData storage = PocketedSubLevelSavedData.getOrLoad(level);
             for (UUID token : storage.tokens()) {
-                if (held.contains(token) || storage.wasDeployed(token) || BuildSites.live(token) != null
-                        || CarriedBuilds.holds(token)) continue;
+                if (held.contains(token) || storage.wasDeployed(token) || CarriedBuilds.holds(token)) continue;
                 CompoundTag saved = storage.peek(token);
-                ItemStack item = storage.carrier(token, level.registryAccess());
-                boolean missing = item.isEmpty();
-                boolean hat = missing ? BuildSites.isHatPayload(saved) : !(item.getItem() instanceof PocketCaseItem);
-                if (kind == Kind.HATS && !hat || kind == Kind.CASES && hat) continue;
-                if (hat && (saved == null || !BuildSites.hasStoredBuild(saved))) continue;
-                if (hat && missing) {
-                    item = new ItemStack(Items.LEATHER_HELMET);
-                    item.set(ModDataComponents.HEADWEAR_LAYER.get(), HatStandBlockEntity.LAYER_REMOVED);
-                    BuildHostBlockEntity.restore(item, token, storage.epoch(token));
-                } else if (hat) {
-                    BuildHostBlockEntity.stampEpoch(item, storage.epoch(token));
-                } else if (missing) {
-                    item = PocketCaseItem.rebuild(level, token, saved);
-                }
-                found.add(new Lost(token, level, hat, item, missing, storage.modified(token)));
+                boolean legacy = LegacyHats.legacyPayload(saved);
+                if (kind == Kind.HATS && !legacy || kind == Kind.CASES && legacy) continue;
+                ItemStack item = legacy ? new ItemStack(Items.LEATHER_HELMET) : storage.carrier(token, level.registryAccess());
+                boolean missing = legacy || item.isEmpty();
+                if (!legacy && missing) item = PocketCaseItem.rebuild(level, token, saved);
+                found.add(new Lost(token, level, legacy ? Source.LEGACY_HAT : Source.CASE, item, missing,
+                        storage.modified(token)));
             }
         }
+        if (kind != Kind.CASES) for (Hats.LostHat hat : Hats.get().lost(server, held))
+            found.add(new Lost(hat.token(), hat.level(), Source.HAT, hat.item(), hat.missing(), hat.modified()));
         found.sort(Comparator.comparing(Lost::missing).thenComparing(Lost::modified, Comparator.reverseOrder()));
         return found;
     }
 
     static boolean matches(Lost lost, String search) {
         if (search.isEmpty()) return true;
-        String creator = BuildHostBlockEntity.creator(lost.item());
+        String creator = Hats.get().creator(lost.item());
         return lost.item().getHoverName().getString().toLowerCase(java.util.Locale.ROOT).contains(search)
                 || creator != null && creator.toLowerCase(java.util.Locale.ROOT).contains(search)
                 || lost.token().toString().startsWith(search);
     }
 
     static boolean stillLost(Lost lost) {
+        if (lost.source() == Source.HAT) return Hats.get().stillLost(hat(lost))
+                && !held(lost.level().getServer()).contains(lost.token());
         PocketedSubLevelSavedData storage = PocketedSubLevelSavedData.getOrLoad(lost.level());
         return storage.contains(lost.token()) && !storage.wasDeployed(lost.token())
-                && BuildSites.live(lost.token()) == null && !CarriedBuilds.holds(lost.token())
-                && !held(lost.level().getServer()).contains(lost.token());
+                && !CarriedBuilds.holds(lost.token()) && !held(lost.level().getServer()).contains(lost.token());
     }
 
     static ItemStack shown(Lost lost) {
@@ -111,23 +107,31 @@ public final class PocketRecovery {
     }
 
     static ItemStack take(Lost lost) {
-        ItemStack item = lost.item().copy();
-        if (lost.hat()) BuildHostBlockEntity.stampEpoch(item, BuildSites.claim(lost.level(), lost.token()));
-        return item;
+        return switch (lost.source()) {
+            case CASE -> lost.item().copy();
+            case LEGACY_HAT -> LegacyHats.recover(lost.level(), lost.token());
+            case HAT -> Hats.get().take(hat(lost));
+        };
+    }
+
+    private static Hats.LostHat hat(Lost lost) {
+        return new Hats.LostHat(lost.token(), lost.level(), lost.item(), lost.missing(), lost.modified());
     }
 
     static @Nullable Lost store(ServerLevel level, ItemStack stack, Kind kind) {
-        boolean caseItem = stack.getItem() instanceof PocketCaseItem;
-        UUID token = caseItem ? PocketCaseItem.token(stack) : BuildHostBlockEntity.token(stack);
-        if (token == null) return null;
-        boolean current = caseItem ? PocketCaseItem.payloadState(level, stack) == PocketCaseItem.PayloadState.AVAILABLE
-                : BuildSites.live(token) == null && BuildSites.current(level, token, stack);
+        if (!(stack.getItem() instanceof PocketCaseItem)) {
+            if (kind == Kind.CASES) return null;
+            Hats.LostHat hat = Hats.get().store(level, stack);
+            return hat == null ? null : new Lost(hat.token(), hat.level(), Source.HAT, hat.item(), false, hat.modified());
+        }
+        UUID token = PocketCaseItem.token(stack);
+        if (token == null || PocketCaseItem.payloadState(level, stack) != PocketCaseItem.PayloadState.AVAILABLE) return null;
         ServerLevel stored = BuildSites.storedIn(level, token);
-        if (!current || stored == null) return null;
+        if (stored == null) return null;
         PocketedSubLevelSavedData storage = PocketedSubLevelSavedData.getOrLoad(stored);
         storage.remember(token, stack, level.registryAccess());
-        if (kind == Kind.HATS && caseItem || kind == Kind.CASES && !caseItem) return null;
-        return new Lost(token, stored, !caseItem, stack.copy(), false, storage.modified(token));
+        if (kind == Kind.HATS) return null;
+        return new Lost(token, stored, Source.CASE, stack.copy(), false, storage.modified(token));
     }
 
     private static Set<UUID> held(MinecraftServer server) {
@@ -136,7 +140,7 @@ public final class PocketRecovery {
             collect(held, player.getInventory());
             collect(held, player.getEnderChestInventory());
             collect(held, player.containerMenu.getCarried());
-            WornHats.forEach(player, stack -> collect(held, stack));
+            AccessorySlots.forEach(player, stack -> collect(held, stack));
         }
         return held;
     }
@@ -146,8 +150,7 @@ public final class PocketRecovery {
     }
 
     private static void collect(Set<UUID> held, ItemStack stack) {
-        UUID token = stack.getItem() instanceof PocketCaseItem
-                ? PocketCaseItem.token(stack) : BuildHostBlockEntity.token(stack);
+        UUID token = stack.getItem() instanceof PocketCaseItem ? PocketCaseItem.token(stack) : Hats.get().token(stack);
         if (token != null) held.add(token);
     }
 

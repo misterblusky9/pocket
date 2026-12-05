@@ -1,0 +1,18 @@
+{
+  "fluid.warped_blend.empty": {
+    "sounds": [
+      "pocket:fluid/warped_blend/empty_1",
+      "pocket:fluid/warped_blend/empty_2",
+      "pocket:fluid/warped_blend/empty_3"
+    ],
+    "subtitle": "subtitles.item.bucket.empty"
+  },
+  "fluid.warped_blend.fill": {
+    "sounds": [
+      "pocket:fluid/warped_blend/fill_1",
+      "pocket:fluid/warped_blend/fill_2",
+      "pocket:fluid/warped_blend/fill_3"
+    ],
+    "subtitle": "subtitles.item.bucket.fill"
+  }
+}

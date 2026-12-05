@@ -1,0 +1,156 @@
+{
+	"credit": "Made with Blockbench",
+	"texture_size": [
+		16,
+		16
+	],
+	"render_type": "minecraft:translucent",
+	"textures": {
+		"levitite_blend_still": "pocket:block/subspace_compressor_core/levitite_blend_still",
+		"particle": "pocket:block/subspace_compressor_core/levitite_blend_still"
+	},
+	"elements": [
+		{
+			"name": "levitite",
+			"from": [
+				5.25,
+				0.25,
+				9.25
+			],
+			"to": [
+				10.75,
+				2.75,
+				14.75
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						10,
+						5,
+						7.5,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"east": {
+					"uv": [
+						2.5,
+						5,
+						0,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"south": {
+					"uv": [
+						5,
+						5,
+						2.5,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						5,
+						5,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"up": {
+					"uv": [
+						2.5,
+						5,
+						5,
+						2.5
+					],
+					"rotation": 180,
+					"texture": "#levitite_blend_still"
+				},
+				"down": {
+					"uv": [
+						5,
+						2.5,
+						7.5,
+						5
+					],
+					"rotation": 180,
+					"texture": "#levitite_blend_still"
+				}
+			}
+		},
+		{
+			"name": "levitite",
+			"from": [
+				5.25,
+				13.25,
+				9.25
+			],
+			"to": [
+				10.75,
+				15.75,
+				14.75
+			],
+			"faces": {
+				"north": {
+					"uv": [
+						10,
+						5,
+						7.5,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"east": {
+					"uv": [
+						2.5,
+						5,
+						0,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"south": {
+					"uv": [
+						5,
+						5,
+						2.5,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"west": {
+					"uv": [
+						7.5,
+						5,
+						5,
+						6
+					],
+					"texture": "#levitite_blend_still"
+				},
+				"up": {
+					"uv": [
+						2.5,
+						5,
+						5,
+						2.5
+					],
+					"rotation": 180,
+					"texture": "#levitite_blend_still"
+				},
+				"down": {
+					"uv": [
+						5,
+						2.5,
+						7.5,
+						5
+					],
+					"rotation": 180,
+					"texture": "#levitite_blend_still"
+				}
+			}
+		}
+	]
+}

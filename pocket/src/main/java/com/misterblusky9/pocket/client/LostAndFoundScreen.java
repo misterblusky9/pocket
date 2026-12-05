@@ -1,11 +1,7 @@
 package com.misterblusky9.pocket.client;
 
 import com.misterblusky9.pocket.PocketSized;
-import com.misterblusky9.pocket.block.HatStandBlockEntity;
-import com.misterblusky9.pocket.block.ModBlocks;
-import com.misterblusky9.pocket.build.BuildHostBlockEntity;
 import com.misterblusky9.pocket.item.LostAndFoundMenu;
-import com.misterblusky9.pocket.item.ModDataComponents;
 import com.misterblusky9.pocket.network.LostAndFoundSearchPayload;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
@@ -25,6 +21,7 @@ import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
+import java.util.function.Predicate;
 import java.util.Map;
 import java.util.WeakHashMap;
 
@@ -38,7 +35,6 @@ public final class LostAndFoundScreen extends AbstractContainerScreen<LostAndFou
     private static final int SCROLL_X = 175;
     private static final int SCROLL_Y = 18;
     private static final int SCROLL_HEIGHT = 90;
-    private static final Map<ClientSubLevel, Boolean> SHOWS = new WeakHashMap<>();
 
     private EditBox searchBox;
     private int row;
@@ -168,33 +164,9 @@ public final class LostAndFoundScreen extends AbstractContainerScreen<LostAndFou
             minecraft.gameMode.handleInventoryButtonClick(menu.containerId, row);
     }
 
+    public static Predicate<ItemStack> invisibleHat = stack -> false;
+
     private static boolean invisible(ItemStack stack) {
-        if (BuildHostBlockEntity.token(stack) == null || !stack.getOrDefault(ModDataComponents.CUSTOM_SPRITE.get(), true)
-                || HatStandBlockEntity.headwearLayer(stack) != HatStandBlockEntity.LAYER_REMOVED) return false;
-        ClientSubLevel mirror = BuildMirrors.get(stack);
-        if (mirror == null) return true;
-        if (shows(mirror)) return false;
-        for (BuildMirrors.Rider rider : BuildMirrors.riders(BuildHostBlockEntity.token(stack)))
-            if (shows(rider.mirror())) return false;
-        return true;
-    }
-
-    private static boolean shows(ClientSubLevel mirror) {
-        return SHOWS.computeIfAbsent(mirror, LostAndFoundScreen::scan);
-    }
-
-    private static boolean scan(ClientSubLevel mirror) {
-        for (PlotChunkHolder holder : mirror.getPlot().getLoadedChunks()) {
-            for (LevelChunkSection section : holder.getChunk().getSections()) {
-                if (section.hasOnlyAir()) continue;
-                for (int y = 0; y < 16; y++)
-                    for (int x = 0; x < 16; x++)
-                        for (int z = 0; z < 16; z++) {
-                            BlockState state = section.getBlockState(x, y, z);
-                            if (!state.isAir() && !state.is(ModBlocks.POCKET_DUMMY.get())) return true;
-                        }
-            }
-        }
-        return false;
+        return invisibleHat.test(stack);
     }
 }

@@ -1,7 +1,6 @@
 package com.misterblusky9.pocket.client;
 
-import com.misterblusky9.pocket.block.HatStandBlockEntity;
-import com.misterblusky9.pocket.build.HatSeals;
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.item.PocketCaseItem;
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
@@ -106,8 +105,8 @@ public final class PocketKnifeCutPreview {
         if (player == null || minecraft.level == null || minecraft.screen != null
                 || !player.getItemInHand(event.getHand()).is(ModItems.POCKET_KNIFE.get())) return;
         if (selected == null && minecraft.hitResult instanceof BlockHitResult aimed
-                && HatSeals.base(minecraft.level, aimed) instanceof HatStandBlockEntity stand
-                && PocketCaseItem.isSealed(stand.getActivator())) return;
+                && Hats.get().standBase(minecraft.level, aimed) instanceof Hats.Stand stand
+                && PocketCaseItem.isSealed(stand.activator())) return;
         if (clickHeld) {
             event.setCanceled(true);
             event.setSwingHand(false);

@@ -1,8 +1,6 @@
 package com.misterblusky9.pocket.compat.jade;
 
 import com.misterblusky9.pocket.PocketSized;
-import com.misterblusky9.pocket.build.PocketDummyBlock;
-import com.misterblusky9.pocket.client.BuildMirrors;
 import com.misterblusky9.pocket.item.PocketCaseItem;
 import com.misterblusky9.pocket.item.PocketContainer;
 import com.simibubi.create.content.logistics.box.PackageEntity;
@@ -33,48 +31,6 @@ public class JadeCompat implements IWailaPlugin {
     @Override
     public void registerClient(IWailaClientRegistration registration) {
         registration.registerEntityComponent(CaseName.INSTANCE, PackageEntity.class);
-        registration.registerBlockComponent(DummyHost.INSTANCE, PocketDummyBlock.class);
-        registration.registerBlockIcon(DummyHost.INSTANCE, PocketDummyBlock.class);
-    }
-
-    enum DummyHost implements IBlockComponentProvider {
-        INSTANCE;
-
-        private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "dummy_host");
-
-        private static @Nullable BlockState host(BlockAccessor accessor) {
-            SubLevel subLevel = Sable.HELPER.getContaining(accessor.getLevel(), accessor.getPosition());
-            if (subLevel == null) return null;
-            BlockPos host = BuildMirrors.host(subLevel);
-            if (host == null) return null;
-            BlockState state = accessor.getLevel().getBlockState(host);
-            return state.isAir() ? null : state;
-        }
-
-        @Override
-        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
-            BlockState host = host(accessor);
-            if (host == null) return;
-            tooltip.replace(JadeIds.CORE_OBJECT_NAME, IThemeHelper.get().title(host.getBlock().getName()));
-        }
-
-        @Override
-        public @Nullable IElement getIcon(BlockAccessor accessor, IPluginConfig config, IElement currentIcon) {
-            BlockState host = host(accessor);
-            if (host == null) return currentIcon;
-            ItemStack stack = new ItemStack(host.getBlock());
-            return stack.isEmpty() ? currentIcon : IElementHelper.get().item(stack);
-        }
-
-        @Override
-        public ResourceLocation getUid() {
-            return UID;
-        }
-
-        @Override
-        public int getDefaultPriority() {
-            return -10000;
-        }
     }
 
     enum CaseName implements IEntityComponentProvider {

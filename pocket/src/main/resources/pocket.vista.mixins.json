@@ -1,21 +1,15 @@
 {
-  "required": true,
+  "required": false,
   "minVersion": "0.8",
   "package": "com.misterblusky9.pocket.compat.vista.mixin",
   "plugin": "com.misterblusky9.pocket.compat.vista.VistaMixinPlugin",
   "compatibilityLevel": "JAVA_21",
   "client": [
-    "VistaTvHatMixin",
-    "VistaBroadcastHatMixin",
-    "VistaViewFinderScaleMixin",
-    "ViewFinderControllerAccessor",
+    "VistaCameraEyeMixin",
     "VistaViewFinderNearPlaneMixin",
-    "VistaFeedNearPlaneMixin",
-    "VistaTvHeadUnderHatMixin",
-    "VistaPolygonOffsetMixin",
-    "VistaFeedHatCameraMixin"
+    "VistaFeedNearPlaneMixin"
   ],
   "injectors": {
-    "defaultRequire": 1
+    "defaultRequire": 0
   }
 }

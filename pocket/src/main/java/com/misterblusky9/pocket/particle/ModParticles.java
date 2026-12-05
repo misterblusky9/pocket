@@ -17,18 +17,5 @@ public final class ModParticles {
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HOT_GLUE =
             PARTICLE_TYPES.register("hot_glue", () -> new SimpleParticleType(false));
 
-    public static final DeferredHolder<ParticleType<?>, ParticleType<SpinIndicatorParticleData>> SPIN_INDICATOR =
-            PARTICLE_TYPES.register("spin_indicator", () -> new ParticleType<>(false) {
-                @Override
-                public MapCodec<SpinIndicatorParticleData> codec() {
-                    return SpinIndicatorParticleData.CODEC;
-                }
-
-                @Override
-                public StreamCodec<? super RegistryFriendlyByteBuf, SpinIndicatorParticleData> streamCodec() {
-                    return SpinIndicatorParticleData.STREAM_CODEC;
-                }
-            });
-
     private ModParticles() {}
 }

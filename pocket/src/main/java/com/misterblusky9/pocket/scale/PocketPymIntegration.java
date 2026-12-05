@@ -1,6 +1,5 @@
 package com.misterblusky9.pocket.scale;
 
-import com.misterblusky9.pocket.build.BuildSites;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWeldSync;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
 import com.misterblusky9.pocket.compat.simulated.WeldAnchorCoupling;
@@ -31,9 +30,8 @@ import java.util.UUID;
 public final class PocketPymIntegration {
     public static void register() {
         Pym.extensions().coupling(new WeldAnchorCoupling());
+        Pym.extensions().links(PocketPymIntegration::gluedTo);
         Pym.extensions().register(new PocketParticipation());
-        Pym.extensions().register((ResizePolicy) (subLevel, from, to) ->
-                BuildSites.isAttached(subLevel) ? "pocket.message.attached_cannot_resize" : null);
         Pym.extensions().register(new PortableCompressorLockPolicy());
         Pym.extensions().register(new CreateSeatResizeFollower());
         Pym.extensions().register(new TrackingResizeFollower());
@@ -47,10 +45,25 @@ public final class PocketPymIntegration {
         NeoForge.EVENT_BUS.addListener(PocketPymIntegration::onScaleTick);
         NeoForge.EVENT_BUS.addListener(PocketPymIntegration::onSceneClosing);
         NeoForge.EVENT_BUS.addListener(PocketPymIntegration::onFollowed);
+        NeoForge.EVENT_BUS.addListener(RiderGlow::onServerTick);
+        NeoForge.EVENT_BUS.addListener(RiderGlow::onServerStopped);
+    }
+
+    private static List<UUID> gluedTo(ServerSubLevel subLevel) {
+        UUID id = subLevel.getUniqueId();
+        if (id == null || !(subLevel.getLevel() instanceof ServerLevel level)) return List.of();
+        List<UUID> partners = new java.util.ArrayList<>();
+        for (WeldRecord record : WeldStore.get(level).touching(id)) {
+            if (record.worldAnchored()) continue;
+            UUID partner = id.equals(record.smallSubLevel()) ? record.bigSubLevel() : record.smallSubLevel();
+            if (partner != null && !partner.equals(id)) partners.add(partner);
+        }
+        return partners;
     }
 
     private static void onFollowed(ResizeFollowedEvent event) {
         if (event.entity() instanceof ServerPlayer player) PersonalScale.remember(player, event.scale());
+        RiderGlow.onFollowed(event);
     }
 
     private static void onSettled(SubLevelScaleEvent.Settled event) {
@@ -93,7 +106,7 @@ public final class PocketPymIntegration {
     private static final class PocketParticipation implements Participation {
         @Override
         public boolean holdsScale(UUID subLevelId) {
-            return CompressionSessions.isHeld(subLevelId);
+            return CompressionSessions.holdsAgainstResize(subLevelId);
         }
     }
 

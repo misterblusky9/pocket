@@ -18,15 +18,18 @@ import java.util.Set;
 public final class PymConfig {
     public static final ModConfigSpec SPEC;
     public static final ModConfigSpec CLIENT_SPEC;
+    public static final double DEFAULT_LOCONAUTICS_TRACK_SCALE_TOLERANCE = 0.1D;
 
     private static final ModConfigSpec.ConfigValue<List<? extends String>> NO_SHRINK_BLOCKS;
     private static final ModConfigSpec.IntValue SHRUNK_BLOCK_LIMIT;
     private static final ModConfigSpec.BooleanValue RESIZE_ENTITIES_WITH_SUBLEVELS;
     private static final ModConfigSpec.BooleanValue SIMURAIL_SUPPORT;
+    private static final ModConfigSpec.DoubleValue LOCONAUTICS_TRACK_SCALE_TOLERANCE;
     private static final ModConfigSpec.DoubleValue DETAIL_CUTOFF;
 
     private static volatile boolean resizeEntitiesWithSublevels = true;
     private static volatile boolean simurailSupport = false;
+    private static volatile double loconauticsTrackScaleTolerance = DEFAULT_LOCONAUTICS_TRACK_SCALE_TOLERANCE;
     private static volatile double detailCutoff = RenderDetail.DEFAULT_RATIO;
 
     static {
@@ -60,6 +63,13 @@ public final class PymConfig {
                         "neither carry a resize nor get their limits scaled twice."
                 )
                 .define("simurailSupport", false);
+        builder.pop();
+
+        builder.comment("Create: Loconautics trains.").push("loconautics");
+        LOCONAUTICS_TRACK_SCALE_TOLERANCE = builder.comment(
+                "How far a train car's scale may differ from its track's scale and still run on it.",
+                "0.1 means the larger of the two may be up to 10% bigger than the smaller. 0 means they must match exactly.")
+                .defineInRange("trackScaleTolerance", DEFAULT_LOCONAUTICS_TRACK_SCALE_TOLERANCE, 0.0D, 100.0D);
         builder.pop();
 
         SPEC = builder.build();
@@ -101,6 +111,10 @@ public final class PymConfig {
         return simurailSupport;
     }
 
+    public static double loconauticsTrackScaleTolerance() {
+        return loconauticsTrackScaleTolerance;
+    }
+
     public static double detailCutoff() {
         return detailCutoff;
     }
@@ -118,6 +132,7 @@ public final class PymConfig {
         PlotScan.configure(noShrink, SHRUNK_BLOCK_LIMIT.get());
         resizeEntitiesWithSublevels = RESIZE_ENTITIES_WITH_SUBLEVELS.get();
         simurailSupport = SIMURAIL_SUPPORT.get();
+        loconauticsTrackScaleTolerance = LOCONAUTICS_TRACK_SCALE_TOLERANCE.get();
     }
 
     private static boolean isBlockId(Object value) {

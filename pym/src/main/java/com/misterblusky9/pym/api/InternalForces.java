@@ -15,6 +15,14 @@ public final class InternalForces implements AutoCloseable {
         return new InternalForces(subLevel);
     }
 
+    public static double massFactor(ServerSubLevel subLevel) {
+        return InternalForceScaleContext.queuedFactors(subLevel)[0];
+    }
+
+    public static double scale(ServerSubLevel subLevel) {
+        return InternalForceScaleContext.scaleOf(subLevel);
+    }
+
     @Override
     public void close() {
         InternalForceScaleContext.exit(this.subLevel);

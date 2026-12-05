@@ -32,6 +32,7 @@ public final class PlayerSpawnScale {
 
     private static final ThreadLocal<Use> USE = new ThreadLocal<>();
     private static final ThreadLocal<SubLevel> SITE = new ThreadLocal<>();
+    private static final ThreadLocal<Double> SOURCE = new ThreadLocal<>();
 
     public static <T> T using(Player player, SubLevel surface, BlockHitResult hit, Supplier<T> use) {
         Use outer = USE.get();
@@ -61,8 +62,37 @@ public final class PlayerSpawnScale {
         }
     }
 
+    public static <T> T spawningFrom(Entity source, Supplier<T> spawn) {
+        if (source == null) return spawn.get();
+        return spawningAt(Pym.entities().target(source), spawn);
+    }
+
+    public static <T> T spawningFromParents(Entity parent, Entity mate, Supplier<T> spawn) {
+        if (parent == null || mate == null) return spawningFrom(parent != null ? parent : mate, spawn);
+        return spawningAt(Math.sqrt(Pym.entities().target(parent) * Pym.entities().target(mate)), spawn);
+    }
+
+    private static <T> T spawningAt(double scale, Supplier<T> spawn) {
+        if (!ScaleBounds.isValid(scale)) return spawn.get();
+        Double outer = SOURCE.get();
+        SOURCE.set(scale);
+        try {
+            return spawn.get();
+        } finally {
+            SOURCE.set(outer);
+        }
+    }
+
     public static void onJoin(EntityJoinLevelEvent event) {
         if (event.getLevel().isClientSide() || event.loadedFromDisk()) return;
+        Double source = SOURCE.get();
+        if (source != null) {
+            Entity entity = event.getEntity();
+            if (follows(entity) && !ScaleBounds.same(source, Pym.entities().target(entity))) {
+                Pym.entities().setScale(entity, source, 0);
+            }
+            return;
+        }
         Use use = USE.get();
         if (use == null) {
             matchSite(event.getEntity());

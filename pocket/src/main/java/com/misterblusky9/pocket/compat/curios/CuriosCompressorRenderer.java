@@ -17,6 +17,7 @@ import top.theillusivec4.curios.api.client.ICurioRenderer;
 public final class CuriosCompressorRenderer implements ICurioRenderer {
     public static void register(FMLClientSetupEvent event) {
         CuriosRendererRegistry.register(ModItems.SELF_RESIZE_DEVICE.get(), CuriosCompressorRenderer::new);
+        CuriosRendererRegistry.register(ModItems.CREATIVE_PSC.get(), CuriosCompressorRenderer::new);
     }
 
     @Override

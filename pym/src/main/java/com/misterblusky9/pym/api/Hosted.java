@@ -63,13 +63,17 @@ public final class Hosted {
     public static void wearables(Function<ServerPlayer, ServerSubLevel> resolver,
                                  BiConsumer<ServerSubLevel, ServerSubLevel> onReplaced,
                                  Predicate<ServerSubLevel> beforeHost) {
-        worn = resolver;
-        replaced = onReplaced;
-        prepare = beforeHost;
+        Function<ServerPlayer, ServerSubLevel> before = worn;
+        worn = player -> {
+            ServerSubLevel found = before.apply(player);
+            return found != null ? found : resolver.apply(player);
+        };
+        replaced = replaced.andThen(onReplaced);
+        prepare = prepare.and(beforeHost);
     }
 
     public static void tangible(Predicate<ServerSubLevel> rule) {
-        tangible = rule;
+        tangible = tangible.or(rule);
     }
 
     public static boolean tangible(@Nullable SubLevel subLevel) {
@@ -78,7 +82,7 @@ public final class Hosted {
     }
 
     public static void editable(Predicate<ServerSubLevel> rule) {
-        editable = rule;
+        editable = editable.or(rule);
     }
 
     public static boolean editable(@Nullable SubLevel subLevel) {

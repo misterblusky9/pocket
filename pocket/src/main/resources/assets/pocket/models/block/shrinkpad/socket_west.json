@@ -1,0 +1,20 @@
+{
+  "credit": "Made with Blockbench",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {"engine": "pocket:block/mounted_compression_cannon/engine", "particle": "pocket:block/shrinkpad/side"},
+  "elements": [
+    {
+      "name": "west",
+      "from": [-0.925, 4.92929, 4.97071],
+      "to": [0.075, 10.92929, 10.97071],
+      "rotation": {"angle": -45, "axis": "x", "origin": [0.075, 8, 7.9]},
+      "faces": {
+        "north": {"uv": [10.5, 5.5, 11, 2.5], "texture": "#engine", "rotation": 180},
+        "south": {"uv": [13, 5.5, 13.5, 2.5], "texture": "#engine", "rotation": 180},
+        "west": {"uv": [10.5, 2.5, 13.5, 5.5], "texture": "#engine"},
+        "up": {"uv": [10.5, 3, 13.5, 2.5], "texture": "#engine", "rotation": 90},
+        "down": {"uv": [10.5, 5.5, 13.5, 5], "texture": "#engine", "rotation": 90}
+      }
+    }
+  ]
+}

@@ -25,7 +25,8 @@ import java.util.Map;
 final class CompressionGunStateModel {
     private static final java.util.Set<ResourceLocation> SHEETS = java.util.Set.of(
             ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "item/compression_gun"),
-            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "item/compression_gun_pearlescent"));
+            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "item/compression_gun_pearlescent"),
+            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/mounted_compression_cannon/compression_gun"));
 
     private static final Cell NOSE = new Cell(36, 0, 8, 8, 9);
     private static final Cell DISPLAY = new Cell(45, 0, 4, 4, 5);

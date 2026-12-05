@@ -1,11 +1,11 @@
 package com.misterblusky9.pocket.item;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.PocketSized;
-import com.misterblusky9.pocket.block.HatStandBlockEntity;
-import com.misterblusky9.pocket.build.HatSeals;
 import com.misterblusky9.pocket.particle.ModParticles;
 import com.mojang.datafixers.util.Pair;
 import com.simibubi.create.AllSoundEvents;
+import com.simibubi.create.content.kinetics.deployer.DeployerFakePlayer;
 import com.simibubi.create.content.logistics.box.PackageEntity;
 import dev.simulated_team.simulated.index.SimItems;
 import net.minecraft.core.particles.ItemParticleOption;
@@ -46,7 +46,11 @@ public final class PocketedSubLevelSealHandler {
         if (!(event.getTarget() instanceof PackageEntity pocketed)) return;
 
         ItemStack box = pocketed.getBox();
-        if (box == null || !PocketCaseItem.isSealable(box)) return;
+        if (event.getEntity() instanceof DeployerFakePlayer deployer) {
+            deployerWorks(event, pocketed, box, deployer, event.getItemStack(), false);
+            return;
+        }
+        if (box == null || !(PocketCaseItem.isSealable(box) || PocketCaseItem.isSealed(box))) return;
 
         ItemStack held = event.getItemStack();
         PocketSeal glue = PocketSeal.appliedBy(held);
@@ -66,9 +70,29 @@ public final class PocketedSubLevelSealHandler {
         if (!(level instanceof ServerLevel serverLevel) || !pocketed.isAlive()) return;
 
         if (glue != null) {
-            seal(serverLevel, pocketed, box, glue, event.getEntity(), held, event);
+            seal(serverLevel, pocketed, box, glue, event.getEntity(), held, event.getHand());
         } else {
             cut(serverLevel, pocketed, box, event.getEntity(), held, event.getHand());
+        }
+    }
+
+    private static void deployerWorks(net.neoforged.bus.api.ICancellableEvent event, PackageEntity pocketed,
+                                      ItemStack box, DeployerFakePlayer deployer, ItemStack held, boolean punching) {
+        PocketSeal glue = PocketSeal.appliedBy(held);
+        boolean knife = held.is(ModItems.POCKET_KNIFE.get());
+        if ((glue == null && !knife) || !DeployerSealing.sealable(box)) return;
+        boolean sealed = PocketCaseItem.isSealed(box);
+        if (!sealed && glue == null) return;
+
+        event.setCanceled(true);
+        if (event instanceof PlayerInteractEvent.EntityInteract interact) {
+            interact.setCancellationResult(InteractionResult.FAIL);
+        }
+        if (!(deployer.level() instanceof ServerLevel level) || !pocketed.isAlive()) return;
+        if (!sealed) {
+            seal(level, pocketed, box, glue, deployer, held, InteractionHand.MAIN_HAND);
+        } else if (DeployerSealing.cuts(deployer, box, punching)) {
+            cut(level, pocketed, box, deployer, held, InteractionHand.MAIN_HAND);
         }
     }
 
@@ -77,10 +101,14 @@ public final class PocketedSubLevelSealHandler {
         if (!(event.getTarget() instanceof PackageEntity pocketed)) return;
 
         ItemStack held = event.getEntity().getMainHandItem();
+        if (event.getEntity() instanceof DeployerFakePlayer deployer) {
+            deployerWorks(event, pocketed, pocketed.getBox(), deployer, held, true);
+            return;
+        }
         if (PocketSeal.appliedBy(held) == null && !held.is(ModItems.POCKET_KNIFE.get())) return;
 
         ItemStack box = pocketed.getBox();
-        if (box == null || !PocketCaseItem.isSealable(box)) return;
+        if (box == null || !(PocketCaseItem.isSealable(box) || PocketCaseItem.isSealed(box))) return;
 
         event.setCanceled(true);
         if (!held.is(ModItems.GLUE_GUN.get()) || !PocketCaseItem.isSealed(box)
@@ -97,17 +125,17 @@ public final class PocketedSubLevelSealHandler {
             PocketSeal glue,
             Player player,
             ItemStack held,
-            PlayerInteractEvent.EntityInteract event
+            InteractionHand hand
     ) {
         ItemStack sealed = box.copy();
         PocketCaseItem.setSeal(sealed, CaseSeal.by(player, glue));
         replaceBox(level, pocketed, sealed);
 
-        held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
+        held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
         sealEffect(level, pocketed.getBoundingBox(), pocketed.blockPosition(), glue);
     }
 
-    private static void sealEffect(ServerLevel level, AABB bounds, BlockPos at, PocketSeal glue) {
+    static void sealEffect(ServerLevel level, AABB bounds, BlockPos at, PocketSeal glue) {
         glueEffect(level, bounds, glue);
         switch (glue) {
             case HONEY_GLUE -> level.playSound(null, at, SoundEvents.HONEYCOMB_WAX_ON, SoundSource.BLOCKS, 1.0F, 1.0F);
@@ -115,7 +143,7 @@ public final class PocketedSubLevelSealHandler {
         }
     }
 
-    private static void cutEffect(ServerLevel level, AABB bounds, BlockPos at, @Nullable PocketSeal glue) {
+    static void cutEffect(ServerLevel level, AABB bounds, BlockPos at, @Nullable PocketSeal glue) {
         if (glue != null) glueEffect(level, bounds, glue);
         level.playSound(null, at, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.8F, 1.4F);
     }
@@ -139,9 +167,9 @@ public final class PocketedSubLevelSealHandler {
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickStand(PlayerInteractEvent.RightClickBlock event) {
-        HatStandBlockEntity stand = HatSeals.base(event.getLevel(), event.getHitVec());
+        Hats.Stand stand = Hats.get().standBase(event.getLevel(), event.getHitVec());
         if (stand == null) return;
-        ItemStack hat = stand.getActivator();
+        ItemStack hat = stand.activator();
         ItemStack held = event.getItemStack();
         PocketSeal glue = PocketSeal.appliedBy(held);
         boolean knife = held.is(ModItems.POCKET_KNIFE.get());
@@ -160,11 +188,15 @@ public final class PocketedSubLevelSealHandler {
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
         PocketSeal used = glue != null ? glue : PocketCaseItem.seal(hat);
-        stand.seal(glue == null ? null : CaseSeal.by(player, glue));
+        CaseSeal seal = glue == null ? null : CaseSeal.by(player, glue);
+        stand.edit(edited -> {
+            PocketCaseItem.setSeal(edited, seal);
+            return edited;
+        });
         held.hurtAndBreak(1, player, LivingEntity.getSlotForHand(event.getHand()));
         AABB base = baseBox(stand);
-        if (glue != null) sealEffect(level, base, stand.getBlockPos(), glue);
-        else cutEffect(level, base, stand.getBlockPos(), used);
+        if (glue != null) sealEffect(level, base, stand.pos(), glue);
+        else cutEffect(level, base, stand.pos(), used);
     }
 
     @SubscribeEvent(priority = EventPriority.HIGHEST)
@@ -175,24 +207,27 @@ public final class PocketedSubLevelSealHandler {
         if (PocketSeal.appliedBy(held) == null && !held.is(ModItems.POCKET_KNIFE.get())) return;
         if (!(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit)
                 || !hit.getBlockPos().equals(event.getPos())) return;
-        HatStandBlockEntity stand = HatSeals.base(event.getLevel(), hit);
+        Hats.Stand stand = Hats.get().standBase(event.getLevel(), hit);
         if (stand == null) return;
 
         event.setCanceled(true);
-        ItemStack hat = stand.getActivator();
+        ItemStack hat = stand.activator();
         if (!held.is(ModItems.GLUE_GUN.get()) || !PocketCaseItem.isSealed(hat)
                 || !PocketCaseItem.caseSeal(hat).canCut(player)) return;
         if (!(event.getLevel() instanceof ServerLevel level)) return;
 
         PocketSeal glue = PocketCaseItem.seal(hat);
-        stand.seal(null);
+        stand.edit(edited -> {
+            PocketCaseItem.setSeal(edited, null);
+            return edited;
+        });
         held.hurtAndBreak(1, player, EquipmentSlot.MAINHAND);
-        cutEffect(level, baseBox(stand), stand.getBlockPos(), glue);
+        cutEffect(level, baseBox(stand), stand.pos(), glue);
     }
 
-    public static AABB baseBox(HatStandBlockEntity stand) {
+    public static AABB baseBox(Hats.Stand stand) {
         return new AABB(2.0D / 16.0D, 0.0D, 2.0D / 16.0D, 14.0D / 16.0D, 1.0D / 16.0D, 14.0D / 16.0D)
-                .move(stand.getBlockPos());
+                .move(stand.pos());
     }
 
     static void replaceBox(ServerLevel level, PackageEntity pocketed, ItemStack box) {

@@ -1,7 +1,7 @@
 package com.misterblusky9.pocket.network;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.PocketSized;
-import com.misterblusky9.pocket.build.BuildSites;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWeldSync;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
 import com.misterblusky9.pocket.compat.simulated.WeldGeometry;
@@ -95,11 +95,8 @@ public record CrossScaleWeldPayload(
         ItemStack glue = player.getItemInHand(this.hand);
         if (!glue.is(ModItems.GLUE_GUN.get())) return;
 
-        Vector3d smallFace = WeldGeometry.faceCentre(this.smallPos, this.smallFacing);
-        Vector3d bigFace = new Vector3d(
-                this.bigPos.getX() + this.hitX, this.bigPos.getY() + this.hitY, this.bigPos.getZ() + this.hitZ);
-        if (!withinReach(player, this.smallPos, smallFace, FACE_HALF_DIAGONAL)
-                || !withinReach(player, this.bigPos, bigFace, 0.0D)) {
+        if (!withinReach(player, player.getEyePosition(), this.smallPos, this.smallFacing,
+                this.bigPos, new Vec3(this.hitX, this.hitY, this.hitZ))) {
             message(player, CrossScaleWelds.Refusal.OUT_OF_RANGE);
             return;
         }
@@ -117,50 +114,64 @@ public record CrossScaleWeldPayload(
             message(player, CrossScaleWelds.Refusal.CANNOT_WELD);
             return;
         }
-
-        CrossScaleWelds.Refusal refusal = weld.check();
-        if (!refusal.allowed()) {
-            message(player, refusal);
-            return;
-        }
-
-        if (!(weld.small() instanceof ServerSubLevel small)) return;
-        ServerSubLevel big = weld.big() instanceof ServerSubLevel subLevel ? subLevel : null;
-        if (!weld.worldAnchored() && big == null) return;
-
-        ServerSubLevelContainer container = ServerSubLevelContainer.getContainer(level);
-        if (container == null) return;
-        if (big != null && Pym.connections().areJoined(small, big)) {
-            message(player, CrossScaleWelds.Refusal.ALREADY_CONNECTED);
-            return;
-        }
-        boolean mounting = weld.mounting();
-        if (!CrossScaleWelds.componentSettled(container, small.getUniqueId())
-                || (big != null && !mounting && !CrossScaleWelds.componentSettled(container, big.getUniqueId()))) {
-            message(player, CrossScaleWelds.Refusal.SCALE_CHANGING);
-            return;
-        }
-        if (mounting && CrossScaleWelds.snapshot(container).worldAnchored(small.getUniqueId())) {
-            player.displayClientMessage(Component.translatable("pocket.weld.welded_to_world"), true);
-            return;
-        }
-        Set<UUID> riders = mounting ? CrossScaleWelds.componentIds(container, small.getUniqueId()) : Set.of();
-
-        WeldRecord record = weld.toRecord(
-                UUID.randomUUID(), CrossScaleWelds.weldOrientation(weld, this.rotationDegrees));
-        if (mounting && !BuildSites.mount(big, riders, record)) {
-            message(player, CrossScaleWelds.Refusal.CANNOT_WELD);
-            return;
-        }
-        WeldStore.get(level).add(record);
-        WeldRuntime.markNew(level, record.weldId());
-        CrossScaleWeldSync.broadcast(level);
+        if (!commit(level, player, weld, this.rotationDegrees)) return;
 
         glue.hurtAndBreak(1, player, LivingEntity.getSlotForHand(this.hand));
         player.awardStat(Stats.ITEM_USED.get(glue.getItem()));
     }
 
-    private static boolean withinReach(ServerPlayer player, BlockPos pos, Vector3d point, double faceSlack) {
+    public static boolean commit(ServerLevel level, ServerPlayer player, CrossScaleWelds.Weld weld, int rotationDegrees) {
+        CrossScaleWelds.Refusal refusal = weld.check();
+        if (!refusal.allowed()) {
+            message(player, refusal);
+            return false;
+        }
+
+        if (!(weld.small() instanceof ServerSubLevel small)) return false;
+        ServerSubLevel big = weld.big() instanceof ServerSubLevel subLevel ? subLevel : null;
+        if (!weld.worldAnchored() && big == null) return false;
+
+        ServerSubLevelContainer container = ServerSubLevelContainer.getContainer(level);
+        if (container == null) return false;
+        if (big != null && Pym.connections().areJoined(small, big)) {
+            message(player, CrossScaleWelds.Refusal.ALREADY_CONNECTED);
+            return false;
+        }
+        boolean mounting = weld.mounting();
+        if (!CrossScaleWelds.componentSettled(container, small.getUniqueId())
+                || (big != null && !mounting && !CrossScaleWelds.componentSettled(container, big.getUniqueId()))) {
+            message(player, CrossScaleWelds.Refusal.SCALE_CHANGING);
+            return false;
+        }
+        if (mounting && CrossScaleWelds.snapshot(container).worldAnchored(small.getUniqueId())) {
+            player.displayClientMessage(Component.translatable("pocket.weld.welded_to_world"), true);
+            return false;
+        }
+        Set<UUID> riders = mounting ? CrossScaleWelds.componentIds(container, small.getUniqueId()) : Set.of();
+
+        WeldRecord record = weld.toRecord(
+                UUID.randomUUID(), CrossScaleWelds.weldOrientation(weld, rotationDegrees));
+        if (mounting && !Hats.get().mount(big, riders, record.smallSubLevel(), record.orientation(),
+                record.anchorFor(true), record.anchorFor(false))) {
+            message(player, CrossScaleWelds.Refusal.CANNOT_WELD);
+            return false;
+        }
+        WeldStore.get(level).add(record);
+        WeldRuntime.markNew(level, record.weldId());
+        CrossScaleWeldSync.broadcast(level);
+        return true;
+    }
+
+    public static boolean withinReach(ServerPlayer player, Vec3 eye, BlockPos smallPos, Direction smallFacing,
+                                      BlockPos bigPos, Vec3 bigHit) {
+        Vector3d smallFace = WeldGeometry.faceCentre(smallPos, smallFacing);
+        Vector3d bigFace = new Vector3d(
+                bigPos.getX() + bigHit.x, bigPos.getY() + bigHit.y, bigPos.getZ() + bigHit.z);
+        return withinReach(player, eye, smallPos, smallFace, FACE_HALF_DIAGONAL)
+                && withinReach(player, eye, bigPos, bigFace, 0.0D);
+    }
+
+    private static boolean withinReach(ServerPlayer player, Vec3 eye, BlockPos pos, Vector3d point, double faceSlack) {
         ServerLevel level = player.serverLevel();
         Vector3d world = new Vector3d(point);
         double scale = 1.0D;
@@ -171,7 +182,6 @@ public record CrossScaleWeldPayload(
             double own = Pym.scale().of(subLevel);
             if (Double.isFinite(own) && own > 0.0D) scale = own;
         }
-        Vec3 eye = player.getEyePosition();
         double distance = world.distance(eye.x, eye.y, eye.z);
         double reach = Math.max(MIN_REACH, player.blockInteractionRange() + REACH_SLACK)
                 + faceSlack * scale;

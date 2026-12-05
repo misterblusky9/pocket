@@ -1,9 +1,9 @@
 package com.misterblusky9.pocket.mixin;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.misterblusky9.pocket.build.BuildHostBlockEntity;
 import com.misterblusky9.pocket.client.CaseCloning;
 import com.misterblusky9.pocket.item.PocketCaseItem;
 import com.misterblusky9.pocket.network.CaseClonePayload;
@@ -38,7 +38,7 @@ public abstract class CreativeCaseCloneMixin {
             CaseCloning.request(stack);
             return ItemStack.EMPTY;
         }
-        if (BuildHostBlockEntity.token(stack) != null) return original.call(BuildHostBlockEntity.plain(stack), count);
+        if (Hats.hatItem(stack)) return original.call(Hats.get().plain(stack), count);
         ItemStack empty = new ItemStack(PocketCaseItem.containerItem(stack));
         return empty.copyWithCount(clickType == ClickType.CLONE ? empty.getMaxStackSize() : Math.min(count, empty.getMaxStackSize()));
     }
@@ -57,6 +57,6 @@ public abstract class CreativeCaseCloneMixin {
     private boolean pocket$cloning(ClickType clickType, ItemStack stack) {
         boolean clone = clickType == ClickType.CLONE
                 || clickType == ClickType.QUICK_CRAFT && this.quickcraftType == AbstractContainerMenu.QUICKCRAFT_TYPE_CLONE;
-        return clone && (PocketCaseItem.isUnique(stack) || BuildHostBlockEntity.token(stack) != null);
+        return clone && (PocketCaseItem.isUnique(stack) || Hats.hatItem(stack));
     }
 }

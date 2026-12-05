@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.compression;
 
+import com.misterblusky9.pocket.effect.PlayerScaleTimer;
 import com.misterblusky9.pocket.network.CompressionSyncPayload;
 import com.misterblusky9.pocket.network.EntityCompressionGlowPayload;
 import com.misterblusky9.pocket.scale.MachineScaleSource;
@@ -61,6 +62,12 @@ public final class MachineBeamDriver implements MachineScaleSource {
         default boolean targetsContraptions() { return true; }
 
         default boolean targetsEntities() { return true; }
+
+        default WideBeam.@Nullable Trace wideBeam() { return null; }
+
+        default boolean carriesRiders() { return true; }
+
+        default boolean beamGrowing() { return goalScale() > ScaleBounds.FULL; }
     }
 
     private static final int AIM_GRACE_TICKS = 10;
@@ -83,6 +90,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
     private int aimMissTicks;
 
     private UUID targetId;
+    private CompressionGroup group;
     private ServerSubLevel target;
     private LivingEntity targetEntity;
     private int entityResizeAge;
@@ -136,9 +144,18 @@ public final class MachineBeamDriver implements MachineScaleSource {
         return true;
     }
 
+    private boolean covers(UUID id) {
+        if (id == null || this.targetId == null) return false;
+        return this.targetId.equals(id) || (this.group != null && this.group.contains(id));
+    }
+
     public boolean hasTarget() {
         if (this.targetEntity != null) return !this.targetEntity.isRemoved() && this.targetEntity.isAlive();
         return this.target != null && !this.target.isRemoved();
+    }
+
+    public boolean isResizing() {
+        return this.sealed && hasTarget();
     }
 
     public boolean isEngaged() {
@@ -149,12 +166,16 @@ public final class MachineBeamDriver implements MachineScaleSource {
         return this.targetId;
     }
 
+    public boolean carriesRiders() {
+        return this.host.carriesRiders();
+    }
+
     public boolean isGrowing() {
         if (this.targetEntity != null) return this.entityGrowing;
         if (this.target != null && !this.target.isRemoved()) {
             return this.host.goalScale() > Pym.scale().settled(this.target);
         }
-        return this.host.goalScale() > ScaleBounds.FULL;
+        return this.host.beamGrowing();
     }
 
     private boolean acquireOrContinue(ServerLevel level) {
@@ -167,10 +188,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
             return false;
         }
 
-        if (this.targetId != null && this.targetId.equals(hit.subLevel().getUniqueId())) {
-            this.target = hit.subLevel();
-            return true;
-        }
+        if (this.targetId != null && covers(hit.subLevel().getUniqueId())) return true;
 
         clearTarget(true);
 
@@ -188,19 +206,17 @@ public final class MachineBeamDriver implements MachineScaleSource {
         this.targetId = hit.subLevel().getUniqueId();
         this.hitLocalPos = hit.hitLocalPos().immutable();
         this.acquisitionAge = 0;
-        this.acquisitionTicks =
-                CompressionSessions.estimateAcquireTicks(hit.subLevel()) * Math.max(1, this.host.acquireSlowdown());
+        this.group = CompressionGroup.of(hit.subLevel(), this.hitLocalPos, this.propagatesJoints());
+        this.acquisitionTicks = this.group.acquireTicks() * Math.max(1, this.host.acquireSlowdown());
         this.fieldActive = true;
         this.aimMissTicks = 0;
         DRIVERS.computeIfAbsent(this.targetId, id -> ConcurrentHashMap.newKeySet()).add(this);
 
         UUID source = this.host.beamSource();
         if (source == null) {
-            CompressionSyncPayload.sendMachineBegin(
-                    hit.subLevel(), this.hitLocalPos, this.acquisitionTicks, goal > current);
+            CompressionSyncPayload.sendMachineBegin(this.group, this.acquisitionTicks, goal > current);
         } else {
-            CompressionSyncPayload.sendSourcedBegin(
-                    hit.subLevel(), source, this.hitLocalPos, this.acquisitionTicks, goal > current);
+            CompressionSyncPayload.sendSourcedBegin(this.group, source, this.acquisitionTicks, goal > current);
         }
         return true;
     }
@@ -209,9 +225,12 @@ public final class MachineBeamDriver implements MachineScaleSource {
         clearTarget(true);
         if (protects(entity)) return false;
 
-        double current = EntityCompressionTargeting.scale(entity);
+        double current = EntityCompressionTargeting.targetScale(entity);
         double goal = goalFor(entity, current);
-        if (ScaleBounds.same(current, goal)) return false;
+        if (ScaleBounds.same(current, goal)) {
+            if (entity instanceof ServerPlayer player) PlayerScaleTimer.inBeam(player);
+            return false;
+        }
 
         this.targetEntity = entity;
         this.targetId = entity.getUUID();
@@ -230,6 +249,17 @@ public final class MachineBeamDriver implements MachineScaleSource {
     }
 
     private @Nullable LivingEntity aimedEntity() {
+        WideBeam.Trace trace = this.host.wideBeam();
+        if (trace != null) {
+            LivingEntity living = trace.entity();
+            return living != null
+                    && Pym.entities().available()
+                    && !(living instanceof ArmorStand)
+                    && living.isAlive()
+                    && !living.isSpectator()
+                    ? living
+                    : null;
+        }
         LaserBehaviour laser = this.host.laser();
         if (laser == null || !Pym.entities().available()) return null;
         if (!(laser.getClosestHitResult() instanceof EntityHitResult hit)) return null;
@@ -249,9 +279,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
         if (this.targetEntity != null) return false;
 
         Target hit = findTarget(level);
-        return hit != null
-                && this.targetId != null
-                && this.targetId.equals(hit.subLevel().getUniqueId());
+        return hit != null && covers(hit.subLevel().getUniqueId());
     }
 
     private void driveShrink(ServerLevel level) {
@@ -260,7 +288,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
             return;
         }
 
-        if (!Pym.scale().isSettled(this.targetId)) {
+        if (!(this.group == null ? Pym.scale().isSettled(this.targetId) : this.group.settled())) {
             if (ScaleBounds.isValid(this.inFlightScale)) this.commandedScale = this.inFlightScale;
             Pym.resize().drive(this.target, this);
             return;
@@ -388,11 +416,22 @@ public final class MachineBeamDriver implements MachineScaleSource {
     }
 
     private @Nullable Target findTarget(ServerLevel level) {
+        WideBeam.Trace trace = this.host.wideBeam();
         LaserBehaviour laser = this.host.laser();
-        if (laser == null) return null;
+        if (trace == null && laser == null) return null;
 
         SubLevel host = Sable.HELPER.getContaining(level, this.host.hostPos());
         UUID hostId = host == null ? null : host.getUniqueId();
+
+        if (trace != null) {
+            return trace.subLevel() instanceof ServerSubLevel struck
+                    && !struck.isRemoved()
+                    && struck.getUniqueId() != null
+                    && !struck.getUniqueId().equals(hostId)
+                    && trace.subLevelPos() != null
+                    ? new Target(struck, trace.subLevelPos())
+                    : null;
+        }
 
         BlockHitResult blockHit = laser.getBlockHitResult();
         BlockPos blockHitPos = blockHit == null || blockHit.getType() == HitResult.Type.MISS
@@ -400,6 +439,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
                 : blockHit.getBlockPos();
 
         if (blockHitPos != null) {
+            if (ShrinkSturdy.at(level, blockHitPos)) return null;
             SubLevel owner = Sable.HELPER.getContaining(level, blockHitPos);
             if (owner instanceof ServerSubLevel hitSubLevel
                     && !hitSubLevel.isRemoved()
@@ -513,6 +553,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
         this.entityResizeAge = 0;
         this.entityGrowing = false;
         this.targetId = null;
+        this.group = null;
         this.hitLocalPos = null;
         this.commandedScale = NO_COMMAND;
         this.inFlightScale = NO_COMMAND;

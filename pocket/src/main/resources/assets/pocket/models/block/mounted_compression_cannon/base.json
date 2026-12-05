@@ -1,0 +1,2214 @@
+{
+  "credit": "Made with Blockbench",
+  "texture_size": [
+    16,
+    16
+  ],
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "port": "pocket:block/shrinkray_port",
+    "compression_gun": "pocket:block/mounted_compression_cannon/compression_gun",
+    "body": "pocket:block/mounted_compression_cannon/body",
+    "engine": "pocket:block/mounted_compression_cannon/engine",
+    "pipes1": "pocket:block/mounted_compression_cannon/pipes1",
+    "pump_compression_cannon": "pocket:block/mounted_compression_cannon/pump_compression_cannon",
+    "brass_block": "pocket:block/mounted_compression_cannon/brass_block",
+    "levitite_tank_inlet": "pocket:block/mounted_compression_cannon/levitite_tank_inlet",
+    "light_gray": "pocket:block/mounted_compression_cannon/light_gray",
+    "portable_fluid_interface": "pocket:block/mounted_compression_cannon/portable_fluid_interface",
+    "gauge": "pocket:block/mounted_compression_cannon/gauge",
+    "elevator_pulley": "pocket:block/mounted_compression_cannon/elevator_pulley",
+    "mechanical_arm": "pocket:block/mounted_compression_cannon/mechanical_arm",
+    "particle": "pocket:block/mounted_compression_cannon/pump_compression_cannon"
+  },
+  "elements": [
+    {
+      "name": "lens",
+      "from": [
+        4.02521,
+        4.0245,
+        19.5
+      ],
+      "to": [
+        11.97521,
+        11.9745,
+        19.5
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          8.0,
+          8.0,
+          37.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            9.75,
+            5.25,
+            7.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            3.25,
+            9.75,
+            5.25,
+            7.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "inner_amethyst_case",
+      "from": [
+        3.99479,
+        4.0155,
+        21.0
+      ],
+      "to": [
+        12.01479,
+        12.0355,
+        17.0
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          8.0,
+          8.0,
+          25.0
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            1.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            4.0,
+            1.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            4.0,
+            1.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            1.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "outer_amethyst_case",
+      "from": [
+        3.98979,
+        3.9905,
+        21.0
+      ],
+      "to": [
+        12.00979,
+        12.0105,
+        21.0
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          8.0,
+          8.0,
+          18.0
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            0.5
+          ],
+          "texture": "#body",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "outer_amethyst_case",
+      "from": [
+        3.98979,
+        3.9905,
+        17.0
+      ],
+      "to": [
+        12.00979,
+        12.0105,
+        21.0
+      ],
+      "rotation": {
+        "angle": -45,
+        "axis": "z",
+        "origin": [
+          8.0,
+          8.0,
+          7.0
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            1.5
+          ],
+          "texture": "#body",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            1.5
+          ],
+          "texture": "#body",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            1.5
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            0.5,
+            6.0,
+            1.5
+          ],
+          "texture": "#body",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        1.0,
+        2.0,
+        13.0
+      ],
+      "to": [
+        15.0,
+        3.0,
+        16.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            8.5,
+            1.0,
+            15.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            0.5,
+            8.5,
+            1.0,
+            15.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            0.5,
+            6.5,
+            1.0,
+            8.0
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            7.0,
+            6.5,
+            7.5,
+            8.0
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            0.5,
+            6.5,
+            7.5,
+            8.0
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            0.5,
+            6.5,
+            7.5,
+            8.0
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        1.0,
+        4.0,
+        4.0
+      ],
+      "to": [
+        3.0,
+        12.0,
+        12.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          8.0,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            10.0,
+            2.0,
+            14.0,
+            6.0
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        13.0,
+        4.0,
+        4.0
+      ],
+      "to": [
+        15.0,
+        12.0,
+        12.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          7.0,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            10.0,
+            2.0,
+            14.0,
+            6.0
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        4.0,
+        14.0,
+        4.0
+      ],
+      "to": [
+        12.0,
+        16.0,
+        12.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          15.0,
+          8.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "south": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "east": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            10.0,
+            1.0,
+            14.0,
+            2.0
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "up": {
+          "uv": [
+            10.0,
+            2.0,
+            14.0,
+            6.0
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        3.0,
+        3.0,
+        16.0
+      ],
+      "to": [
+        13.0,
+        13.0,
+        17.0
+      ],
+      "rotation": {
+        "angle": 45,
+        "axis": "z",
+        "origin": [
+          8.0,
+          8.0,
+          30.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            11.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#port",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            9.5,
+            13.5,
+            14.5,
+            14.0
+          ],
+          "texture": "#brass_block",
+          "rotation": 90
+        },
+        "west": {
+          "uv": [
+            9.5,
+            9.0,
+            14.5,
+            9.5
+          ],
+          "texture": "#brass_block",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            14.0,
+            9.0,
+            14.5,
+            14.0
+          ],
+          "texture": "#brass_block",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            9.5,
+            9.0,
+            10.0,
+            14.0
+          ],
+          "texture": "#brass_block",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        1.0,
+        3.0,
+        13.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        16.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            1.0,
+            8.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "south": {
+          "uv": [
+            1.0,
+            8.5,
+            7.5,
+            15.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.0,
+            6.5,
+            7.5,
+            8.0
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            0.5,
+            6.5,
+            7.0,
+            8.0
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            0.5,
+            6.5,
+            7.5,
+            8.0
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            0.5,
+            6.5,
+            7.5,
+            8.0
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        3.0,
+        9.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        11.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        3.0,
+        7.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        9.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        3.0,
+        3.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        5.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            1.5,
+            4.5,
+            6.5,
+            5.5
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        3.0,
+        5.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        7.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        3.0,
+        11.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        13.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        3.0,
+        1.0
+      ],
+      "to": [
+        14.0,
+        15.0,
+        3.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          7.70088,
+          8.75,
+          38.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            2.0,
+            2.0,
+            14.0,
+            14.0
+          ],
+          "texture": "#levitite_tank_inlet"
+        },
+        "south": {
+          "uv": [
+            9.5,
+            9.5,
+            14.5,
+            14.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 90
+        },
+        "up": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            1.5,
+            1.5,
+            6.5,
+            2.5
+          ],
+          "texture": "#engine"
+        }
+      }
+    },
+    {
+      "name": "chassis",
+      "from": [
+        3.0,
+        2.0,
+        2.0
+      ],
+      "to": [
+        13.0,
+        4.0,
+        15.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          8.0,
+          -18.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            11.0,
+            15.0,
+            16.0,
+            16.0
+          ],
+          "texture": "#light_gray"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            15.0,
+            5.0,
+            16.0
+          ],
+          "texture": "#light_gray"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            15.0,
+            11.5,
+            16.0
+          ],
+          "texture": "#light_gray"
+        },
+        "west": {
+          "uv": [
+            11.5,
+            15.0,
+            5.0,
+            16.0
+          ],
+          "texture": "#light_gray"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            10.0,
+            5.0,
+            3.5
+          ],
+          "texture": "#light_gray",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        1.0,
+        3.075
+      ],
+      "to": [
+        14.0,
+        3.0,
+        6.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          2.0,
+          29.5375
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          "texture": "#portable_fluid_interface"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          "texture": "#portable_fluid_interface"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            6.0,
+            7.5,
+            7.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            4.0,
+            5.0,
+            5.0,
+            6.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.5,
+            4.0,
+            2.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.5,
+            4.0,
+            2.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "GaugeButton",
+      "from": [
+        0.18559,
+        5.95816,
+        9.275
+      ],
+      "to": [
+        0.93559,
+        6.78316,
+        10.1
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.02763,
+          7.06441,
+          8.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            9.5,
+            0.5,
+            10.0
+          ],
+          "texture": "#gauge"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            9.5,
+            0.5,
+            10.0
+          ],
+          "texture": "#gauge"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            9.5,
+            0.5,
+            10.0
+          ],
+          "texture": "#gauge"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            9.5,
+            0.5,
+            10.0
+          ],
+          "texture": "#gauge"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            9.5,
+            0.5,
+            10.0
+          ],
+          "texture": "#gauge",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            0.0,
+            9.5,
+            0.5,
+            10.0
+          ],
+          "texture": "#gauge",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "Gauge",
+      "from": [
+        0.50434,
+        5.05816,
+        5.0
+      ],
+      "to": [
+        0.50434,
+        11.05816,
+        11.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.02763,
+          7.06441,
+          8.75
+        ]
+      },
+      "faces": {
+        "west": {
+          "uv": [
+            8.0,
+            0.0,
+            12.0,
+            4.0
+          ],
+          "texture": "#gauge"
+        }
+      }
+    },
+    {
+      "name": "Display",
+      "from": [
+        0.56966,
+        5.03167,
+        5.0
+      ],
+      "to": [
+        2.56966,
+        11.03167,
+        11.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          1.02763,
+          7.06441,
+          8.75
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            13.5,
+            9.5,
+            15.0
+          ],
+          "texture": "#elevator_pulley",
+          "rotation": 90
+        },
+        "south": {
+          "uv": [
+            6.5,
+            14.0,
+            9.5,
+            15.5
+          ],
+          "texture": "#elevator_pulley",
+          "rotation": 90
+        },
+        "east": {
+          "uv": [
+            4.0,
+            0.0,
+            7.0,
+            3.0
+          ],
+          "texture": "#mechanical_arm"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            5.5,
+            13.5,
+            9.5
+          ],
+          "texture": "#gauge"
+        },
+        "up": {
+          "uv": [
+            6.5,
+            13.5,
+            9.5,
+            15.0
+          ],
+          "texture": "#elevator_pulley",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            6.5,
+            13.5,
+            9.5,
+            15.0
+          ],
+          "texture": "#elevator_pulley",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "Barrel",
+      "from": [
+        3.0,
+        4.0,
+        0.0
+      ],
+      "to": [
+        13.0,
+        14.0,
+        4.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          6.79912,
+          12.59508,
+          9.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            5,
+            5
+          ],
+          "texture": "#port",
+          "rotation": 270
+        },
+        "east": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 180
+        },
+        "west": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun"
+        },
+        "up": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 90
+        },
+        "down": {
+          "uv": [
+            0.0,
+            2.25,
+            0.58333,
+            3.75
+          ],
+          "texture": "#compression_gun",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        2.0,
+        1.0,
+        17.075
+      ],
+      "to": [
+        14.0,
+        3.0,
+        19.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          2.0,
+          29.5375
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          "texture": "#portable_fluid_interface"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            1.0,
+            2.0,
+            2.0
+          ],
+          "texture": "#portable_fluid_interface"
+        },
+        "east": {
+          "uv": [
+            6.5,
+            6.0,
+            7.5,
+            6.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            4.0,
+            6.0,
+            5.0,
+            6.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.5,
+            4.0,
+            1.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            8.0,
+            0.5,
+            4.0,
+            1.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        1.0,
+        0.0,
+        8.0
+      ],
+      "to": [
+        5.0,
+        2.0,
+        16.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          3.0,
+          1.0,
+          12.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            1.0,
+            5.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            1.0,
+            5.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            6.5,
+            5.0,
+            2.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            4.0,
+            2.5,
+            5.0,
+            6.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            7.0,
+            2.5,
+            5.0,
+            6.5
+          ],
+          "texture": "#pipes1"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.475,
+            5.0,
+            6.5
+          ],
+          "texture": "#pipes1"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        11.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        15.0,
+        2.0,
+        8.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.0,
+          1.0,
+          11.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            7.0,
+            8.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            7.0,
+            4.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            5.0,
+            4.0,
+            7.0,
+            8.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            4.975
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        11.0,
+        0.0,
+        16.0
+      ],
+      "to": [
+        15.0,
+        2.0,
+        20.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.0,
+          1.0,
+          11.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            6.0,
+            7.0,
+            8.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            7.0,
+            6.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            5.0,
+            6.0,
+            7.0,
+            8.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            5.0,
+            3.975,
+            7.0,
+            5.4875
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        11.0,
+        0.0,
+        8.0
+      ],
+      "to": [
+        15.0,
+        2.0,
+        16.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          13.0,
+          1.0,
+          11.0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "south": {
+          "uv": [
+            5.0,
+            1.0,
+            7.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            6.5,
+            5.0,
+            2.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            4.0,
+            2.5,
+            5.0,
+            6.5
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            5.0,
+            2.5,
+            7.0,
+            6.5
+          ],
+          "texture": "#pipes1"
+        },
+        "down": {
+          "uv": [
+            5.0,
+            3.475,
+            7.0,
+            6.5
+          ],
+          "texture": "#pipes1"
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        1.0,
+        0.0,
+        16.0
+      ],
+      "to": [
+        5.0,
+        2.0,
+        20.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          8.0,
+          27.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            1.0,
+            5.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            1.0,
+            5.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            8.0,
+            7.0,
+            6.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            7.0,
+            6.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            7.0,
+            6.0,
+            5.0,
+            8.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            7.0,
+            3.975,
+            5.0,
+            5.4875
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        }
+      }
+    },
+    {
+      "name": "cube",
+      "from": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "to": [
+        5.0,
+        2.0,
+        8.0
+      ],
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          8.0,
+          8.0,
+          23.5
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            1.0,
+            5.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            1.0,
+            5.0,
+            0.0
+          ],
+          "texture": "#pipes1"
+        },
+        "east": {
+          "uv": [
+            8.0,
+            4.0,
+            7.0,
+            8.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "west": {
+          "uv": [
+            8.0,
+            8.0,
+            7.0,
+            4.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 270
+        },
+        "up": {
+          "uv": [
+            7.0,
+            4.0,
+            5.0,
+            8.0
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        },
+        "down": {
+          "uv": [
+            7.0,
+            1.0,
+            5.0,
+            4.975
+          ],
+          "texture": "#pipes1",
+          "rotation": 180
+        }
+      }
+    }
+  ]
+}

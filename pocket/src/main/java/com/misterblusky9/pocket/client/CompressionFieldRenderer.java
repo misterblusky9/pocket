@@ -20,7 +20,9 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.client.renderer.ShaderInstance;
 import net.minecraft.world.level.Level;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -129,8 +131,10 @@ public final class CompressionFieldRenderer {
 
     public static void begin(
             UUID subLevelId,
+            UUID rootId,
             BlockPos hitLocalPos,
             int acquireTicks,
+            int delay,
             boolean growing,
             int cellLimit,
             boolean acquired
@@ -146,12 +150,17 @@ public final class CompressionFieldRenderer {
 
             if (existing.phase == Phase.ACQUIRING) existing.growing = growing;
             existing.cellLimit = cellLimit;
+            existing.root = rootId == null ? subLevelId : rootId;
             return;
         }
         if (existing != null) existing.dispose();
 
         float now = AnimationTickHolder.getRenderTime(level);
-        Field field = new Field(hitLocalPos.immutable(), now, Math.max(1, acquireTicks));
+        int total = Math.max(1, acquireTicks);
+        int lead = Mth.clamp(delay, 0, total - 1);
+        Field field = new Field(hitLocalPos.immutable(), now, total - lead);
+        field.acquireElapsedTicks = -lead;
+        field.root = rootId == null ? subLevelId : rootId;
         field.growing = growing;
         field.cellLimit = cellLimit;
         field.acquired = acquired;
@@ -159,21 +168,40 @@ public final class CompressionFieldRenderer {
     }
 
     public static void pulse(UUID subLevelId, UUID sourcePlayerId) {
-        Field field = ACTIVE.get(subLevelId);
-        if (field == null) return;
-
         Level level = Minecraft.getInstance().level;
-        if (level == null) return;
+        if (level == null || subLevelId == null) return;
 
-        field.lastPulseTick = AnimationTickHolder.getRenderTime(level);
-        field.pulsePlotOrigin = aimedPointOn(level, sourcePlayerId, subLevelId);
+        float now = AnimationTickHolder.getRenderTime(level);
+        Vec3 landing = CompressionBeamRenderer.landingOn(sourcePlayerId, subLevelId);
+        for (Map.Entry<UUID, Field> entry : ACTIVE.entrySet()) {
+            Field field = entry.getValue();
+            UUID id = entry.getKey();
+            if (!id.equals(subLevelId) && !subLevelId.equals(field.root)) continue;
+
+            field.lastPulseTick = now;
+            field.pulsePlotOrigin = id.equals(subLevelId)
+                    ? aimedPointOn(level, sourcePlayerId, subLevelId)
+                    : plotPointOn(level, id, landing);
+        }
+    }
+
+    public static UUID rootOf(UUID subLevelId) {
+        if (subLevelId == null) return null;
+        Field field = ACTIVE.get(subLevelId);
+        return field == null || field.root == null ? subLevelId : field.root;
+    }
+
+    private static Vec3 plotPointOn(Level level, UUID subLevelId, Vec3 world) {
+        if (world == null) return null;
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) return null;
+        if (!(container.getSubLevel(subLevelId) instanceof ClientSubLevel subLevel) || subLevel.isRemoved()) return null;
+        Vector3d plot = subLevel.renderPose().transformPositionInverse(new Vector3d(world.x, world.y, world.z));
+        return new Vec3(plot.x, plot.y, plot.z);
     }
 
     public static void nucleate(UUID subLevelId, Vec3 worldPoint) {
         if (subLevelId == null || worldPoint == null) return;
-
-        Field field = ACTIVE.get(subLevelId);
-        if (field == null || field.phase != Phase.ACQUIRING || field.cellLimit > 0) return;
 
         Level level = Minecraft.getInstance().level;
         if (level == null) return;
@@ -181,12 +209,18 @@ public final class CompressionFieldRenderer {
         SubLevelContainer container = SubLevelContainer.getContainer(level);
         if (container == null) return;
 
-        SubLevel found = container.getSubLevel(subLevelId);
-        if (!(found instanceof ClientSubLevel subLevel) || subLevel.isRemoved()) return;
+        for (Map.Entry<UUID, Field> entry : ACTIVE.entrySet()) {
+            Field field = entry.getValue();
+            if (!entry.getKey().equals(subLevelId) && !subLevelId.equals(field.root)) continue;
+            if (field.phase != Phase.ACQUIRING || field.cellLimit > 0 || field.acquireElapsedTicks < 0.0F) continue;
 
-        Vector3d plot = subLevel.renderPose().transformPositionInverse(
-                new Vector3d(worldPoint.x, worldPoint.y, worldPoint.z));
-        queueBeamNuclei(field, new Vec3(plot.x, plot.y, plot.z));
+            SubLevel found = container.getSubLevel(entry.getKey());
+            if (!(found instanceof ClientSubLevel subLevel) || subLevel.isRemoved()) continue;
+
+            Vector3d plot = subLevel.renderPose().transformPositionInverse(
+                    new Vector3d(worldPoint.x, worldPoint.y, worldPoint.z));
+            queueBeamNuclei(field, new Vec3(plot.x, plot.y, plot.z));
+        }
     }
 
     private static Vec3 aimedPointOn(Level level, UUID playerId, UUID subLevelId) {
@@ -212,13 +246,23 @@ public final class CompressionFieldRenderer {
     }
 
     public static void release(UUID subLevelId) {
-        Field field = ACTIVE.get(subLevelId);
-        if (field != null && field.phase != Phase.RELEASING) field.phase = Phase.RELEASING;
+        if (subLevelId == null) return;
+        for (Map.Entry<UUID, Field> entry : ACTIVE.entrySet()) {
+            Field field = entry.getValue();
+            if (!entry.getKey().equals(subLevelId) && !subLevelId.equals(field.root)) continue;
+            if (field.phase != Phase.RELEASING) field.phase = Phase.RELEASING;
+        }
     }
 
     public static void cancel(UUID subLevelId) {
-        Field field = ACTIVE.remove(subLevelId);
-        if (field != null) field.dispose();
+        if (subLevelId == null) return;
+        var iterator = ACTIVE.entrySet().iterator();
+        while (iterator.hasNext()) {
+            Map.Entry<UUID, Field> entry = iterator.next();
+            if (!entry.getKey().equals(subLevelId) && !subLevelId.equals(entry.getValue().root)) continue;
+            iterator.remove();
+            entry.getValue().dispose();
+        }
     }
 
     @SubscribeEvent
@@ -258,6 +302,87 @@ public final class CompressionFieldRenderer {
     public static boolean isGripped(UUID subLevelId) {
         Field field = ACTIVE.get(subLevelId);
         return field != null && field.phase != Phase.RELEASING;
+    }
+
+    public static final class Standalone implements AutoCloseable {
+        private final Field field;
+        private float ticks;
+
+        private Standalone(Field field) {
+            this.field = field;
+        }
+
+        public static @Nullable Standalone over(
+                Level level,
+                Iterable<BlockPos> blocks,
+                BlockPos seed,
+                int acquireTicks,
+                boolean growing
+        ) {
+            Long2ObjectOpenHashMap<BlockState> occupied = new Long2ObjectOpenHashMap<>();
+            int minX = Integer.MAX_VALUE, minY = Integer.MAX_VALUE, minZ = Integer.MAX_VALUE;
+            int maxX = Integer.MIN_VALUE, maxY = Integer.MIN_VALUE, maxZ = Integer.MIN_VALUE;
+            for (BlockPos pos : blocks) {
+                BlockState state = level.getBlockState(pos);
+                if (state.isAir()) continue;
+                occupied.put(pos.asLong(), state);
+                minX = Math.min(minX, pos.getX());
+                minY = Math.min(minY, pos.getY());
+                minZ = Math.min(minZ, pos.getZ());
+                maxX = Math.max(maxX, pos.getX());
+                maxY = Math.max(maxY, pos.getY());
+                maxZ = Math.max(maxZ, pos.getZ());
+            }
+            if (occupied.isEmpty()) return null;
+
+            Field field = new Field(seed.immutable(), 0.0F, Math.max(1, acquireTicks));
+            field.growing = growing;
+            VoxelScan scan = scanOccupied(level, occupied, field, minX, minY, minZ, maxX, maxY, maxZ);
+            if (scan == null) return null;
+
+            Vector3d pivot = new Vector3d(
+                    (minX + maxX + 1) * 0.5D, (minY + maxY + 1) * 0.5D, (minZ + maxZ + 1) * 0.5D);
+            field.surface = surfaceOf(scan, seed, field, pivot);
+            if (field.surface == null || field.surface.faces().isEmpty()) return null;
+            field.mesh = CompressionFieldMesh.upload(field.surface.faces());
+            if (field.mesh == null) return null;
+            field.sealedMesh = CompressionFieldMesh.upload(field.surface.sealedFaces());
+            return new Standalone(field);
+        }
+
+        public void tick() {
+            this.ticks += 1.0F;
+            advance(this.field, this.ticks, 0.0F, true);
+            commitNuclei(this.field, this.ticks);
+        }
+
+        public void pulse() {
+            this.field.lastPulseTick = this.ticks;
+            this.field.pulsePlotOrigin = null;
+        }
+
+        public void release() {
+            this.field.phase = Phase.RELEASING;
+        }
+
+        public boolean finished() {
+            return this.field.phase == Phase.RELEASING && this.field.front <= 0.0F;
+        }
+
+        public void draw(Matrix4f modelView, Matrix4f projection, @Nullable Vector3f camera, float partialTicks) {
+            ShaderInstance shader = PocketShaders.compressionField();
+            if (shader == null || this.field.mesh == null || finished()) return;
+            Vector3dc baked = this.field.surface.bakedPivot();
+            Matrix4f local = new Matrix4f(modelView).translate((float) baked.x(), (float) baked.y(), (float) baked.z());
+            Vector3f localCamera = camera == null ? null
+                    : new Vector3f(camera).sub((float) baked.x(), (float) baked.y(), (float) baked.z());
+            drawField(shader, this.field, local, projection, localCamera, this.ticks + partialTicks, 0.0F, false);
+        }
+
+        @Override
+        public void close() {
+            this.field.dispose();
+        }
     }
 
     public static void render(RenderLevelStageEvent event) {
@@ -309,9 +434,10 @@ public final class CompressionFieldRenderer {
                 if (pending != null) queueNucleus(field, pending, field.front);
             }
             float resistance = resistanceOf(subLevel);
+            UUID root = field.root == null ? id : field.root;
             boolean acquisitionActive = field.acquired
-                    || !CompressionBeamRenderer.hasLockedTarget(id)
-                    || CompressionBeamRenderer.isAimingAt(id);
+                    || !CompressionBeamRenderer.hasLockedTarget(root)
+                    || CompressionBeamRenderer.isAimingAt(root);
             advance(field, renderTicks, resistance, acquisitionActive);
 
             if (field.phase == Phase.RELEASING && field.front <= 0.0F) {
@@ -321,6 +447,7 @@ public final class CompressionFieldRenderer {
             }
 
             if (!RenderFrame.mayBeVisible(subLevel)) continue;
+            if (field.phase == Phase.ACQUIRING && field.acquireElapsedTicks < 0.0F) continue;
 
             if (acquisitionActive) commitNuclei(field, renderTicks);
             draw(event, camera, subLevel, field, renderTicks, resistance,
@@ -362,6 +489,27 @@ public final class CompressionFieldRenderer {
                 (float) (baked.y() - rotationPoint.y()),
                 (float) (baked.z() - rotationPoint.z()));
 
+        Vector3d plotCamera = pose.transformPositionInverse(
+                new Vector3d(camera.x, camera.y, camera.z));
+        Vector3f localCamera = new Vector3f(
+                (float) (plotCamera.x - baked.x()),
+                (float) (plotCamera.y - baked.y()),
+                (float) (plotCamera.z - baked.z()));
+
+        drawField(shader, field, modelView, event.getProjectionMatrix(), localCamera, renderTicks, resistance, halted);
+    }
+
+    private static void drawField(
+            ShaderInstance shader,
+            Field field,
+            Matrix4f modelView,
+            Matrix4f projection,
+            Vector3f localCamera,
+            float renderTicks,
+            float resistance,
+            boolean halted
+    ) {
+        Vector3dc baked = field.surface.bakedPivot();
         float epsilon = FACE_LOCAL_OFFSET;
 
         float strain = 0.0F;
@@ -376,13 +524,6 @@ public final class CompressionFieldRenderer {
 
         Vector3f pulseOrigin = pulseOrigin(field, baked);
 
-        Vector3d plotCamera = pose.transformPositionInverse(
-                new Vector3d(camera.x, camera.y, camera.z));
-        Vector3f localCamera = new Vector3f(
-                (float) (plotCamera.x - baked.x()),
-                (float) (plotCamera.y - baked.y()),
-                (float) (plotCamera.z - baked.z()));
-
         CompressionFieldMesh activeMesh =
                 field.phase == Phase.SEALED && field.sealedMesh != null
                         ? field.sealedMesh
@@ -391,7 +532,7 @@ public final class CompressionFieldRenderer {
         activeMesh.draw(
                 shader,
                 modelView,
-                event.getProjectionMatrix(),
+                projection,
                 localCamera,
                 new Vector3f((float) baked.x(), (float) baked.y(), (float) baked.z()),
                 epsilon,
@@ -724,7 +865,15 @@ public final class CompressionFieldRenderer {
     ) {
         VoxelScan scan = scanFor(subLevel, field);
         if (scan == null) return null;
+        return surfaceOf(scan, requestedHit, field, new Vector3d(subLevel.renderPose().rotationPoint()));
+    }
 
+    private static SurfaceCache surfaceOf(
+            VoxelScan scan,
+            BlockPos requestedHit,
+            Field field,
+            Vector3dc pivot
+    ) {
         MutableCell seed = nearestCell(scan, requestedHit);
         if (seed == null) return null;
 
@@ -746,7 +895,6 @@ public final class CompressionFieldRenderer {
         field.nuclei.add(seed.key);
         field.relaxationQueue = new IndexedMinHeap(scan.cells());
 
-        Vector3dc pivot = new Vector3d(subLevel.renderPose().rotationPoint());
         List<CompressionFieldMesh.Face> faces = new ArrayList<>();
 
         float maxRadius = 0.0F;
@@ -1048,6 +1196,16 @@ public final class CompressionFieldRenderer {
             }
         }
 
+        return scanOccupied(level, occupied, field, minX, minY, minZ, maxX, maxY, maxZ);
+    }
+
+    private static VoxelScan scanOccupied(
+            Level level,
+            Long2ObjectOpenHashMap<BlockState> occupied,
+            Field field,
+            int minX, int minY, int minZ,
+            int maxX, int maxY, int maxZ
+    ) {
         if (occupied.isEmpty()) return null;
 
         List<MutableCell> surface = new ArrayList<>();
@@ -1382,6 +1540,7 @@ public final class CompressionFieldRenderer {
         private volatile int cellLimit;
 
         private volatile boolean acquired;
+        private volatile UUID root;
 
         private Field(BlockPos hitPos, float startRenderTick, int acquireTicks) {
             this.seed = hitPos;

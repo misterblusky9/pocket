@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "pocket:portable_subspace_compressor",
+    "pocket:static_subspace_compressor",
+    "pocket:subspace_compressor_core",
+    "pocket:mounted_compression_cannon_base",
+    "pocket:mounted_compression_cannon_barrel",
+    "pocket:shrinkpad",
+    "pocket:shrinkray_controls"
+  ]
+}

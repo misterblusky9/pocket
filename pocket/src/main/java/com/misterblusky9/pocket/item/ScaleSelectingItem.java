@@ -9,6 +9,10 @@ public interface ScaleSelectingItem {
         return CreativeShrinkRayItem.limits(player);
     }
 
+    default boolean typesAnyScale() {
+        return false;
+    }
+
     default ScaleBounds selectionRange(ItemStack stack, Player player) {
         return selectionRange(player);
     }
