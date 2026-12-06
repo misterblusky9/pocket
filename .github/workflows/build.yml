@@ -48,12 +48,3 @@ jobs:
           retention-days: 30
           archive: false
 
-      - name: Upload Pym JAR
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-artifact@v7
-        with:
-          name: pym-${{ github.sha }}
-          path: pym/build/libs/pym-*.jar
-          if-no-files-found: error
-          retention-days: 30
-          archive: false

@@ -25,7 +25,8 @@ sourceSets {
     }
 }
 
-evaluationDependsOn(':pym')
+def hasPym = findProject(':pym') != null
+if (hasPym) evaluationDependsOn(':pym')
 def hasSuitYourself = findProject(':suit-yourself') != null
 if (hasSuitYourself) evaluationDependsOn(':suit-yourself')
 if (!hasSuitYourself) sourceSets.main.java.exclude('**/compat/suityourself/**')
@@ -129,8 +130,10 @@ neoForge {
         "${mod_id}" {
             sourceSet(sourceSets.main)
         }
-        "${pym_mod_id}" {
-            sourceSet(project(':pym').sourceSets.main)
+        if (hasPym) {
+            "${pym_mod_id}" {
+                sourceSet(project(':pym').sourceSets.main)
+            }
         }
         if (withSuitYourself) {
             suityourself {
@@ -164,8 +167,7 @@ tasks.register('extractSimulated', Copy) {
 }
 
 dependencies {
-    implementation project(':pym')
-    jarJar(project(':pym'))
+    implementation(hasPym ? project(':pym') : "com.misterblusky9.pym:pym:${pym_mod_version}")
     if (hasSuitYourself) compileOnly project(':suit-yourself')
     if (withSuitYourself) localRuntime project(':suit-yourself')
 

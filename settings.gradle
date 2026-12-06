@@ -6,8 +6,12 @@ pluginManagement {
 
 rootProject.name = 'Create-Pocket-Sized'
 
-include 'pym'
 include 'pocket'
+def pym = file('../pym')
+if (new File(pym, 'build.gradle').isFile()) {
+    include 'pym'
+    project(':pym').projectDir = pym
+}
 def suitYourself = file('../suit-yourself')
 if (new File(suitYourself, 'build.gradle').isFile()) {
     include 'suit-yourself'

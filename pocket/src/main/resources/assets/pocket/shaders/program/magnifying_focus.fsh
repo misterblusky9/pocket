@@ -53,7 +53,7 @@ void main() {
                    centerDefocus * strength;
 
     if (radius < 0.25) {
-        fragColor = original;
+        fragColor = vec4(original.rgb, 1.0);
         return;
     }
 
@@ -77,5 +77,5 @@ void main() {
 
     float blend = smoothstep(0.2, 1.4, radius);
     fragColor = vec4(mix(original.rgb, sumColor / max(sumWeight, 0.0001), blend),
-                     original.a);
+                     1.0);
 }

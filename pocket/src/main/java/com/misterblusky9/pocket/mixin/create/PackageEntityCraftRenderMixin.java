@@ -47,9 +47,6 @@ public abstract class PackageEntityCraftRenderMixin {
     }
 
 
-    // The vanilla Create package renderer normally draws every baked quad.
-    // For creative cases we split that *same* model into shell and shader quads
-    // instead. No second shell JSON or model is necessary.
     @WrapOperation(
             method = "render",
             at = @At(value = "INVOKE", target =
@@ -93,9 +90,6 @@ public abstract class PackageEntityCraftRenderMixin {
         ms.translate(0.0D, creative ? BOX_BASE_Y - CreativeCasePortal.GROUND_DROP : BOX_BASE_Y, 0.0D);
         ms.mulPose(Axis.YP.rotationDegrees(-yaw - 90.0F));
 
-        // Create still calls PackageRenderer.render() under Flywheel, but skips
-        // renderBox(). The previous working portal pass was at render() TAIL.
-        // Keep it here; the renderBox wrapper already draws it for fallback.
         if (creative && VisualizationManager.supportsVisualization(entity.level())) {
             CreativeCasePortal.renderPortal(ms, buffer);
         }

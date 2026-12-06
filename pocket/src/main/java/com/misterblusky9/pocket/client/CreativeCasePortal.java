@@ -26,15 +26,7 @@ import java.lang.reflect.Method;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * The Creative Case uses exactly one model JSON. Its #15 quads are passed to
- * RenderType.endPortal() (or a shader-pack-safe textured fallback) and
- * omitted from the ordinary textured-quad pass.
- * Their geometry and UVs come from that same baked model, not a second shell
- * JSON or hardcoded positions. The portal is drawn on the inward-facing side.
- */
 public final class CreativeCasePortal {
-    // The #15 atlas entry in creative_pocket_case.json is a dedicated marker.
     private static final ResourceLocation PORTAL_MARKER =
             ResourceLocation.withDefaultNamespace("block/obsidian");
     private static final ResourceLocation VOID_TEXTURE =
@@ -61,7 +53,6 @@ public final class CreativeCasePortal {
         if (shellQuads.isEmpty()) return;
 
         poses.pushPose();
-        // The Create custom item renderer supplies model-centred coordinates.
         poses.translate(-0.5D, -0.5D, -0.5D);
         VertexConsumer consumer = ItemRenderer.getFoilBufferDirect(
                 buffers, Sheets.solidBlockSheet(), true, stack.hasFoil());
@@ -91,7 +82,6 @@ public final class CreativeCasePortal {
             if (stride < (fallback ? 6 : 3)) continue;
             TextureAtlasSprite sprite = quad.getSprite();
             Direction face = quad.getDirection();
-            // JSON cuboid faces are outward-wound; reveal their inside surface.
             for (int v = 3; v >= 0; v--) {
                 int offset = v * stride;
                 VertexConsumer vertex = portal.addVertex(matrix, Float.intBitsToFloat(data[offset]),

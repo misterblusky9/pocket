@@ -110,7 +110,7 @@ public final class PocketSizedClient {
         com.misterblusky9.pocket.legacy.LegacyRegistry.adapter("SuitYourselfClientCompat", new Class<?>[0]);
         NeoForge.EVENT_BUS.addListener(BuildMirrors::tick);
         NeoForge.EVENT_BUS.addListener(BuildMirrors::clear);
-        NeoForge.EVENT_BUS.addListener(MagnifyingGlassIndicator::render);
+        NeoForge.EVENT_BUS.addListener(MagnifyingGlassIndicator::tick);
         NeoForge.EVENT_BUS.addListener(WeldFaceRenderer::render);
         NeoForge.EVENT_BUS.addListener(CopycatFacadeFrames::tick);
         NeoForge.EVENT_BUS.addListener(FacadeSkin::tick);

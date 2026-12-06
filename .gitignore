@@ -1,7 +1,7 @@
 .gradle/
 /build/
 /pocket/build/
-/pym/build/
+/pym/
 /suit-yourself/
 run/
 run-data/
@@ -20,6 +20,3 @@ Minecraft-Model-Auto-Sync/
 pocket/src/debug/
 *.patch
 pocket/src/gametest/
-pym/src/createtest/
-pym/src/gametest/java/com/misterblusky9/pym/gametest/DetachedGameTests.java
-pym/src/gametest/java/com/misterblusky9/pym/gametest/HostedGameTests.java

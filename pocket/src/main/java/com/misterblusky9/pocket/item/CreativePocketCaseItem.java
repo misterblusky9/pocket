@@ -13,7 +13,6 @@ import net.minecraft.world.item.TooltipFlag;
 import java.util.List;
 import java.util.function.Consumer;
 
-/** The empty creative case needs the same live portal face as a filled case. */
 public final class CreativePocketCaseItem extends EmptyBoxItem {
     public CreativePocketCaseItem(Properties properties) {
         super(properties);

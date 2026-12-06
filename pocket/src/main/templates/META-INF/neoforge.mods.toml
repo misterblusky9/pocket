@@ -39,7 +39,7 @@ side="BOTH"
 [[dependencies.${mod_id}]]
 modId="pym"
 type="required"
-versionRange="[${pym_mod_version},0.8.0)"
+versionRange="[${pym_mod_version},0.9.0)"
 ordering="AFTER"
 side="BOTH"
 

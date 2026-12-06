@@ -145,16 +145,11 @@ public final class PocketedSubLevelItemRenderer extends CustomRenderedItemModelR
                 : Minecraft.getInstance().getItemRenderer().getItemModelShaper()
                 .getItemModel(container.item());
 
-        // Empty creative cases use a custom renderer too; unwrap that model
-        // before drawing it inside this filled PocketCaseItem renderer. Otherwise
-        // PartialItemModelRenderer re-enters this renderer recursively.
         if (boxModel instanceof CustomRenderedItemModel wrapped) {
             boxModel = wrapped.getOriginalModel();
         }
 
         if (container == PocketContainer.CREATIVE_POCKET_CASE) {
-            // Draw from the one case JSON: cardboard quads normally, portal quads
-            // through RenderType.endPortal(), never as an obsidian texture.
             CreativeCasePortal.renderShell(stack, poseStack, bufferSource, packedLight, packedOverlay, boxModel);
             CreativeCasePortal.renderPortal(poseStack, bufferSource, boxModel);
         } else if (container.translucent()) {
@@ -220,8 +215,6 @@ public final class PocketedSubLevelItemRenderer extends CustomRenderedItemModelR
         boolean creative = container == PocketContainer.CREATIVE_POCKET_CASE;
         double spinDiameter = Math.hypot(sizeX, sizeZ);
         final double hoverAmplitude = 0.0125D;
-        // The creative case's ordinary clearHeight is intentionally unbounded.
-        // Use its visible interior height only for fitting the *item preview*.
         double previewHeight = creative ? (11.0D / 16.0D - (container.floorY() + 0.5D))
                 : container.clearHeight();
         double tiltCos = Math.cos(Math.toRadians(CREATIVE_TILT_MAX_DEGREES));

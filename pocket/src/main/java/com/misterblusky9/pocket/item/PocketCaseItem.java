@@ -113,7 +113,6 @@ public class PocketCaseItem extends PackageItem {
     private static final String FACADE_OFFSET_KEY = "pocket_facade_offset";
     private static final String PACKED_BY_KEY = "packed_by";
     private static final String CASE_TURNS_KEY = "pocket_case_quarter_turns";
-    // Bounding-box minimum relative to the source Hat Stand's scaffold origin (in plot blocks).
     private static final String HAT_ANCHOR_KEY = "pocket_hat_case_anchor";
 
     private static final String CONTAINER_KEY = "pocket_container";
@@ -646,10 +645,6 @@ public class PocketCaseItem extends PackageItem {
         }
     }
 
-    /**
-     * Keep the original grid placement before a stand build is released as a physics sublevel.
-     * Use plot-block coordinates, not the hosted body's hidden physics pose or world position.
-     */
     public static void rememberHatAnchor(ServerSubLevel build, BlockPos scaffoldOrigin) {
         var bounds = build.getPlot().getBoundingBox();
         if (bounds == null || bounds == dev.ryanhcode.sable.companion.math.BoundingBox3i.EMPTY) return;
@@ -676,7 +671,6 @@ public class PocketCaseItem extends PackageItem {
         to.setUserDataTag(data);
     }
 
-    /** Copy the source stand placement onto the case so client-side preview can access it. */
     public static void recallHatAnchor(ServerSubLevel build, ItemStack stack) {
         CompoundTag data = build.getUserDataTag();
         if (data == null || !data.contains(HAT_ANCHOR_KEY, Tag.TAG_INT_ARRAY)) return;
@@ -688,7 +682,6 @@ public class PocketCaseItem extends PackageItem {
         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
-    /** No saved anchor means an ordinary pocketed build: keep the normal centered placement. */
     public static BlockPos rememberedHatAnchor(SubLevel hat, int scaffoldSize, int[] standOffset,
                                                ItemStack stack, BlockPos fallback) {
         CompoundTag data = storedTag(stack);
