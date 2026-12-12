@@ -14,5 +14,69 @@
       "pocket:fluid/warped_blend/fill_3"
     ],
     "subtitle": "subtitles.item.bucket.fill"
+  },
+  "compression_cannon.cog_spinup": {
+    "sounds": [
+      "pocket:compression_cannon/cog_spinup"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.spool"
+  },
+  "compression_cannon.cog_loop": {
+    "sounds": [
+      "pocket:compression_cannon/cog_loop"
+    ]
+  },
+  "compression_cannon.cog_spindown_100": {
+    "sounds": [
+      "pocket:compression_cannon/cog_spindown_100"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.spool_down"
+  },
+  "compression_cannon.cog_spindown_75": {
+    "sounds": [
+      "pocket:compression_cannon/cog_spindown_75"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.spool_down"
+  },
+  "compression_cannon.cog_spindown_50": {
+    "sounds": [
+      "pocket:compression_cannon/cog_spindown_50"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.spool_down"
+  },
+  "compression_cannon.cog_spindown_25": {
+    "sounds": [
+      "pocket:compression_cannon/cog_spindown_25"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.spool_down"
+  },
+  "compression_cannon.beam_hum": {
+    "sounds": [
+      "pocket:compression_cannon/beam_hum"
+    ]
+  },
+  "compression_cannon.sweep": {
+    "sounds": [
+      "pocket:compression_cannon/sweep"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.sweep"
+  },
+  "compression_cannon.acquire": {
+    "sounds": [
+      "pocket:compression_cannon/acquire"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.acquire"
+  },
+  "compression_cannon.resize_shrink": {
+    "sounds": [
+      "pocket:compression_cannon/resize_shrink"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.shrink"
+  },
+  "compression_cannon.resize_grow": {
+    "sounds": [
+      "pocket:compression_cannon/resize_grow"
+    ],
+    "subtitle": "subtitles.pocket.compression_cannon.grow"
   }
 }

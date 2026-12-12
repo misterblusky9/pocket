@@ -1,7 +1,7 @@
 package com.misterblusky9.pocket.client;
 
+import com.misterblusky9.pocket.moon.MoonScale;
 import com.misterblusky9.pocket.moon.MoonScaleNetwork;
-import com.misterblusky9.pocket.scale.CompressionStage;
 import com.misterblusky9.pym.api.ScaleFormat;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -21,8 +21,8 @@ public final class MoonScaleClient {
     }
 
     public static double readoutValue() {
-        double stage = CompressionStage.nearest(scale).scale();
-        if (Math.abs(scale - stage) <= STAGE_TOLERANCE || Double.isNaN(shown)) shown = stage;
+        double rung = MoonScale.rung(scale);
+        if (Math.abs(scale - rung) <= STAGE_TOLERANCE || Double.isNaN(shown)) shown = rung;
         return shown;
     }
 

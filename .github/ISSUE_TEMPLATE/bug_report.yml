@@ -1,0 +1,73 @@
+name: Bug report
+description: Something in Create Pocket Sized isn't working right
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you expect, and what happened instead? Screenshots or videos help a lot.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Build ...
+        2. Shrink it with ...
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: pocket
+    attributes:
+      label: Pocket Sized version
+      placeholder: "0.40.3"
+    validations:
+      required: true
+  - type: input
+    id: pym
+    attributes:
+      label: Pym version
+      placeholder: "0.8.0"
+    validations:
+      required: true
+  - type: input
+    id: sable
+    attributes:
+      label: Sable version
+    validations:
+      required: true
+  - type: input
+    id: create
+    attributes:
+      label: Create version
+    validations:
+      required: true
+  - type: dropdown
+    id: side
+    attributes:
+      label: Where does it happen?
+      options:
+        - Singleplayer
+        - Multiplayer (dedicated server)
+        - Multiplayer (LAN / open to LAN)
+    validations:
+      required: true
+  - type: input
+    id: log
+    attributes:
+      label: Log or crash report
+      description: Upload latest.log or the crash report to https://mclo.gs and paste the link here.
+    validations:
+      required: true
+  - type: textarea
+    id: mods
+    attributes:
+      label: Other mods
+      description: Your mod list, or the modpack name and version.
+  - type: textarea
+    id: extra
+    attributes:
+      label: Anything else?

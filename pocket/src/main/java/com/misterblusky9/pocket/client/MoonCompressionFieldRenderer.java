@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.client;
 
+import com.misterblusky9.pocket.moon.MoonCompressionSessions;
 import com.misterblusky9.pocket.moon.MoonScaleNetwork;
 import com.misterblusky9.pocket.moon.MoonTargeting;
 import com.mojang.blaze3d.platform.GlStateManager;
@@ -129,7 +130,7 @@ public final class MoonCompressionFieldRenderer {
         }
 
         CompressionFieldMesh mesh =
-                field.phase == Phase.SEALED && field.sealedMesh != null
+                field.swept() && field.sealedMesh != null
                         ? field.sealedMesh
                         : field.mesh;
 
@@ -360,15 +361,14 @@ public final class MoonCompressionFieldRenderer {
         field.lastRenderTick = renderTicks;
 
         if (field.phase == Phase.RELEASING) {
-            float retractPerTick = field.maxDistance / field.acquireTicks
+            float retractPerTick = field.maxDistance / field.sweepTicks
                     * RETRACT_SPEED_MULTIPLIER;
             field.front = Math.max(0.0F, field.front - retractPerTick * deltaTicks);
-            field.progress = Mth.clamp(field.front / field.maxDistance, 0.0F, 1.0F);
             return;
         }
 
         float elapsed = Math.max(0.0F, renderTicks - field.startRenderTick);
-        float u = Mth.clamp(elapsed / field.acquireTicks, 0.0F, 1.0F);
+        float u = Mth.clamp(elapsed / field.sweepTicks, 0.0F, 1.0F);
 
         if (field.acquired) {
             field.front = Math.max(field.front, u * field.maxDistance);
@@ -377,17 +377,15 @@ public final class MoonCompressionFieldRenderer {
             field.front = Math.max(field.front, sampleShape(field.shape, u) * field.maxDistance);
         }
 
-        if (u >= 1.0F) {
-            field.front = field.maxDistance;
-            if (field.phase == Phase.ACQUIRING) field.phase = Phase.SEALED;
-        }
+        if (u >= 1.0F) field.front = field.maxDistance;
 
-        field.progress = Mth.clamp(field.front / field.maxDistance, 0.0F, 1.0F);
+        field.progress = Mth.clamp(elapsed / field.acquireTicks, 0.0F, 1.0F);
+        if (field.progress >= 1.0F && field.phase == Phase.ACQUIRING) field.phase = Phase.SEALED;
     }
 
     private static float[] buildShape(Field field, float resistance) {
         float[] cumulative = new float[SHAPE_SAMPLES];
-        float step = field.acquireTicks / (SHAPE_SAMPLES - 1.0F);
+        float step = field.sweepTicks / (SHAPE_SAMPLES - 1.0F);
 
         float total = 0.0F;
         for (int i = 1; i < SHAPE_SAMPLES; i++) {
@@ -453,6 +451,7 @@ public final class MoonCompressionFieldRenderer {
         private final float seedX;
         private final float seedZ;
         private final int acquireTicks;
+        private final float sweepTicks;
         private final boolean growing;
         private final boolean acquired;
         private final float startRenderTick;
@@ -480,10 +479,15 @@ public final class MoonCompressionFieldRenderer {
             this.seedX = seedX;
             this.seedZ = seedZ;
             this.acquireTicks = acquireTicks;
+            this.sweepTicks = acquired ? acquireTicks : acquireTicks / (float) MoonCompressionSessions.SWEEPS_TO_ACQUIRE;
             this.growing = growing;
             this.acquired = acquired;
             this.startRenderTick = startRenderTick;
             this.lastRenderTick = startRenderTick;
+        }
+
+        private boolean swept() {
+            return this.phase != Phase.RELEASING && this.front >= this.maxDistance;
         }
 
         private void dispose() {

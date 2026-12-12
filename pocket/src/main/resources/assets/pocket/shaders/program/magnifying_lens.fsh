@@ -45,7 +45,8 @@ void main() {
     vec2 aperture = vec2(delta.x * v.y - delta.y * v.x,
                          u.x * delta.y - u.y * delta.x) / det;
     float r = length(aperture);
-    if (r >= 0.91) {
+    float edge = max(abs(aperture.x), abs(aperture.y));
+    if (edge >= 0.91) {
         fragColor = scene;
         return;
     }
@@ -56,7 +57,7 @@ void main() {
         return;
     }
 
-    float feather = 1.0 - smoothstep(0.84, 0.91, r);
+    float feather = 1.0 - smoothstep(0.84, 0.91, edge);
     float mixAmount = feather * LensOpacity;
     float curvature = 1.0 - 0.26 * r * r;
     float magnification = 1.0 + LensPower * curvature;

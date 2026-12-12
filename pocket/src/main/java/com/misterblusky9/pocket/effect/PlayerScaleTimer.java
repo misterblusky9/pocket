@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.effect;
 
+import com.misterblusky9.pocket.compat.ragdolls.Ragdolls;
 import com.misterblusky9.pocket.compression.PersonalScale;
 import com.misterblusky9.pocket.config.DeviceRanges;
 import com.misterblusky9.pym.api.Pym;
@@ -86,7 +87,7 @@ public final class PlayerScaleTimer {
         CompoundTag timer = data.getCompound(TIMER_KEY);
         boolean fresh = !timer.contains("left", Tag.TAG_INT) || timer.getBoolean("wumbo") != wumbo;
 
-        if (same(ratio, 1.0D)) {
+        if (same(ratio, 1.0D) || Ragdolls.isRagdolled(player)) {
             show(player, effect, fresh ? 0 : timer.getInt("level"), MobEffectInstance.INFINITE_DURATION);
             return fresh ? -1 : timer.getInt("left");
         }
@@ -157,6 +158,13 @@ public final class PlayerScaleTimer {
         if (player.hasEffect(ModEffects.MINI)) player.removeEffect(ModEffects.MINI);
         if (player.hasEffect(ModEffects.WUMBO)) player.removeEffect(ModEffects.WUMBO);
         return -1;
+    }
+
+    public static void drankMilk(ServerPlayer player) {
+        if (!player.isAlive() || !owned(player) || same(Pym.entities().target(player), 1.0D)) return;
+        if (!Pym.entities().setScale(player, 1.0D, RESIZE_TICKS)) return;
+        PersonalScale.remember(player, 1.0D);
+        stop(player);
     }
 
     public static void inBeam(ServerPlayer player) {

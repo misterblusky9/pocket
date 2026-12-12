@@ -7,6 +7,8 @@
     "pocket:mounted_compression_cannon_base",
     "pocket:mounted_compression_cannon_barrel",
     "pocket:shrinkpad",
-    "pocket:shrinkray_controls"
+    "pocket:shrinkray_controls",
+    "pocket:shrinkray_casing",
+    "pocket:pearlescent_shrinkray_casing"
   ]
 }

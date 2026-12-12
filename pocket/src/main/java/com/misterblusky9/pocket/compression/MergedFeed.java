@@ -98,6 +98,18 @@ final class MergedFeed implements MachineBeamDriver.Host {
     }
 
     @Override
+    public boolean targetsContraptions() {
+        MachineBeamDriver.Host lead = lead();
+        return lead == null || lead.targetsContraptions();
+    }
+
+    @Override
+    public boolean targetsEntities() {
+        MachineBeamDriver.Host lead = lead();
+        return lead == null || lead.targetsEntities();
+    }
+
+    @Override
     public @Nullable Level hostLevel() {
         MachineBeamDriver.Host lead = lead();
         return lead == null ? null : lead.hostLevel();

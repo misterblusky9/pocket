@@ -33,6 +33,7 @@
     "CreativeCaseItemFrameMixin",
     "CreativeCaseCloneMixin",
     "PlayerSpawnScaleReleaseMixin",
+    "MilkScaleResetMixin",
     "ArmorStandPlacementScaleMixin",
     "BoatPlacementScaleMixin",
     "CustomItemEntityScaleMixin",
@@ -73,6 +74,7 @@
     "client.CreativeTabContainsScaleToolMixin",
     "client.MinecraftShrinkRayPickMixin",
     "client.ShrinkRayEntityOutlineMixin",
+    "client.SubLevelOutlineDirtyMixin",
     "client.ShrinkRayEntityOutlineColourMixin",
     "client.CopycatFacadeReachMixin",
     "create.PackageEntityCraftRenderMixin",
@@ -96,6 +98,7 @@
     "client.BannerSpriteTickerMixin",
     "client.FacadeSkinCompileMixin",
     "client.MagnifyingGlassHandPostMixin",
+    "client.MagnifyingGlassGlowClipMixin",
     "client.PonderFieldFlushMixin"
   ],
   "injectors": {

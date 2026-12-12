@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.pocket;
 
 import com.misterblusky9.pocket.compat.Hats;
+import com.misterblusky9.pocket.compat.ragdolls.Ragdolls;
 import com.misterblusky9.pym.api.PlotContents;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
@@ -64,6 +65,7 @@ public final class PocketedSubLevelEvents {
     }
 
     public static boolean claims(Player player, SubLevel found, ItemStack held) {
+        if (Ragdolls.isPart(found)) return false;
         double settled = Pym.scale().settled(found);
         if (Math.abs(Pym.scale().of(found) - settled) > PICKUP_SCALE_TOLERANCE
                 || !Pym.scale().isAt(found, settled)) return false;

@@ -1849,7 +1849,8 @@ public class PocketCaseItem extends PackageItem {
                     boolean idMatches = expectedId.isEmpty()
                             || actualId != null && expectedId.equals(actualId.toString());
 
-                    if (state.isAir() && actual == null) {
+                    boolean vacant = state.isAir() && !state.hasBlockEntity();
+                    if (vacant && actual == null) {
                         orphans.add(new OrphanBlockEntityTag(
                                 entries, i, chunkKey, position, expectedId));
                         PocketTrace.debugWarn(
@@ -1860,14 +1861,14 @@ public class PocketCaseItem extends PackageItem {
                         continue;
                     }
 
-                    if (state.isAir() || actual == null || !idMatches) {
+                    if (vacant || actual == null || !idMatches) {
                         fatal = true;
                         PocketTrace.logger().error(
                                 "[PocketTransfer] payload block entity fatal token={} route={} chunk={} pos={} "
                                         + "expectedId={} actualId={} hostBlock={} reason={}",
                                 token, route, chunkKey, position, expectedId, actualId,
                                 BuiltInRegistries.BLOCK.getKey(state.getBlock()),
-                                state.isAir() ? "air host still has an instance"
+                                vacant ? "air host still has an instance"
                                         : actual == null ? "instance missing" : "type mismatch");
                         continue;
                     }
@@ -2036,7 +2037,7 @@ public class PocketCaseItem extends PackageItem {
             LevelChunkSection[] sections = chunk.getSections();
             for (int index = 0; index < chunk.getSectionsCount(); index++) {
                 LevelChunkSection section = sections[index];
-                if (section.hasOnlyAir()) continue;
+                if (section.hasOnlyAir() && !section.maybeHas(BlockState::hasBlockEntity)) continue;
 
                 int sectionMinY = chunk.getSectionYFromSectionIndex(index) << 4;
                 int minY = Math.max(bounds.minY(), sectionMinY);
@@ -2047,7 +2048,11 @@ public class PocketCaseItem extends PackageItem {
                     for (int z = minZ; z <= maxZ; z++) {
                         for (int x = minX; x <= maxX; x++) {
                             var state = section.getBlockState(x & 15, y & 15, z & 15);
-                            if (state.isAir()) continue;
+                            if (state.isAir()) {
+                                if (state.hasBlockEntity()
+                                        && chunk.getBlockEntity(pos.set(x, y, z)) != null) blockEntities++;
+                                continue;
+                            }
                             blocks++;
                             if (chunk.getBlockEntity(pos.set(x, y, z)) != null) blockEntities++;
                             hash = hashStructure(hash, x - bounds.minX());

@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.moon;
 
-import com.misterblusky9.pocket.scale.CompressionStage;
+import com.misterblusky9.pocket.scale.ScaleLadder;
+import com.misterblusky9.pym.api.ScaleBounds;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -21,8 +22,36 @@ public final class MoonScale {
         return data(server).scale;
     }
 
-    public static CompressionStage stage(MinecraftServer server) {
-        return CompressionStage.nearest(data(server).scale);
+    public static double rung(MinecraftServer server) {
+        return rung(data(server).scale);
+    }
+
+    public static double targetRung(MinecraftServer server) {
+        Data data = data(server);
+        return rung(data.transitioning ? data.transitionTarget : data.scale);
+    }
+
+    public static double rung(double scale) {
+        double best = ScaleBounds.FULL;
+        double bestError = Double.MAX_VALUE;
+        for (double rung : ScaleLadder.SAFE) {
+            double error = Math.abs(rung - scale);
+            if (error < bestError) {
+                best = rung;
+                bestError = error;
+            }
+        }
+        return best;
+    }
+
+    public static double furthestRung(ScaleBounds limits, boolean growing) {
+        double furthest = Double.NaN;
+        for (double rung : ScaleLadder.SAFE) {
+            if (!limits.contains(rung)) continue;
+            if (growing) return rung;
+            furthest = rung;
+        }
+        return Double.isNaN(furthest) ? rung(growing ? limits.max() : limits.min()) : furthest;
     }
 
     public static boolean isPresent(MinecraftServer server) {
@@ -55,10 +84,10 @@ public final class MoonScale {
         return true;
     }
 
-    public static void transitionTo(MinecraftServer server, CompressionStage stage) {
-        if (server == null || stage == null) return;
+    public static void transitionTo(MinecraftServer server, double scale) {
+        if (server == null || !ScaleBounds.isValid(scale)) return;
         Data data = data(server);
-        float target = (float) stage.scale();
+        float target = (float) scale;
         if (data.transitioning && Math.abs(data.transitionTarget - target) <= EPSILON) return;
         if (Math.abs(data.scale - target) <= EPSILON) {
             data.scale = target;

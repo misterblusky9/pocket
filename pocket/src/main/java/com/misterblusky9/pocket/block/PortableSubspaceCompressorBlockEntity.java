@@ -320,7 +320,7 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
     ) {
         if (!this.operational || !this.sealed || Double.isNaN(this.commandedTarget)) return false;
 
-        CompressionSyncPayload.sendPulse(subLevel, null);
+        CompressionSyncPayload.sendPulse(subLevel, null, from.scale(), to.scale());
         return true;
     }
 

@@ -3,6 +3,7 @@ package com.misterblusky9.pocket.compression;
 import com.misterblusky9.pocket.effect.PlayerScaleTimer;
 import com.misterblusky9.pocket.scale.ScaleLadder;
 import com.misterblusky9.pocket.network.EntityCompressionGlowPayload;
+import com.misterblusky9.pocket.network.ResizeSoundPayload;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
 import net.minecraft.advancements.AdvancementHolder;
@@ -207,6 +208,7 @@ public final class EntityCompressionSessions {
                 return false;
             }
             if (target instanceof ServerPlayer player) PersonalScale.remember(player, scale);
+            ResizeSoundPayload.send(holder, target, this.settled, scale);
             if (scale < this.settled && target instanceof Goat goat && goat.isBaby()) awardShrunkTheKid(holder);
             this.resizingTo = scale;
             this.resizeAge = 0;

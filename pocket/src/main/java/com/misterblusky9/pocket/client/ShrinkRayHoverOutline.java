@@ -61,6 +61,20 @@ public final class ShrinkRayHoverOutline {
         ));
     }
 
+    public static void holdCompressionGlow(UUID entityId, boolean growing, int ticks) {
+        Level level = Minecraft.getInstance().level;
+        if (level == null || entityId == null || ticks <= 0) return;
+        if (clientLevel != level) {
+            compressionGlows.clear();
+            clientLevel = level;
+        }
+        int colour = growing ? ShrinkRayBeamColourPayload.GROW_COLOUR : ShrinkRayBeamColourPayload.SHRINK_COLOUR;
+        long until = level.getGameTime() + ticks;
+        CompressionGlow existing = compressionGlows.get(entityId);
+        if (existing != null && existing.colour() == colour) until = Math.max(until, existing.until());
+        compressionGlows.put(entityId, new CompressionGlow(colour, until));
+    }
+
     private static int compressionColour(Entity entity) {
         if (entity == null || entity.level() != clientLevel) return CaseSealAim.NO_COLOUR;
         CompressionGlow glow = compressionGlows.get(entity.getUUID());

@@ -29,10 +29,11 @@ def hasPym = findProject(':pym') != null
 if (hasPym) evaluationDependsOn(':pym')
 def hasSuitYourself = findProject(':suit-yourself') != null
 if (hasSuitYourself) evaluationDependsOn(':suit-yourself')
-if (!hasSuitYourself) sourceSets.main.java.exclude('**/compat/suityourself/**')
 
 def withSuitYourself = hasSuitYourself && providers.gradleProperty('withSuitYourself').getOrElse('false') == 'true'
-if (!withSuitYourself) sourceSets.gametest.java.exclude('**/SuitYourselfAdapterGameTests.java')
+def serverTestRuns = ['serverTestServer', 'serverTestClient1', 'serverTestClient2']
+def suitYourselfRuns = ['client1SuitYourself'] + serverTestRuns
+def serverTestPort = 25565
 
 base {
     archivesName = mod_id
@@ -80,6 +81,57 @@ neoForge {
             ]
         }
 
+        if (hasSuitYourself) {
+            client1SuitYourself {
+                client()
+                sourceSet = sourceSets.debug
+                devLogin = true
+                gameDirectory = rootProject.file("runs/client1")
+                ideName = "pocket - Client1 + Suit Yourself"
+                taskBefore rootProject.project(':suit-yourself').tasks.named('classes')
+
+                programArguments = [
+                        "--username", "MisterBluSky"
+                ]
+            }
+
+            serverTestServer {
+                server()
+                sourceSet = sourceSets.debug
+                gameDirectory = rootProject.file("runs/server")
+                ideName = "pocket - Server Test: Server"
+                taskBefore rootProject.project(':suit-yourself').tasks.named('classes')
+                programArguments = ["--world", "server-test"]
+            }
+
+            serverTestClient1 {
+                client()
+                sourceSet = sourceSets.debug
+                devLogin = true
+                gameDirectory = rootProject.file("runs/client1")
+                ideName = "pocket - Server Test: Client1"
+                taskBefore rootProject.project(':suit-yourself').tasks.named('classes')
+
+                programArguments = [
+                        "--username", "MisterBluSky",
+                        "--quickPlayMultiplayer", "localhost:${serverTestPort}".toString()
+                ]
+            }
+
+            serverTestClient2 {
+                client()
+                sourceSet = sourceSets.debug
+                gameDirectory = rootProject.file("runs/client2")
+                ideName = "pocket - Server Test: Client2"
+                taskBefore rootProject.project(':suit-yourself').tasks.named('classes')
+
+                programArguments = [
+                        "--username", "Player2",
+                        "--quickPlayMultiplayer", "localhost:${serverTestPort}".toString()
+                ]
+            }
+        }
+
         server {
             server()
             sourceSet = sourceSets.debug
@@ -96,7 +148,7 @@ neoForge {
             type = "gameTestServer"
             sourceSet = sourceSets.gametest
             gameDirectory = rootProject.file("runs/pocket-gametest")
-            systemProperty 'neoforge.enabledGameTestNamespaces', withSuitYourself ? 'pocket_test,pocket_sy_test' : 'pocket_test'
+            systemProperty 'neoforge.enabledGameTestNamespaces', 'pocket_test'
         }
 
         data {
@@ -110,6 +162,10 @@ neoForge {
         }
 
         configureEach {
+            if (hasSuitYourself && !withSuitYourself && !(name in suitYourselfRuns)) {
+                loadedMods.set(provider { neoForge.mods.findAll { it.name != 'suityourself' } })
+            }
+
             systemProperty 'forge.logging.markers', 'REGISTRIES'
             logLevel = org.slf4j.event.Level.DEBUG
 
@@ -122,7 +178,7 @@ neoForge {
             systemProperty 'pocket.jointPropagation',
                     providers.gradleProperty('pocketJoints').getOrElse('true')
 
-            jvmArguments.addAll '-Xmx8G'
+            jvmArguments.addAll name == 'serverTestServer' ? '-Xmx3G' : name in serverTestRuns ? '-Xmx5G' : '-Xmx8G'
         }
     }
 
@@ -135,7 +191,7 @@ neoForge {
                 sourceSet(project(':pym').sourceSets.main)
             }
         }
-        if (withSuitYourself) {
+        if (hasSuitYourself) {
             suityourself {
                 sourceSet(project(':suit-yourself').sourceSets.main)
             }
@@ -149,6 +205,29 @@ neoForge {
     }
 
     addModdingDependenciesTo sourceSets.gametest
+}
+
+if (hasSuitYourself) {
+    ['runServerTestClient1', 'runServerTestClient2'].each { client ->
+        tasks.named(client) {
+            doFirst {
+                long giveUp = System.currentTimeMillis() + 300_000L
+                while (System.currentTimeMillis() < giveUp) {
+                    try (Socket ignored = new Socket('localhost', serverTestPort)) {
+                        break
+                    } catch (IOException ignored) {
+                        Thread.sleep(1000L)
+                    }
+                }
+            }
+        }
+    }
+
+    tasks.register('serverTest') {
+        group = 'mod development'
+        description = 'Starts a local server and two clients with Pocket, Pym and Suit Yourself.'
+        dependsOn serverTestRuns.collect { 'run' + it.capitalize() }
+    }
 }
 
 configurations {
@@ -168,7 +247,7 @@ tasks.register('extractSimulated', Copy) {
 
 dependencies {
     implementation(hasPym ? project(':pym') : "com.misterblusky9.pym:pym:${pym_mod_version}")
-    if (hasSuitYourself) compileOnly project(':suit-yourself')
+    if (hasSuitYourself) debugCompileOnly project(':suit-yourself')
     if (withSuitYourself) localRuntime project(':suit-yourself')
 
     implementation("com.simibubi.create:create-${minecraft_version}:${create_version}:slim") {
@@ -199,6 +278,7 @@ dependencies {
     compileOnly "net.fabricmc.fabric-api:fabric-api-base:0.4.42+6573ed8c19"
 
     compileOnly "maven.modrinth:vista_tv:2m6jUXnt"
+    compileOnly "maven.modrinth:I3mWDgfy:7VQ9pGev"
     compileOnly "maven.modrinth:moonlight:yBea1yLM"
 
     compileOnly "maven.modrinth:jade:15.10.6+neoforge"

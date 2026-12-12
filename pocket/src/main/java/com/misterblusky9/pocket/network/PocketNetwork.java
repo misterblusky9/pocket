@@ -29,7 +29,7 @@ public final class PocketNetwork {
     }
 
     public static void register(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar registrar = event.registrar("29");
+        PayloadRegistrar registrar = event.registrar("30");
         registrar.playToClient(
                 ScaleTimerSyncPayload.TYPE,
                 ScaleTimerSyncPayload.STREAM_CODEC,
@@ -43,6 +43,13 @@ public final class PocketNetwork {
                 CompressionSyncPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(
                         () -> com.misterblusky9.pocket.client.CompressionClientHooks.accept(payload)
+                )
+        );
+        registrar.playToClient(
+                ResizeSoundPayload.TYPE,
+                ResizeSoundPayload.STREAM_CODEC,
+                (payload, context) -> context.enqueueWork(
+                        () -> com.misterblusky9.pocket.client.sound.ResizeSounds.actor(payload.actorId(), payload.growing(), payload.stepFrom(), payload.stepTo())
                 )
         );
         registrar.playToClient(
@@ -205,8 +212,9 @@ public final class PocketNetwork {
                 ShrinkrayControlsSelectPayload.STREAM_CODEC,
                 (payload, context) -> context.enqueueWork(() -> {
                     var controls = controlsInReach(context.player(), payload.pos());
-                    if (controls != null && com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity.range()
-                            .contains(payload.scale())) {
+                    if (controls == null) return;
+                    controls.setTargeting(CreativeShrinkRayItem.TargetingMode.byId(payload.targetingMode()));
+                    if (com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity.range().contains(payload.scale())) {
                         controls.select(payload.scale());
                     }
                 })
@@ -273,13 +281,6 @@ public final class PocketNetwork {
                         () -> com.misterblusky9.pocket.client.CopycatFacadeFrames.acceptAlignment(
                                 payload.craft(), payload.offset())
                 )
-        );
-        registrar.playToServer(
-                LostAndFoundSearchPayload.TYPE,
-                LostAndFoundSearchPayload.STREAM_CODEC,
-                (payload, context) -> context.enqueueWork(() -> {
-                    if (context.player() instanceof ServerPlayer player) payload.handle(player);
-                })
         );
         registrar.playToServer(
                 CaseClonePayload.TYPE,

@@ -23,6 +23,8 @@ interface CompressionBeamOwner {
 
     default double gravity() { return 0.0D; }
 
+    default float beamWidth() { return 1.0F; }
+
     @Nullable Entity emitter();
 
     @Nullable EntityCompressionTargeting.Target entityTarget(double range);

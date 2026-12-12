@@ -34,8 +34,6 @@ public final class CompressionGunTank {
     private static final ResourceLocation LEVITITE_BLEND =
             ResourceLocation.fromNamespaceAndPath("aeronautics", "levitite_blend");
 
-    private static final int BACKUP_WEAR_INTERVAL_TICKS = 7;
-
     public static final DeferredRegister.DataComponents COMPONENTS =
             DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, PocketSized.MOD_ID);
 
@@ -120,7 +118,7 @@ public final class CompressionGunTank {
     }
 
     public static boolean hasPower(Player player, ItemStack stack) {
-        return player != null && (player.isCreative() || amount(stack) > 0 || hasDurability(stack));
+        return player != null && (player.isCreative() || amount(stack) > 0);
     }
 
     public static boolean hasDurability(ItemStack stack) {
@@ -137,15 +135,7 @@ public final class CompressionGunTank {
             InteractionHand hand,
             int elapsed
     ) {
-        if (player.isCreative() || amount(stack) > 0) {
-            return true;
-        }
-
-        if (!hasDurability(stack)) return false;
-        if (elapsed <= 0 || elapsed % BACKUP_WEAR_INTERVAL_TICKS != 0) return true;
-
-        stack.hurtAndBreak(1, player, LivingEntity.getSlotForHand(hand));
-        return true;
+        return player.isCreative() || amount(stack) > 0;
     }
 
     public static boolean runEngineOnce(ServerPlayer player, ItemStack stack, InteractionHand hand) {

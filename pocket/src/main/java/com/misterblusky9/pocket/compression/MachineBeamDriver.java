@@ -3,6 +3,7 @@ package com.misterblusky9.pocket.compression;
 import com.misterblusky9.pocket.effect.PlayerScaleTimer;
 import com.misterblusky9.pocket.network.CompressionSyncPayload;
 import com.misterblusky9.pocket.network.EntityCompressionGlowPayload;
+import com.misterblusky9.pocket.network.ResizeSoundPayload;
 import com.misterblusky9.pocket.scale.MachineScaleSource;
 import com.misterblusky9.pocket.scale.ScaleLadder;
 import com.misterblusky9.pym.api.PlotContents;
@@ -326,7 +327,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
         int delay = this.host.pace().delay(this.completedSteps, finalStep);
 
         if (!this.pulseSent && this.stepAge >= Math.max(0, delay - BeamSession.PULSE_LEAD_TICKS)) {
-            CompressionSyncPayload.sendPulse(this.target, this.host.beamSource());
+            CompressionSyncPayload.sendPulse(this.target, this.host.beamSource(), current, nextScale);
             this.pulseSent = true;
         }
 
@@ -383,6 +384,10 @@ public final class MachineBeamDriver implements MachineScaleSource {
         this.inFlightScale = nextScale;
         this.entityResizeAge = 0;
         if (entity instanceof ServerPlayer player) PersonalScale.remember(player, nextScale);
+        UUID source = this.host.beamSource();
+        if (source != null && entity.level().getPlayerByUUID(source) instanceof ServerPlayer actor) {
+            ResizeSoundPayload.send(actor, entity, current, nextScale);
+        }
     }
 
     private double goalFor(LivingEntity entity, double current) {

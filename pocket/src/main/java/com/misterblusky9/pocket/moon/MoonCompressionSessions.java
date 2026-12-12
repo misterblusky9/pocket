@@ -1,7 +1,8 @@
 package com.misterblusky9.pocket.moon;
 
 import com.misterblusky9.pocket.compression.BeamSession;
-import com.misterblusky9.pocket.scale.CompressionStage;
+import com.misterblusky9.pocket.scale.ScaleLadder;
+import com.misterblusky9.pym.api.ScaleBounds;
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -16,7 +17,8 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = "pocket")
 public final class MoonCompressionSessions {
-    private static final int ACQUIRE_TICKS = 70;
+    public static final int SWEEPS_TO_ACQUIRE = 3;
+    private static final int ACQUIRE_TICKS = 70 * SWEEPS_TO_ACQUIRE;
     private static final int INSTANT_ACQUIRE_TICKS = 3;
     private static final int ACQUIRE_LEVITITE = 2000;
     private static final int REBOUND_SETTLE_TICKS = 9;
@@ -24,8 +26,10 @@ public final class MoonCompressionSessions {
     private static final int REBOUND_QUARTER_TICKS = 100;
     private static final int REBOUND_EIGHTH_TICKS = 80;
     private static final int REBOUND_SIXTEENTH_TICKS = 200;
+    private static final int REBOUND_GROWN_TICKS = 200;
+    private static final double SMALLEST = ScaleBounds.SAFE.min();
     private static final float NEFARIO_REGROWTH_MID_SCALE =
-            (float) ((CompressionStage.SIXTEENTH.scale() + CompressionStage.NORMAL.scale()) * 0.5D);
+            (float) ((SMALLEST + ScaleBounds.FULL) * 0.5D);
 
     private static Session session;
     private static MinecraftServer reboundServer;
@@ -38,31 +42,33 @@ public final class MoonCompressionSessions {
 
     public static boolean hold(
             ServerPlayer player,
-            CompressionStage floor,
+            double goal,
             InteractionHand hand,
             MoonTargeting.Hit hit,
             boolean growingIntent
     ) {
-        if (player == null || floor == null || hit == null) return false;
-        MoonLightLag.hold(player, floor, hand, hit, growingIntent);
+        if (player == null || hit == null) return false;
+        MoonLightLag.hold(player, goal, hand, hit, growingIntent);
         return true;
     }
 
     static boolean deliverHold(
             ServerPlayer player,
-            CompressionStage floor,
+            double goal,
             InteractionHand hand,
             MoonTargeting.Hit hit,
             boolean growingIntent
     ) {
-        if (player == null || floor == null || hit == null) return false;
+        if (player == null || hit == null) return false;
         if (reboundActive && reboundServer == player.serverLevel().getServer()) return true;
         long now = player.level().getGameTime();
-        refreshNefarioTimer(player.serverLevel().getServer(), floor, now);
+        MinecraftServer server = player.serverLevel().getServer();
+        refreshNefarioTimer(server, goal, now);
+        refreshGrownTimer(server, now);
 
         if (session != null) {
             if (!session.beam.heldBy(player)) return false;
-            if (session.floor != floor || session.autoRelease) {
+            if (session.goal != goal || session.autoRelease) {
                 end(session, true);
             } else {
                 session.beam.hold(now);
@@ -71,12 +77,13 @@ public final class MoonCompressionSessions {
         }
 
         boolean growing = growingIntent;
-        if (growing) cancelRebound();
+        if (growing && MoonScale.targetRung(server) < ScaleBounds.FULL) cancelRebound();
         float levitite = player.isCreative() ? 0.0F : (float) ACQUIRE_LEVITITE / ACQUIRE_TICKS;
         session = new Session(
-                player.serverLevel().getServer(),
+                server,
                 new BeamSession(player.getUUID(), hand, ACQUIRE_TICKS, levitite, now),
-                floor,
+                goal,
+                growing,
                 hit.surfaceX(),
                 hit.surfaceZ()
         );
@@ -90,39 +97,40 @@ public final class MoonCompressionSessions {
         return true;
     }
 
-    public static boolean renew(ServerPlayer player, CompressionStage floor) {
-        return MoonLightLag.renew(player, floor);
+    public static boolean renew(ServerPlayer player, double goal) {
+        return MoonLightLag.renew(player, goal);
     }
 
     public static void instant(
             ServerPlayer player,
-            CompressionStage stage,
+            double goal,
             MoonTargeting.Hit hit
     ) {
-        if (player == null || stage == null || hit == null) return;
-        MoonLightLag.instant(player, stage, hit);
+        if (player == null || hit == null) return;
+        MoonLightLag.instant(player, goal, hit);
     }
 
     static void deliverInstant(
             ServerPlayer player,
-            CompressionStage stage,
+            double goal,
             MoonTargeting.Hit hit
     ) {
-        if (player == null || stage == null || hit == null) return;
+        if (player == null || hit == null) return;
         if (reboundActive && reboundServer == player.serverLevel().getServer()) return;
         if (session != null) end(session, true);
 
         MinecraftServer server = player.serverLevel().getServer();
-        refreshNefarioTimer(server, stage, player.level().getGameTime());
-        CompressionStage current = MoonScale.stage(server);
-        boolean growing = stage.depth() < current.depth();
-        if (growing) cancelRebound();
+        refreshNefarioTimer(server, goal, player.level().getGameTime());
+        double current = MoonScale.rung(server);
+        boolean growing = goal > current;
+        if (growing || current > ScaleBounds.FULL) cancelRebound();
 
         session = new Session(
                 server,
                 new BeamSession(player.getUUID(), player.getUsedItemHand(), INSTANT_ACQUIRE_TICKS, 0.0F,
                         player.level().getGameTime()),
-                stage,
+                goal,
+                growing,
                 hit.surfaceX(),
                 hit.surfaceZ()
         );
@@ -136,14 +144,14 @@ public final class MoonCompressionSessions {
                 hit.surfaceX(),
                 hit.surfaceZ()
         );
-        MoonScale.transitionTo(server, stage);
-        if (stage.isCompressed()) {
+        MoonScale.transitionTo(server, goal);
+        if (goal < ScaleBounds.FULL) {
             scheduleRebound(
                     session,
-                    stage,
+                    goal,
                     player.level().getGameTime(),
                     REBOUND_SETTLE_TICKS,
-                    stage == CompressionStage.SIXTEENTH
+                    goal == SMALLEST
             );
         }
     }
@@ -173,6 +181,7 @@ public final class MoonCompressionSessions {
         if (reboundServer != null && reboundServer != event.getServer()) clearRebound();
         MoonLightLag.tick(event.getServer());
         MoonScale.tick(event.getServer());
+        scheduleGrownRebound(event.getServer());
         tickRebound(event.getServer());
 
         Session current = session;
@@ -208,15 +217,16 @@ public final class MoonCompressionSessions {
         }
 
         MinecraftServer server = holder.serverLevel().getServer();
-        CompressionStage current = MoonScale.stage(server);
-        if (current.depth() == session.floor.depth() && !MoonScale.isTransitioning(server)) {
-            if (current.isCompressed()) {
+        double current = MoonScale.rung(server);
+        boolean arrived = session.growing ? current >= session.goal : current <= session.goal;
+        if (arrived && !MoonScale.isTransitioning(server)) {
+            if (current < ScaleBounds.FULL) {
                 scheduleRebound(
                         session,
                         current,
                         holder.level().getGameTime(),
                         0,
-                        current == CompressionStage.SIXTEENTH && !session.directDrive && !session.autoRelease
+                        current == SMALLEST && !session.directDrive && !session.autoRelease
                 );
             }
             return !session.autoRelease;
@@ -224,19 +234,19 @@ public final class MoonCompressionSessions {
 
         if (session.directDrive) return true;
 
-        int direction = session.floor.depth() > current.depth() ? 1 : -1;
-        CompressionStage next = CompressionStage.fromDepth(current.depth() + direction);
-        BeamSession.Tick tick = beam.advance(BeamSession.Pace.HELD_BEAM, next == session.floor);
+        double next = ScaleLadder.stepToward(current, session.goal);
+        BeamSession.Tick tick = beam.advance(BeamSession.Pace.HELD_BEAM, next == session.goal);
         if (tick.pulse()) MoonScaleNetwork.broadcastEffectPulse();
         if (!tick.step() || MoonScale.isTransitioning(server)) return true;
 
-        if (next == session.floor && next.isCompressed()) {
+        if (current > ScaleBounds.FULL && next <= ScaleBounds.FULL) cancelRebound();
+        if (next == session.goal && next < ScaleBounds.FULL) {
             scheduleRebound(
                     session,
                     next,
                     holder.level().getGameTime(),
                     REBOUND_SETTLE_TICKS,
-                    next == CompressionStage.SIXTEENTH && !session.directDrive && !session.autoRelease
+                    next == SMALLEST && !session.directDrive && !session.autoRelease
             );
         }
         MoonScale.transitionTo(server, next);
@@ -247,40 +257,54 @@ public final class MoonCompressionSessions {
 
     private static void scheduleRebound(
             Session source,
-            CompressionStage stage,
+            double scale,
             long now,
             int settleTicks,
             boolean awardNefarioPrinciple
     ) {
         if (reboundActive || reboundAt != Long.MIN_VALUE) return;
         reboundServer = source.server;
-        reboundAt = now + Math.max(0, settleTicks) + reboundDelay(stage);
+        reboundAt = now + Math.max(0, settleTicks) + reboundDelay(scale);
         reboundSurfaceX = source.surfaceX;
         reboundSurfaceZ = source.surfaceZ;
-        reboundOwner = awardNefarioPrinciple && stage == CompressionStage.SIXTEENTH ? source.beam.holder() : null;
+        reboundOwner = awardNefarioPrinciple && scale == SMALLEST ? source.beam.holder() : null;
         reboundAdvancementAwarded = false;
     }
 
     private static void refreshNefarioTimer(
             MinecraftServer server,
-            CompressionStage requestedStage,
+            double requested,
             long now
     ) {
-        if (requestedStage != CompressionStage.SIXTEENTH) return;
+        if (requested != SMALLEST) return;
         if (reboundActive || reboundAt == Long.MIN_VALUE || reboundServer != server) return;
-        if (MoonScale.isTransitioning(server) || MoonScale.stage(server) != CompressionStage.SIXTEENTH) return;
+        if (MoonScale.isTransitioning(server) || MoonScale.rung(server) != SMALLEST) return;
         reboundAt = now + REBOUND_SIXTEENTH_TICKS;
         reboundAdvancementAwarded = false;
     }
 
-    private static int reboundDelay(CompressionStage stage) {
-        return switch (stage) {
-            case HALF -> REBOUND_HALF_TICKS;
-            case QUARTER -> REBOUND_QUARTER_TICKS;
-            case EIGHTH -> REBOUND_EIGHTH_TICKS;
-            case SIXTEENTH -> REBOUND_SIXTEENTH_TICKS;
-            case NORMAL -> 0;
-        };
+    private static void refreshGrownTimer(MinecraftServer server, long now) {
+        if (reboundActive || reboundAt == Long.MIN_VALUE || reboundServer != server) return;
+        if (MoonScale.targetRung(server) <= ScaleBounds.FULL) return;
+        reboundAt = now + REBOUND_GROWN_TICKS;
+    }
+
+    private static void scheduleGrownRebound(MinecraftServer server) {
+        if (reboundActive || reboundAt != Long.MIN_VALUE) return;
+        if (MoonScale.targetRung(server) <= ScaleBounds.FULL) return;
+        reboundServer = server;
+        reboundAt = server.overworld().getGameTime() + REBOUND_SETTLE_TICKS + REBOUND_GROWN_TICKS;
+        reboundSurfaceX = session == null ? 0.0F : session.surfaceX;
+        reboundSurfaceZ = session == null ? 0.0F : session.surfaceZ;
+        reboundOwner = null;
+        reboundAdvancementAwarded = false;
+    }
+
+    private static int reboundDelay(double scale) {
+        if (scale >= 0.5D) return REBOUND_HALF_TICKS;
+        if (scale >= 0.25D) return REBOUND_QUARTER_TICKS;
+        if (scale > SMALLEST) return REBOUND_EIGHTH_TICKS;
+        return REBOUND_SIXTEENTH_TICKS;
     }
 
     private static void tickRebound(MinecraftServer server) {
@@ -294,7 +318,7 @@ public final class MoonCompressionSessions {
                 reboundAdvancementAwarded = awardNefarioPrinciple(server, reboundOwner);
             }
 
-            if (!MoonScale.isTransitioning(server) && MoonScale.stage(server) == CompressionStage.NORMAL) {
+            if (!MoonScale.isTransitioning(server) && MoonScale.rung(server) == ScaleBounds.FULL) {
                 MoonScaleNetwork.broadcastEffectRelease();
                 clearRebound();
             }
@@ -305,7 +329,7 @@ public final class MoonCompressionSessions {
 
         long now = server.overworld().getGameTime();
         if (now < reboundAt) return;
-        if (MoonScale.stage(server) == CompressionStage.NORMAL) {
+        if (MoonScale.rung(server) == ScaleBounds.FULL) {
             clearRebound();
             return;
         }
@@ -314,13 +338,13 @@ public final class MoonCompressionSessions {
         reboundAt = Long.MIN_VALUE;
         reboundActive = true;
         MoonScaleNetwork.broadcastEffectBegin(
-                true,
+                MoonScale.rung(server) < ScaleBounds.FULL,
                 true,
                 INSTANT_ACQUIRE_TICKS,
                 reboundSurfaceX,
                 reboundSurfaceZ
         );
-        MoonScale.transitionTo(server, CompressionStage.NORMAL);
+        MoonScale.transitionTo(server, ScaleBounds.FULL);
     }
 
     private static boolean awardNefarioPrinciple(MinecraftServer server, UUID playerId) {
@@ -359,7 +383,8 @@ public final class MoonCompressionSessions {
     private static final class Session {
         private final MinecraftServer server;
         private final BeamSession beam;
-        private final CompressionStage floor;
+        private final double goal;
+        private final boolean growing;
         private final float surfaceX;
         private final float surfaceZ;
         private boolean autoRelease;
@@ -368,13 +393,15 @@ public final class MoonCompressionSessions {
         private Session(
                 MinecraftServer server,
                 BeamSession beam,
-                CompressionStage floor,
+                double goal,
+                boolean growing,
                 float surfaceX,
                 float surfaceZ
         ) {
             this.server = server;
             this.beam = beam;
-            this.floor = floor;
+            this.goal = goal;
+            this.growing = growing;
             this.surfaceX = surfaceX;
             this.surfaceZ = surfaceZ;
         }

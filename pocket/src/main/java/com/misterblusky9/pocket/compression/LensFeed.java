@@ -234,6 +234,16 @@ public final class LensFeed {
             }
 
             @Override
+            public boolean targetsContraptions() {
+                return merged.targetsContraptions();
+            }
+
+            @Override
+            public boolean targetsEntities() {
+                return merged.targetsEntities();
+            }
+
+            @Override
             public WideBeam.@Nullable Trace wideBeam() {
                 return trace;
             }

@@ -26,12 +26,14 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class SubspaceCompressorClient {
+    private static final float CANNON_BEAM_WIDTH = 4.0F;
     private static final Map<UUID, CannonOwner> FIRING = new ConcurrentHashMap<>();
 
     private SubspaceCompressorClient() {}
 
     public static void tick(SubspaceCompressorCoreBlockEntity compressor) {
         ShrinkpadField.tick(compressor, compressor.getLevel(), compressor.fedPeripheral(), compressor.beamGrowing());
+        com.misterblusky9.pocket.client.sound.CompressionGunSounds.compressor(compressor);
     }
 
     public static void cannon(MountedCompressionCannonBaseBlockEntity base) {
@@ -40,6 +42,7 @@ public final class SubspaceCompressorClient {
         BlockPos pos = base.getBlockPos();
         UUID id = MountedCompressionCannonBaseBlock.sourceId(level, pos);
         CannonOwner owner = FIRING.get(id);
+        com.misterblusky9.pocket.client.sound.CompressionGunSounds.cannon(base, id);
         if (!base.isFiring() || MountedCompressionCannonBaseBlock.muzzle(level, pos) == null) {
             if (owner != null && owner.anchor == base) stop(id);
             return;
@@ -155,6 +158,11 @@ public final class SubspaceCompressorClient {
         @Override
         public double gravity() {
             return CannonArc.worldGravity(scale());
+        }
+
+        @Override
+        public float beamWidth() {
+            return CANNON_BEAM_WIDTH;
         }
 
         @Override

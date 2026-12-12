@@ -112,7 +112,7 @@ public final class ScaleSelectionScreen extends Screen {
     private static final int LABEL_TEXT = 0x787878;
     private static final int TEXT = 0xDDDDDD;
     private static final int CURSOR_TEXT = 0x54214F;
-    private static final int PEHKUI_TEXT = 0x214854;
+    private static final int CONTROLS_TEXT = 0xFFFFFF;
 
     private PocketGuiTexture background = PocketGuiTexture.SHRINKRAY;
     private final @Nullable InteractionHand hand;
@@ -189,7 +189,8 @@ public final class ScaleSelectionScreen extends Screen {
         if (controlsBlock != null) {
             applyRange(ShrinkrayControlsBlockEntity.range());
             this.initial = controlsBlock.selected();
-            this.shrinkRayMenu = false;
+            this.shrinkRayMenu = controlsBlock.usesTargeting();
+            this.targeting = this.shrinkRayMenu ? controlsBlock.targeting() : CreativeShrinkRayItem.TargetingMode.BOTH;
             this.playerPreview = false;
         } else {
             ScaleSelectingItem tool = (ScaleSelectingItem) stack.getItem();
@@ -202,8 +203,8 @@ public final class ScaleSelectionScreen extends Screen {
         this.value = ScaleBounds.isValid(this.initial) ? this.initial : ScaleBounds.FULL;
         this.previewValue = this.value;
         this.pehkuiLook = this.controls != null;
-        this.background = this.pehkuiLook ? PocketGuiTexture.PERSONAL_COMPRESSOR : PocketGuiTexture.SHRINKRAY;
-        if (this.shrinkRayMenu) {
+        this.background = this.pehkuiLook ? PocketGuiTexture.CONTROLS : PocketGuiTexture.SHRINKRAY;
+        if (this.shrinkRayMenu && this.controls == null) {
             this.targeting = CreativeShrinkRayItem.targetingMode(stack);
         }
         if (this.playerPreview) {
@@ -332,7 +333,7 @@ public final class ScaleSelectionScreen extends Screen {
         Component name = stack.getHoverName();
         graphics.drawString(this.font, name,
                 this.left + (BODY_WIDTH - this.font.width(name)) / 2,
-                this.top + 3, this.pehkuiLook ? PEHKUI_TEXT : TITLE_TEXT, false);
+                this.top + 3, this.pehkuiLook ? CONTROLS_TEXT : TITLE_TEXT, false);
         graphics.drawString(this.font, Component.translatable("pocket.screen.shrinkray.scale"),
                 this.left + SCALE_LABEL_LEFT, this.top + SCALE_LABEL_TOP, 0xFFFFFF, false);
         if (this.shrinkRayMenu || this.pvpToggleVisible) {
@@ -680,7 +681,7 @@ public final class ScaleSelectionScreen extends Screen {
     }
 
     private PocketValueSettingsTexture.Sheet value(PocketValueSettingsTexture part) {
-        return part.on(this.pehkuiLook ? PocketValueSettingsTexture.PEHKUI : part.getLocation());
+        return part.on(this.pehkuiLook ? PocketValueSettingsTexture.CONTROLS : part.getLocation());
     }
 
     private void renderBoard(GuiGraphics graphics) {
@@ -707,7 +708,7 @@ public final class ScaleSelectionScreen extends Screen {
         value(PocketValueSettingsTexture.CURSOR_LEFT).render(graphics, cursorX - 3, cursorY);
         UIRenderHelper.drawCropped(graphics, cursorX, cursorY, width, 14, 0, value(PocketValueSettingsTexture.CURSOR));
         value(PocketValueSettingsTexture.CURSOR_RIGHT).render(graphics, cursorX + width, cursorY);
-        graphics.drawString(this.font, text, cursorX + 2, cursorY + 3, this.pehkuiLook ? PEHKUI_TEXT : CURSOR_TEXT, false);
+        graphics.drawString(this.font, text, cursorX + 2, cursorY + 3, this.pehkuiLook ? CONTROLS_TEXT : CURSOR_TEXT, false);
     }
 
     private void purpleFrame(GuiGraphics graphics, int x, int y, int w, int h) {
@@ -915,7 +916,8 @@ public final class ScaleSelectionScreen extends Screen {
             ShrinkrayControlsBlockEntity controlsBlock = controlsBlock();
             if (controlsBlock != null && ScaleBounds.isValid(this.value) && this.range.contains(this.value)) {
                 controlsBlock.select(this.value);
-                PacketDistributor.sendToServer(new ShrinkrayControlsSelectPayload(this.controls, this.value));
+                PacketDistributor.sendToServer(new ShrinkrayControlsSelectPayload(
+                        this.controls, this.value, this.targeting.ordinal()));
             }
             return;
         }

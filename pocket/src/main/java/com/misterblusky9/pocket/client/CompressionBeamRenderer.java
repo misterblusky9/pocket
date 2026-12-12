@@ -116,6 +116,11 @@ public final class CompressionBeamRenderer {
         CompressionGunRenderHandler.INSTANCE.shoot(player.getUsedItemHand(), player.position());
     }
 
+    public static float chargeTicks(UUID playerId) {
+        Beam beam = playerId == null ? null : ACTIVE.get(playerId);
+        return beam == null || !beam.firing ? -1.0F : beam.chargeTicks;
+    }
+
     public static void setTarget(UUID playerId, UUID subLevelId) {
         if (playerId == null) return;
         Beam beam = ACTIVE.get(playerId);
@@ -467,13 +472,38 @@ public final class CompressionBeamRenderer {
         }
     }
 
+    private static final class StableLine extends LineOutline {
+        private final org.joml.Vector3f direction = new org.joml.Vector3f();
+        private final org.joml.Quaternionf rotation = new org.joml.Quaternionf();
+
+        @Override
+        protected void renderInner(
+                PoseStack poses, com.mojang.blaze3d.vertex.VertexConsumer consumer, Vec3 camera, float partialTick,
+                float width, org.joml.Vector4f color, int lightmap, boolean disableNormals
+        ) {
+            this.direction.set((float) (this.end.x - this.start.x), (float) (this.end.y - this.start.y),
+                    (float) (this.end.z - this.start.z));
+            float length = this.direction.length();
+            if (length < 1.0E-6F) return;
+            this.direction.div(length);
+            this.rotation.rotationTo(0.0F, 0.0F, 1.0F, this.direction.x, this.direction.y, this.direction.z);
+            poses.pushPose();
+            poses.translate(this.start.x - camera.x, this.start.y - camera.y, this.start.z - camera.z);
+            poses.mulPose(this.rotation);
+            bufferCuboidLine(poses.last(), consumer, new org.joml.Vector3f(), net.minecraft.core.Direction.SOUTH,
+                    length, width, color, lightmap, disableNormals);
+            poses.popPose();
+        }
+    }
+
     private static final class Beam {
         private final CompressionConduitPath path = new CompressionConduitPath();
         private final List<Landing> history = new ArrayList<>();
-        private final LineOutline line = new LineOutline();
+        private final LineOutline line = new StableLine();
         private final UUID owner;
         private final double phase;
         private double ownerScale = ScaleBounds.FULL;
+        private float width = 1.0F;
         private double gravity;
         private Vec3 heading = new Vec3(0.0D, 0.0D, -1.0D);
         private float energy;
@@ -636,6 +666,7 @@ public final class CompressionBeamRenderer {
         ) {
             if (owner != null) {
                 this.lastMuzzle = owner.muzzle(partialTick);
+                this.width = owner.beamWidth();
                 this.lastEmitter = owner.emitter();
                 this.lastHost = owner.hostSubLevel();
                 this.lastFlash = owner.flash(partialTick);
@@ -678,13 +709,13 @@ public final class CompressionBeamRenderer {
                 }
                 float taper = Mth.lerp(t, WIDTH_AT_MUZZLE, WIDTH_AT_TIP);
                 this.line.getParams()
-                        .lineWidth(LINE_WIDTH * taper * swell * collapse)
+                        .lineWidth(LINE_WIDTH * this.width * taper * swell * collapse)
                         .colored(heat <= 0.0F ? base : CompressionConduitMaterial.tint(base, heat));
                 this.line.set(points.get(i), points.get(i + 1)).render(poses, buffer, camera, partialTick);
             }
             List<Vec3> relative = points.stream().map(point -> point.subtract(camera)).toList();
             CompressionConduitMaterial.draw(poses, buffer, relative, base,
-                    CONDUIT_RADIUS * this.ownerScale, CONDUIT_TEXTURE_SCALE * this.ownerScale,
+                    CONDUIT_RADIUS * this.width * this.ownerScale, CONDUIT_TEXTURE_SCALE * this.ownerScale,
                     this.ticks + partialTick, age, this.attached != null, cut);
             MuzzleFlash.placed(poses, buffer, this.lastFlash, camera, this.growing, muzzleGlow(partialTick));
             return true;

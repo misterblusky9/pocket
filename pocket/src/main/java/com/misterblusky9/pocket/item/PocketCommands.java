@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.item;
 
+import com.misterblusky9.pym.api.LostAndFound;
 import com.misterblusky9.pym.api.ScaleBounds;
 import com.mojang.brigadier.arguments.BoolArgumentType;
 import com.mojang.brigadier.arguments.StringArgumentType;
@@ -18,12 +19,7 @@ public final class PocketCommands {
                         .then(Commands.argument("scale", StringArgumentType.word())
                                 .executes(context -> setHandScale(context.getSource(),
                                         parse(StringArgumentType.getString(context, "scale"))))))
-                .then(Commands.literal("recover")
-                        .executes(context -> PocketRecovery.open(context.getSource(), PocketRecovery.Kind.ALL))
-                        .then(Commands.literal("hats")
-                                .executes(context -> PocketRecovery.open(context.getSource(), PocketRecovery.Kind.HATS)))
-                        .then(Commands.literal("cases")
-                                .executes(context -> PocketRecovery.open(context.getSource(), PocketRecovery.Kind.CASES)))));
+                .then(LostAndFound.command("recover")));
     }
 
     private static double parse(String text) {

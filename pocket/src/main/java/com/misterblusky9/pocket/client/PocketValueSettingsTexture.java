@@ -24,8 +24,8 @@ public enum PocketValueSettingsTexture implements ScreenElement, TextureSheetSeg
 
     private static final ResourceLocation LOCATION = ResourceLocation.fromNamespaceAndPath(
             PocketSized.MOD_ID, "textures/gui/value_settings_creative.png");
-    public static final ResourceLocation PEHKUI = ResourceLocation.fromNamespaceAndPath(
-            PocketSized.MOD_ID, "textures/gui/value_settings_pehkui.png");
+    public static final ResourceLocation CONTROLS = ResourceLocation.fromNamespaceAndPath(
+            PocketSized.MOD_ID, "textures/gui/value_settings_shrinkraycontrols.png");
 
     private final int startX;
     private final int startY;

@@ -25,7 +25,9 @@ public record CompressionSyncPayload(
         boolean growing,
         int cellLimit,
         UUID rootId,
-        int delay
+        int delay,
+        double stepFrom,
+        double stepTo
 ) implements CustomPacketPayload {
     public static final Type<CompressionSyncPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "compression_sync")
@@ -47,6 +49,8 @@ public record CompressionSyncPayload(
                         buf.writeVarInt(packet.cellLimit());
                         buf.writeUUID(packet.rootId() == null ? packet.subLevelId() : packet.rootId());
                         buf.writeVarInt(packet.delay());
+                        buf.writeDouble(packet.stepFrom());
+                        buf.writeDouble(packet.stepTo());
                     },
                     buf -> {
                         UUID subLevelId = buf.readUUID();
@@ -62,7 +66,9 @@ public record CompressionSyncPayload(
                                 buf.readBoolean(),
                                 buf.readVarInt(),
                                 buf.readUUID(),
-                                buf.readVarInt()
+                                buf.readVarInt(),
+                                buf.readDouble(),
+                                buf.readDouble()
                         );
                     }
             );
@@ -116,16 +122,18 @@ public record CompressionSyncPayload(
                     growing,
                     cellLimit,
                     root,
-                    delay
+                    delay,
+                    Double.NaN,
+                    Double.NaN
             ));
         }
     }
 
-    public static void sendPulse(ServerSubLevel subLevel, UUID holder) {
+    public static void sendPulse(ServerSubLevel subLevel, UUID holder, double stepFrom, double stepTo) {
         if (subLevel == null || subLevel.getUniqueId() == null) return;
         if (!(subLevel.getLevel() instanceof ServerLevel level)) return;
         PacketDistributor.sendToPlayersInDimension(level, new CompressionSyncPayload(
-                subLevel.getUniqueId(), holder, BlockPos.ZERO, 0, false, false, true, false, 0, null, 0
+                subLevel.getUniqueId(), holder, BlockPos.ZERO, 0, false, false, true, false, 0, null, 0, stepFrom, stepTo
         ));
     }
 
@@ -138,7 +146,7 @@ public record CompressionSyncPayload(
     public static void sendRelease(ServerLevel level, UUID subLevelId) {
         if (level == null || subLevelId == null) return;
         PacketDistributor.sendToPlayersInDimension(level, new CompressionSyncPayload(
-                subLevelId, null, BlockPos.ZERO, 0, false, true, false, false, 0, null, 0
+                subLevelId, null, BlockPos.ZERO, 0, false, true, false, false, 0, null, 0, Double.NaN, Double.NaN
         ));
     }
 }

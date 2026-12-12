@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.mixin.client;
 
+import com.misterblusky9.pocket.client.MagnifyingGlassIndicator;
 import com.misterblusky9.pocket.client.ShrinkRayHoverOutline;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
@@ -14,6 +15,8 @@ public abstract class ShrinkRayEntityOutlineColourMixin {
         Entity entity = (Entity) (Object) this;
         if (ShrinkRayHoverOutline.outlines(entity)) {
             cir.setReturnValue(ShrinkRayHoverOutline.entityColour(entity));
+        } else if (entity.level().isClientSide() && MagnifyingGlassIndicator.outlines(entity)) {
+            cir.setReturnValue(MagnifyingGlassIndicator.colour());
         }
     }
 }

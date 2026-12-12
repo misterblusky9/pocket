@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.compression;
 
 import com.misterblusky9.pym.api.PlotContents;
 import com.misterblusky9.pocket.network.CompressionSyncPayload;
+import com.misterblusky9.pocket.network.ResizeSoundPayload;
 import com.misterblusky9.pocket.scale.CompressionStage;
 import com.misterblusky9.pocket.scale.ScaleLadder;
 import com.misterblusky9.pocket.scale.ResizeActor;
@@ -153,6 +154,7 @@ public final class CompressionSessions {
         ResizeResult result = ResizeActor.as(player,
                 () -> acting(subLevel, () -> request(subLevel, requested, limits, propagateJoints).submit()));
         if (!ResizeFeedback.report(player, result)) return;
+        ResizeSoundPayload.send(player, null, current, requested);
 
         Session session = new Session(
                 id, new BeamSession(player.getUUID(), null, INSTANT_ACQUIRE_TICKS, 0.0F, now), requested);
@@ -384,7 +386,7 @@ public final class CompressionSessions {
         BeamSession.Tick tick = beam.advance(
                 session.uniformSteps ? CREATIVE_PACE : BeamSession.Pace.HELD_BEAM,
                 ScaleBounds.same(next, session.floor));
-        if (tick.pulse()) CompressionSyncPayload.sendPulse(subLevel, beam.holder());
+        if (tick.pulse()) CompressionSyncPayload.sendPulse(subLevel, beam.holder(), current, next);
         if (!tick.step()) return true;
 
         long now = subLevel.getLevel().getGameTime();

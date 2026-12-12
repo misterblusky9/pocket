@@ -43,6 +43,16 @@ public record PocketGuiTexture(
             256, 111
     );
 
+    public static final PocketGuiTexture CONTROLS = new PocketGuiTexture(
+            ResourceLocation.fromNamespaceAndPath(
+                    PocketSized.MOD_ID,
+                    "textures/gui/shrinkray_controls_gui.png"
+            ),
+            0, 0,
+            234, 111,
+            256, 111
+    );
+
     public void render(GuiGraphics graphics, int x, int y) {
         graphics.blit(
                 this.sheet,

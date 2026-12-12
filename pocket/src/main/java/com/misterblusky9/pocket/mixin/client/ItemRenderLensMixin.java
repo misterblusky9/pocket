@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.mixin.client;
 
+import com.misterblusky9.pocket.client.MagnifyingGlassGlowClip;
 import com.misterblusky9.pocket.client.MagnifyingGlassLens;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -20,5 +21,6 @@ public abstract class ItemRenderLensMixin {
                                   MultiBufferSource buffers, int light, int overlay, BakedModel model,
                                   CallbackInfo ci) {
         MagnifyingGlassLens.capture(stack, context, leftHand, pose, model);
+        MagnifyingGlassGlowClip.capture(stack, context, leftHand, pose, model);
     }
 }

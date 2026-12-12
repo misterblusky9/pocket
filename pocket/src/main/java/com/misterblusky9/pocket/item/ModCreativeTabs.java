@@ -41,6 +41,8 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.MOUNTED_COMPRESSION_CANNON_BASE.get());
                         output.accept(ModItems.MOUNTED_COMPRESSION_CANNON_BARREL.get());
                         output.accept(ModItems.SHRINKPAD.get());
+                        output.accept(ModItems.SHRINKRAY_CASING.get());
+                        output.accept(ModItems.PEARLESCENT_SHRINKRAY_CASING.get());
 
                         output.accept(ModItems.PORTABLE_SUBSPACE_COMPRESSOR.get());
                         output.accept(ModItems.SWITCH_BEARING.get());

@@ -96,10 +96,6 @@ public final class CreativeShrinkRayItem extends ZapperItem implements PriorityI
         consumer.accept(SimpleCustomRenderer.create(this, new CreativeShrinkRayRenderer()));
     }
 
-    public static CompressionStage selectedStage(ItemStack stack, Player player) {
-        return CompressionStage.nearest(selectedScale(stack, player));
-    }
-
     public static void setSelectedStage(ItemStack stack, CompressionStage stage) {
         setSelectedScale(stack, stage == null ? ScaleBounds.FULL : stage.scale());
     }
@@ -237,7 +233,7 @@ public final class CreativeShrinkRayItem extends ZapperItem implements PriorityI
             if (targeting.allowsContraptions()
                     && moonHit == null
                     && player instanceof ServerPlayer shooter
-                    && selectedStage(stack, player).isDeeperThan(MoonScale.stage(shooter.serverLevel().getServer()))
+                    && MoonScale.rung(selectedScale(stack, player)) != MoonScale.rung(shooter.serverLevel().getServer())
                     && MoonTargeting.aimedAtNonFullMoon(player, moonScale, RANGE)) {
                 player.displayClientMessage(MoonTargeting.NOT_FULL_MESSAGE, true);
             }
@@ -252,13 +248,13 @@ public final class CreativeShrinkRayItem extends ZapperItem implements PriorityI
                 }
 
                 if (player instanceof ServerPlayer serverPlayer) {
-                    CompressionStage moonTarget = selectedStage(stack, player);
-                    CompressionStage moonCurrent =
-                            MoonScale.stage(serverPlayer.serverLevel().getServer());
+                    double moonTarget = MoonScale.rung(selectedScale(stack, player));
+                    double moonCurrent =
+                            MoonScale.rung(serverPlayer.serverLevel().getServer());
                     Vec3 barrel = barrelOf(player, hand == InteractionHand.MAIN_HAND);
                     int beamColour = moonCurrent == moonTarget
                             ? ShrinkRayBeamColourPayload.INERT_COLOUR
-                            : moonTarget.depth() < moonCurrent.depth()
+                            : moonTarget > moonCurrent
                                     ? ShrinkRayBeamColourPayload.GROW_COLOUR
                                     : ShrinkRayBeamColourPayload.SHRINK_COLOUR;
 
@@ -451,7 +447,10 @@ public final class CreativeShrinkRayItem extends ZapperItem implements PriorityI
                     .propagate(ScaleToolModifier.propagate(player))
                     .bounds(limits);
             if (ScaleLimits.confirmsUnsupported(limits)) request.unsupported();
-            ResizeFeedback.report(player, ResizeActor.as(player, request::submit));
+            double before = Pym.scale().settled(serverSubLevel);
+            if (ResizeFeedback.report(player, ResizeActor.as(player, request::submit)) && player instanceof ServerPlayer actor) {
+                com.misterblusky9.pocket.network.ResizeSoundPayload.send(actor, null, before, target);
+            }
         }
         return false;
     }

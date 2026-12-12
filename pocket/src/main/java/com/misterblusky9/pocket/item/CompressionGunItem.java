@@ -15,7 +15,6 @@ import com.misterblusky9.pocket.moon.MoonCompressionSessions;
 import com.misterblusky9.pocket.moon.MoonScale;
 import com.misterblusky9.pocket.moon.MoonTargeting;
 import com.misterblusky9.pocket.network.CompressionBeamPayload;
-import com.misterblusky9.pocket.scale.CompressionStage;
 import com.simibubi.create.foundation.item.CustomArmPoseItem;
 import com.simibubi.create.foundation.item.render.SimpleCustomRenderer;
 import net.minecraft.client.model.HumanoidModel;
@@ -161,7 +160,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
 
         ScaleBounds limits = DeviceRanges.of(DeviceRanges.Device.COMPRESSION_GUN);
         double goal = growing ? limits.max() : limits.min();
-        CompressionStage moonGoal = CompressionStage.nearest(goal);
+        double moonGoal = MoonScale.furthestRung(limits, growing);
 
         BlockHitResult lens = EntityCompressionTargeting.find(player, RANGE) == null
                 ? HeldLensFeeds.aimed(player, RANGE)
@@ -203,8 +202,8 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
             MoonCompressionSessions.hold(player, moonGoal, player.getUsedItemHand(), moonHit, growing);
             return;
         }
-        if (!growing
-                && moonGoal.isDeeperThan(MoonScale.stage(player.serverLevel().getServer()))
+        double moonRung = MoonScale.rung(player.serverLevel().getServer());
+        if ((growing ? moonGoal > moonRung : moonGoal < moonRung)
                 && MoonTargeting.aimedAtNonFullMoon(player, MoonScale.get(player.serverLevel().getServer()), RANGE)) {
             player.displayClientMessage(MoonTargeting.NOT_FULL_MESSAGE, true);
             return;

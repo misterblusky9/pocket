@@ -48,6 +48,7 @@ public final class PocketSizedClient {
         FlexibleCouplingRenderer.init();
         CopycatFacadePartials.init();
         BlueprintCasingModel.init();
+        ShrinkrayCasingModel.init();
         ShrinkpadModel.init();
         BlueprintEncasingClient.init();
         ShrinkrayControlsRenderer.init();
@@ -61,8 +62,6 @@ public final class PocketSizedClient {
         modBus.addListener(PocketPackageModels::register);
         modBus.addListener(PocketItemTooltips::register);
         ScaleTimerEffectClient.register(modBus);
-        modBus.addListener((net.neoforged.neoforge.client.event.RegisterMenuScreensEvent event) -> event.register(
-                com.misterblusky9.pocket.item.ModMenus.LOST_AND_FOUND.get(), LostAndFoundScreen::new));
         modBus.addListener(PocketItemProperties::register);
         if (ModList.get().isLoaded("curios")) modBus.addListener(CuriosCompressorRenderer::register);
         if (com.misterblusky9.pocket.compat.AccessorySlots.ACCESSORIES) modBus.addListener(com.misterblusky9.pocket.compat.accessories.AccessoriesRenderers::register);
@@ -90,11 +89,14 @@ public final class PocketSizedClient {
         modBus.addListener(PocketKeys::register);
         modBus.addListener(BlueprintCasingModel::swap);
         modBus.addListener(BlueprintCasingModel::registerConnectivity);
+        modBus.addListener(ShrinkrayCasingModel::swap);
+        modBus.addListener(ShrinkrayCasingModel::registerConnectivity);
         modBus.addListener(CopycatFacadeModel::swap);
         modBus.addListener(PortGlowModel::swap);
         modBus.addListener(ShrinkpadModel::swap);
         modBus.addListener(CopycatFacadeModel::registerColours);
         NeoForge.EVENT_BUS.addListener(CompressionFieldRenderer::render);
+        NeoForge.EVENT_BUS.addListener(SubLevelOutlines::render);
         NeoForge.EVENT_BUS.addListener(CompressionBeamRenderer::render);
         java.util.function.BooleanSupplier colliderWand = () -> {
             var player = Minecraft.getInstance().player;
@@ -107,7 +109,6 @@ public final class PocketSizedClient {
         NeoForge.EVENT_BUS.addListener(LensOutline::render);
         NeoForge.EVENT_BUS.addListener(CaseTooltips::onTooltip);
         NeoForge.EVENT_BUS.addListener(CaseOnHat::onUse);
-        com.misterblusky9.pocket.legacy.LegacyRegistry.adapter("SuitYourselfClientCompat", new Class<?>[0]);
         NeoForge.EVENT_BUS.addListener(BuildMirrors::tick);
         NeoForge.EVENT_BUS.addListener(BuildMirrors::clear);
         NeoForge.EVENT_BUS.addListener(MagnifyingGlassIndicator::tick);
@@ -119,6 +120,7 @@ public final class PocketSizedClient {
         NeoForge.EVENT_BUS.addListener(
                 (net.neoforged.neoforge.client.event.ClientTickEvent.Post event) -> {
                     CompressionBeamRenderer.tick();
+                    com.misterblusky9.pocket.client.sound.CompressionGunSounds.tick();
                     CompressionGunRenderHandler.INSTANCE.tick();
                     HotGlueGunRenderHandler.INSTANCE.tick();
                     ShrinkRayHoverOutline.tick();

@@ -1,0 +1,13 @@
+{
+  "type": "create:haunting",
+  "ingredients": [
+    {
+      "item": "pocket:shrinkray_casing"
+    }
+  ],
+  "results": [
+    {
+      "id": "pocket:pearlescent_shrinkray_casing"
+    }
+  ]
+}

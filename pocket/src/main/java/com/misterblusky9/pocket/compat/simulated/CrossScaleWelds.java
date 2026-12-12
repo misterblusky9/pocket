@@ -113,6 +113,20 @@ public final class CrossScaleWelds {
                 Vec3 secondHit,
                 WeldGeometry.SnapMode mode
         ) {
+            return resolve(level, firstPos, firstFacing, firstHit, secondPos, secondFacing, secondHit, mode, 1);
+        }
+
+        public static Weld resolve(
+                Level level,
+                BlockPos firstPos,
+                Direction firstFacing,
+                Vec3 firstHit,
+                BlockPos secondPos,
+                Direction secondFacing,
+                Vec3 secondHit,
+                WeldGeometry.SnapMode mode,
+                int fineness
+        ) {
             if (level == null || firstPos == null || secondPos == null
                     || firstFacing == null || secondFacing == null) {
                 return null;
@@ -154,9 +168,10 @@ public final class CrossScaleWelds {
             double footprint = unsized ? 1.0D : smallScale / bigScale;
             Vec3 rawHit = firstIsSmall ? secondHit : firstHit;
             Vec3 hit = rawHit == null ? new Vec3(0.5D, 0.5D, 0.5D) : rawHit;
+            int snapDivisor = divisor > WeldGeometry.UNSTEPPED ? divisor * Math.max(1, fineness) : divisor;
             Vector3d bigAnchor = unsized && mode != WeldGeometry.SnapMode.FREE
                     ? WeldGeometry.faceCentre(bigPos, bigFacing)
-                    : WeldGeometry.anchor(bigPos, bigFacing, hit.x, hit.y, hit.z, divisor, footprint, mode);
+                    : WeldGeometry.anchor(bigPos, bigFacing, hit.x, hit.y, hit.z, snapDivisor, footprint, mode);
 
             return new Weld(
                     small,

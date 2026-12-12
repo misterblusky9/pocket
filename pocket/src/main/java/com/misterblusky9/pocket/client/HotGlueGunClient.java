@@ -42,11 +42,14 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = PocketSized.MOD_ID, value = Dist.CLIENT)
 public final class HotGlueGunClient {
+    private static final int FREE_LEVEL = 3;
+    private static final int SNAP_LEVELS = 4;
     private static BlockPos firstPos;
     private static Direction firstFacing;
     private static Vec3 firstHit;
     private static InteractionHand firstHand;
     private static int rotationDegrees;
+    private static int snapLevel;
     private static PreviewShape originShape;
     private static PreviewShape previewShape;
     private static PreviewShape previewSource;
@@ -136,7 +139,8 @@ public final class HotGlueGunClient {
                 bigHit.y,
                 bigHit.z,
                 mode().ordinal(),
-                rotationDegrees));
+                rotationDegrees,
+                fineness()));
         HotGlueGunRenderHandler.INSTANCE.shoot(event.getHand(), player.position());
 
         clear();
@@ -169,6 +173,17 @@ public final class HotGlueGunClient {
         }
         if (!swallowPunch) return;
         event.setSwingHand(false);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void onScroll(InputEvent.MouseScrollingEvent event) {
+        if (firstPos == null || !PocketKeys.WELD_SNAP_RESOLUTION.isDown()) return;
+        double delta = event.getScrollDeltaY();
+        if (delta == 0.0D) return;
+        snapLevel = Math.floorMod(snapLevel + (delta > 0.0D ? 1 : -1), SNAP_LEVELS);
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null) player.displayClientMessage(Component.translatable("pocket.weld.snap." + snapLevel), true);
         event.setCanceled(true);
     }
 
@@ -261,6 +276,7 @@ public final class HotGlueGunClient {
         firstHit = hitFraction(hit);
         firstHand = hand;
         rotationDegrees = 0;
+        snapLevel = 0;
         originShape = null;
         previewShape = null;
         previewSource = null;
@@ -276,7 +292,8 @@ public final class HotGlueGunClient {
                 hit.getBlockPos(),
                 hit.getDirection(),
                 hitFraction(hit),
-                mode());
+                mode(),
+                fineness());
     }
 
     private static void renderPreview(Minecraft minecraft, CrossScaleWelds.Weld weld) {
@@ -414,8 +431,12 @@ public final class HotGlueGunClient {
         return new Vec3(location.x - pos.getX(), location.y - pos.getY(), location.z - pos.getZ());
     }
 
+    private static int fineness() {
+        return snapLevel >= FREE_LEVEL ? 1 : 1 << snapLevel;
+    }
+
     private static WeldGeometry.SnapMode mode() {
-        if (AllKeys.altDown()) return WeldGeometry.SnapMode.FREE;
+        if (snapLevel == FREE_LEVEL || AllKeys.altDown()) return WeldGeometry.SnapMode.FREE;
         if (AllKeys.ctrlDown()) return WeldGeometry.SnapMode.MAGNET;
         return WeldGeometry.SnapMode.SMART;
     }
@@ -442,6 +463,7 @@ public final class HotGlueGunClient {
         firstHit = null;
         firstHand = null;
         rotationDegrees = 0;
+        snapLevel = 0;
         originShape = null;
         previewShape = null;
         previewSource = null;

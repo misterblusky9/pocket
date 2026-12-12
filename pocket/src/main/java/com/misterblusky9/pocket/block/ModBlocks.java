@@ -93,6 +93,18 @@ public final class ModBlocks {
                             .isRedstoneConductor((state, level, pos) -> true))
             );
 
+    public static final DeferredHolder<Block, CasingBlock> SHRINKRAY_CASING =
+            BLOCKS.register(
+                    "shrinkray_casing",
+                    () -> new CasingBlock(BlockBehaviour.Properties.ofFullCopy(com.simibubi.create.AllBlocks.COPPER_CASING.get()))
+            );
+
+    public static final DeferredHolder<Block, CasingBlock> PEARLESCENT_SHRINKRAY_CASING =
+            BLOCKS.register(
+                    "pearlescent_shrinkray_casing",
+                    () -> new CasingBlock(BlockBehaviour.Properties.ofFullCopy(com.simibubi.create.AllBlocks.COPPER_CASING.get()))
+            );
+
     public static final DeferredHolder<Block, ShrinkrayControlsBlock> SHRINKRAY_CONTROLS =
             BLOCKS.register(
                     "shrinkray_controls",

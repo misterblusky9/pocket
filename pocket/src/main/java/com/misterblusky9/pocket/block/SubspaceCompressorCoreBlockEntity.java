@@ -7,6 +7,7 @@ import com.misterblusky9.pocket.compression.ShrinkpadFieldDriver;
 import com.misterblusky9.pocket.compression.WideBeam;
 import com.misterblusky9.pocket.config.DeviceRanges;
 import com.misterblusky9.pocket.item.CompressionGunItem;
+import com.misterblusky9.pocket.item.CreativeShrinkRayItem;
 import com.misterblusky9.pocket.item.CompressionGunTank;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
@@ -69,6 +70,7 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
     private CompressorMode drivenMode;
     private double commandedScale = Double.NaN;
     private byte commandedDirection;
+    private CreativeShrinkRayItem.TargetingMode commandedTargeting = CreativeShrinkRayItem.TargetingMode.BOTH;
     private float previewReach = Float.NaN;
 
     public SubspaceCompressorCoreBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
@@ -369,10 +371,21 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
         return !Double.isNaN(this.commandedScale) || this.level.hasNeighborSignal(this.worldPosition);
     }
 
-    public void command(double scale) {
+    public void command(double scale, CreativeShrinkRayItem.TargetingMode targeting) {
         if (!ScaleBounds.isValid(scale)) return;
         this.commandedScale = bounds().clamp(scale);
+        this.commandedTargeting = targeting == null ? CreativeShrinkRayItem.TargetingMode.BOTH : targeting;
         setChanged();
+    }
+
+    @Override
+    public boolean targetsContraptions() {
+        return Double.isNaN(this.commandedScale) || this.commandedTargeting.allowsContraptions();
+    }
+
+    @Override
+    public boolean targetsEntities() {
+        return Double.isNaN(this.commandedScale) || this.commandedTargeting.allowsEntities();
     }
 
     public void previewFiring(boolean firing, @Nullable Boolean growing) {
@@ -398,6 +411,7 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
     public void release() {
         if (Double.isNaN(this.commandedScale)) return;
         this.commandedScale = Double.NaN;
+        this.commandedTargeting = CreativeShrinkRayItem.TargetingMode.BOTH;
         setChanged();
     }
 
@@ -446,7 +460,10 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
             tag.putByte("CommandedDirection", this.commandedDirection);
             if (this.lockedMode != null) tag.putByte("LockedMode", (byte) this.lockedMode.ordinal());
         }
-        else if (!Double.isNaN(this.commandedScale)) tag.putDouble("CommandedScale", this.commandedScale);
+        else if (!Double.isNaN(this.commandedScale)) {
+            tag.putDouble("CommandedScale", this.commandedScale);
+            tag.putInt("CommandedTargeting", this.commandedTargeting.ordinal());
+        }
     }
 
     @Override
@@ -454,6 +471,7 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
         super.read(tag, registries, clientPacket);
         if (!clientPacket) {
             this.commandedScale = tag.contains("CommandedScale") ? tag.getDouble("CommandedScale") : Double.NaN;
+            this.commandedTargeting = CreativeShrinkRayItem.TargetingMode.byId(tag.getInt("CommandedTargeting"));
             return;
         }
         this.commandedDirection = tag.getByte("CommandedDirection");

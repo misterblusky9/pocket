@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "pocket:blueprint_casing"
+    "pocket:blueprint_casing",
+    "pocket:shrinkray_casing",
+    "pocket:pearlescent_shrinkray_casing"
   ]
 }

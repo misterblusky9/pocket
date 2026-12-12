@@ -1,6 +1,5 @@
 package com.misterblusky9.pocket.moon;
 
-import com.misterblusky9.pocket.scale.CompressionStage;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -20,37 +19,37 @@ public final class MoonLightLag {
 
     static void hold(
             ServerPlayer player,
-            CompressionStage floor,
+            double goal,
             InteractionHand hand,
             MoonTargeting.Hit hit,
             boolean growing
     ) {
-        if (player == null || floor == null || hit == null) return;
-        emit(player, new Emission(floor, hand, hit, growing, player.level().getGameTime()));
+        if (player == null || hit == null) return;
+        emit(player, new Emission(goal, hand, hit, growing, player.level().getGameTime()));
     }
 
-    static boolean renew(ServerPlayer player, CompressionStage floor) {
+    static boolean renew(ServerPlayer player, double goal) {
         if (player == null) return false;
         Emission last = LAST.get(player.getUUID());
-        if (last == null || last.floor() != floor) return false;
+        if (last == null || last.goal() != goal) return false;
 
         long now = player.level().getGameTime();
         if (now - last.tick() > 1L) return false;
 
-        emit(player, new Emission(last.floor(), last.hand(), last.hit(), last.growing(), now));
+        emit(player, new Emission(last.goal(), last.hand(), last.hit(), last.growing(), now));
         return true;
     }
 
     static void instant(
             ServerPlayer player,
-            CompressionStage stage,
+            double goal,
             MoonTargeting.Hit hit
     ) {
-        if (player == null || stage == null || hit == null) return;
+        if (player == null || hit == null) return;
         IN_FLIGHT.addLast(new Beam(
                 Kind.INSTANT,
                 player.getUUID(),
-                stage,
+                goal,
                 player.getUsedItemHand(),
                 hit,
                 false,
@@ -67,7 +66,7 @@ public final class MoonLightLag {
         IN_FLIGHT.addLast(new Beam(
                 Kind.RELEASE,
                 holder,
-                null,
+                Double.NaN,
                 null,
                 null,
                 false,
@@ -104,7 +103,7 @@ public final class MoonLightLag {
         IN_FLIGHT.addLast(new Beam(
                 Kind.HOLD,
                 player.getUUID(),
-                emission.floor(),
+                emission.goal(),
                 emission.hand(),
                 emission.hit(),
                 emission.growing(),
@@ -125,8 +124,8 @@ public final class MoonLightLag {
 
         switch (beam.kind()) {
             case HOLD -> MoonCompressionSessions.deliverHold(
-                    holder, beam.stage(), beam.hand(), beam.hit(), beam.growing());
-            case INSTANT -> MoonCompressionSessions.deliverInstant(holder, beam.stage(), beam.hit());
+                    holder, beam.goal(), beam.hand(), beam.hit(), beam.growing());
+            case INSTANT -> MoonCompressionSessions.deliverInstant(holder, beam.goal(), beam.hit());
             case RELEASE -> MoonCompressionSessions.deliverRelease(holder);
         }
     }
@@ -136,7 +135,7 @@ public final class MoonLightLag {
     private record Beam(
             Kind kind,
             UUID holder,
-            CompressionStage stage,
+            double goal,
             InteractionHand hand,
             MoonTargeting.Hit hit,
             boolean growing,
@@ -144,7 +143,7 @@ public final class MoonLightLag {
     ) {}
 
     private record Emission(
-            CompressionStage floor,
+            double goal,
             InteractionHand hand,
             MoonTargeting.Hit hit,
             boolean growing,

@@ -268,7 +268,7 @@ public final class MagnifyingGlassZoom {
     public static void onMovementInput(MovementInputUpdateEvent event) {
         if (!active()) return;
         Input input = event.getInput();
-        input.shiftKeyDown = false;
+        if (!(event.getEntity().getMainHandItem().getItem() instanceof MagnifyingGlassItem)) input.shiftKeyDown = false;
         if (opticalZoom() <= 1.00001D) return;
         input.forwardImpulse /= (float) opticalZoom();
         input.leftImpulse /= (float) opticalZoom();

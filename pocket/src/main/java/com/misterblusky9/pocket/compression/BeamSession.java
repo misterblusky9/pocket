@@ -86,7 +86,7 @@ public final class BeamSession {
         ItemStack gun = player.getItemInHand(this.hand);
         if (!(gun.getItem() instanceof CompressionGunItem)) return false;
         int drained = CompressionGunTank.drain(gun, whole);
-        return drained == whole || CompressionGunTank.hasDurability(gun);
+        return drained == whole;
     }
 
     public Tick advance(Pace pace, boolean finalStep) {

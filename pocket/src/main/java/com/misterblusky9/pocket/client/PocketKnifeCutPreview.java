@@ -16,7 +16,6 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import dev.simulated_team.simulated.index.SimSoundEvents;
 import dev.simulated_team.simulated.util.SimColors;
 import net.createmod.catnip.render.PonderRenderTypes;
 import net.createmod.catnip.theme.Color;
@@ -124,7 +123,7 @@ public final class PocketKnifeCutPreview {
                 if (updateEnd(minecraft)) {
                     locked = true;
                     world = sublevel == null;
-                    SimSoundEvents.HONEY_ADDED.playAt(player.level(), end, 0.5F, 0.95F, false);
+                    player.level().playSound(player, end, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.5F, 0.95F);
                     player.level().playSound(player, end, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.75F, 1.0F);
                     player.swing(hand);
                 }
@@ -158,7 +157,7 @@ public final class PocketKnifeCutPreview {
         hand = event.getHand();
         locked = false;
         clickHeld = true;
-        SimSoundEvents.HONEY_ADDED.playAt(player.level(), selected, 0.5F, 0.95F, false);
+        player.level().playSound(player, selected, SoundEvents.SHEEP_SHEAR, SoundSource.BLOCKS, 0.5F, 0.95F);
         player.level().playSound(player, selected, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, 0.75F, 1.0F);
         player.swing(hand);
         event.setCanceled(true);

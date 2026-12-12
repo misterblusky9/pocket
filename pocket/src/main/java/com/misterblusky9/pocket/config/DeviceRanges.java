@@ -94,8 +94,8 @@ public final class DeviceRanges {
     private static final int[] DEFAULT_WUMBO_SECONDS = {150, 60, 15, 5};
     private static final String[] LEVEL_KEYS = {"levelI", "levelII", "levelIII", "levelIV"};
 
-    public static final double DEFAULT_MOUNTED_CANNON_RANGE = 128.0D;
-    public static final double DEFAULT_MOUNTED_CANNON_DROP = 16.0D;
+    public static final double DEFAULT_MOUNTED_CANNON_RANGE = 160.0D;
+    public static final double DEFAULT_MOUNTED_CANNON_DROP = 2.0D;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();

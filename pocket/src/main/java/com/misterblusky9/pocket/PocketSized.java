@@ -49,7 +49,8 @@ public final class PocketSized {
         ModItems.ARMOR_MATERIALS.register(modBus);
         ModItems.ITEMS.register(modBus);
         com.misterblusky9.pocket.fluid.ModFluids.register(modBus);
-        com.misterblusky9.pocket.item.ModMenus.MENUS.register(modBus);
+        com.misterblusky9.pocket.sound.ModSounds.SOUNDS.register(modBus);
+        com.misterblusky9.pocket.item.PocketRecovery.register();
         com.misterblusky9.pocket.item.ModDataComponents.COMPONENTS.register(modBus);
         com.misterblusky9.pocket.item.CompressionGunTank.COMPONENTS.register(modBus);
         modBus.addListener(com.misterblusky9.pocket.item.CompressionGunTank::registerCapabilities);
@@ -93,6 +94,5 @@ public final class PocketSized {
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.legacy.LegacyHatScan::onContainerOpen);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.legacy.LegacyHatScan::onJoin);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.legacy.LegacyHatScan::onServerTick);
-        com.misterblusky9.pocket.legacy.LegacyRegistry.adapter("SuitYourselfCompat", new Class<?>[]{IEventBus.class}, modBus);
     }
 }

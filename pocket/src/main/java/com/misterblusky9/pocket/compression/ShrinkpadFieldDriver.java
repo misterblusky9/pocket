@@ -283,8 +283,9 @@ public final class ShrinkpadFieldDriver {
                         for (int x = slice.x0; x <= slice.x1; x++) {
                             for (int z = slice.z0; z <= slice.z1; z++) {
                                 BlockState state = slice.section.getBlockState(x & 15, y & 15, z & 15);
-                                if (state.isAir() || ShrinkSturdy.is(state)) continue;
+                                if (state.isAir()) continue;
                                 cursor.set(x, y, z);
+                                if (ShrinkSturdy.is(level, cursor, state)) continue;
                                 VoxelShape shape = state.getCollisionShape(level, cursor);
                                 if (shape.isEmpty() || !touches(field, pose, shape, x, y, z)) continue;
                                 Vector3d world = pose.transformPosition(new Vector3d(x + 0.5D, y + 0.5D, z + 0.5D));
@@ -396,7 +397,7 @@ public final class ShrinkpadFieldDriver {
 
             @Override
             public boolean targetsContraptions() {
-                return this.craft != null;
+                return this.craft != null && merged.targetsContraptions();
             }
 
             @Override
@@ -406,7 +407,7 @@ public final class ShrinkpadFieldDriver {
 
             @Override
             public boolean targetsEntities() {
-                return this.entity != null;
+                return this.entity != null && merged.targetsEntities();
             }
 
             @Override

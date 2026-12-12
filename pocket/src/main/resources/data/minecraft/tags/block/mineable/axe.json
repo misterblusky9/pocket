@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "pocket:blueprint_casing",
+    "pocket:shrinkray_casing",
+    "pocket:pearlescent_shrinkray_casing",
     "pocket:blueprint_encased_shaft",
     "pocket:blueprint_encased_cogwheel",
     "pocket:blueprint_encased_large_cogwheel",

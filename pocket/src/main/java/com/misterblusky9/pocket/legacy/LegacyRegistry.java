@@ -1,7 +1,7 @@
 package com.misterblusky9.pocket.legacy;
 
 import com.misterblusky9.pocket.PocketSized;
-import com.mojang.logging.LogUtils;
+import com.misterblusky9.pocket.compat.Hats;
 import com.mojang.serialization.Codec;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.Registries;
@@ -17,19 +17,16 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.bus.api.IEventBus;
-import net.neoforged.fml.ModList;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.RegisterEvent;
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.function.Supplier;
 
 public final class LegacyRegistry {
-    public static final boolean SUIT_YOURSELF = ModList.get().isLoaded("suityourself");
-    private static final String SY = "suityourself";
-
     private static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(PocketSized.MOD_ID);
     private static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(PocketSized.MOD_ID);
     private static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
@@ -41,22 +38,8 @@ public final class LegacyRegistry {
 
     static Supplier<BlockEntityType<LegacyHatStandBlockEntity>> standType;
 
-    public static void adapter(String name, Class<?>[] types, Object... args) {
-        if (!SUIT_YOURSELF) return;
-        try {
-            Class.forName("com.misterblusky9.pocket.compat.suityourself." + name).getMethod("register", types).invoke(null, args);
-        } catch (ClassNotFoundException e) {
-            LogUtils.getLogger().error("Pocket was built without its Suit Yourself adapter; hats and cases will not interact");
-        } catch (InvocationTargetException e) {
-            throw new IllegalStateException(e.getCause());
-        } catch (ReflectiveOperationException e) {
-            throw new IllegalStateException(e);
-        }
-    }
-
     public static void register(IEventBus modBus) {
-        if (SUIT_YOURSELF) alias();
-        else legacy();
+        modBus.addListener(EventPriority.HIGHEST, RegisterEvent.class, event -> decide());
         BLOCKS.register(modBus);
         ITEMS.register(modBus);
         BLOCK_ENTITIES.register(modBus);
@@ -68,30 +51,12 @@ public final class LegacyRegistry {
         return ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, path);
     }
 
-    private static ResourceLocation sy(String path) {
-        return ResourceLocation.fromNamespaceAndPath(SY, path);
-    }
+    private static boolean decided;
 
-    private static void alias() {
-        BLOCKS.addAlias(pocket("hat_stand"), sy("hat_stand"));
-        BLOCKS.addAlias(pocket("hatters_stand"), sy("hat_stand"));
-        BLOCKS.addAlias(pocket("tall_hat_stand"), sy("tall_hat_stand"));
-        BLOCKS.addAlias(pocket("pocket_dummy"), sy("hat_dummy"));
-        BLOCKS.addAlias(pocket("hatters_head_tile"), sy("hat_dummy"));
-        BLOCKS.addAlias(pocket("dummy_head"), sy("dummy_head"));
-        BLOCKS.addAlias(pocket("dummy_wall_head"), sy("dummy_wall_head"));
-        ITEMS.addAlias(pocket("hat_stand"), sy("hat_stand"));
-        ITEMS.addAlias(pocket("hatters_stand"), sy("hat_stand"));
-        ITEMS.addAlias(pocket("tall_hat_stand"), sy("tall_hat_stand"));
-        ITEMS.addAlias(pocket("dummy_head"), sy("dummy_head"));
-        ITEMS.addAlias(pocket("skull_cap"), sy("skull_cap"));
-        ITEMS.addAlias(pocket("hat_sleeve"), sy("skull_cap"));
-        BLOCK_ENTITIES.addAlias(pocket("hat_stand"), sy("hat_stand"));
-        BLOCK_ENTITIES.addAlias(pocket("hatters_stand"), sy("hat_stand"));
-        ARMOR_MATERIALS.addAlias(pocket("skull_cap"), sy("skull_cap"));
-        for (String component : List.of("skin_layer", "name_egg", "headwear_layer", "hat_spin",
-                "first_person_rendered", "custom_sprite"))
-            COMPONENTS.addAlias(pocket(component), sy(component));
+    private static void decide() {
+        if (decided) return;
+        decided = true;
+        if (!Hats.installed()) legacy();
     }
 
     private static void legacy() {

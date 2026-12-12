@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.block;
 
 import com.misterblusky9.pocket.compat.simulated.JointGroups;
 import com.misterblusky9.pocket.config.DeviceRanges;
+import com.misterblusky9.pocket.item.CreativeShrinkRayItem;
 import com.misterblusky9.pocket.scale.ScaleDetents;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
@@ -44,6 +45,7 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
 
     private double selected = ScaleBounds.FULL;
     private double confirmed = ScaleBounds.FULL;
+    private CreativeShrinkRayItem.TargetingMode targeting = CreativeShrinkRayItem.TargetingMode.BOTH;
     private final List<BlockPos> links = new ArrayList<>();
     private boolean registered;
     public final LerpedFloat button = LerpedFloat.linear()
@@ -114,6 +116,28 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
         return true;
     }
 
+    public CreativeShrinkRayItem.TargetingMode targeting() {
+        return this.targeting;
+    }
+
+    public boolean setTargeting(CreativeShrinkRayItem.TargetingMode mode) {
+        if (isOn() || mode == null || mode == this.targeting) return false;
+        this.targeting = mode;
+        if (this.level != null && !this.level.isClientSide()) {
+            setChanged();
+            sendData();
+        }
+        return true;
+    }
+
+    public boolean usesTargeting() {
+        if (this.level == null) return false;
+        for (BlockPos pos : this.links) {
+            if (this.level.getBlockState(pos).getBlock() instanceof SubspaceCompressorCoreBlock) return true;
+        }
+        return false;
+    }
+
     public List<BlockPos> links() {
         return Collections.unmodifiableList(this.links);
     }
@@ -133,7 +157,9 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
         boolean on = !isOn();
         ShrinkrayControlsNetwork.Members network = ShrinkrayControlsNetwork.fromControls(this.level, this.worldPosition);
         for (BlockPos pos : network.targets()) {
-            commandTarget(this.level, pos, on ? scaleFor(network, pos) : Double.NaN);
+            ShrinkrayControlsBlockEntity source = on ? controlsFor(network, pos) : null;
+            commandTarget(this.level, pos, source == null ? Double.NaN : source.selected(),
+                    source == null ? CreativeShrinkRayItem.TargetingMode.BOTH : source.targeting);
         }
         for (BlockPos pos : network.controls()) {
             if (this.level.isLoaded(pos)
@@ -143,20 +169,20 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
         }
     }
 
-    private double scaleFor(ShrinkrayControlsNetwork.Members network, BlockPos core) {
+    private ShrinkrayControlsBlockEntity controlsFor(ShrinkrayControlsNetwork.Members network, BlockPos core) {
         for (BlockPos pos : network.controls()) {
             if (this.level.isLoaded(pos)
                     && this.level.getBlockEntity(pos) instanceof ShrinkrayControlsBlockEntity controls
-                    && controls.links.contains(core)) return controls.selected();
+                    && controls.links.contains(core)) return controls;
         }
-        return selected();
+        return this;
     }
 
     private void switchTo(boolean on) {
         showOn(on);
         SubLevel host = this.links.isEmpty() ? Sable.HELPER.getContaining(this.level, this.worldPosition) : null;
         if (host instanceof ServerSubLevel subLevel && !subLevel.isRemoved()) {
-            commandCompressors(subLevel, on ? selected() : Double.NaN);
+            commandCompressors(subLevel, on ? selected() : Double.NaN, this.targeting);
             return;
         }
         if (!on) return;
@@ -231,12 +257,12 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
                 || state.getBlock() instanceof PortableSubspaceCompressorBlock;
     }
 
-    private static void commandTarget(Level level, BlockPos pos, double scale) {
+    private static void commandTarget(Level level, BlockPos pos, double scale, CreativeShrinkRayItem.TargetingMode targeting) {
         if (!level.isLoaded(pos)) return;
         BlockEntity target = level.getBlockEntity(pos);
         if (target instanceof SubspaceCompressorCoreBlockEntity core) {
             if (Double.isNaN(scale)) core.release();
-            else core.command(scale);
+            else core.command(scale, targeting);
         } else if (target instanceof PortableSubspaceCompressorBlockEntity compressor && !compressor.isRemoved()) {
             if (Double.isNaN(scale)) compressor.release();
             else compressor.command(scale);
@@ -281,18 +307,18 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
             unregister();
             for (BlockPos pos : this.links) {
                 if (ShrinkrayControlsNetwork.controlsOf(this.level, pos).isEmpty()) {
-                    commandTarget(this.level, pos, Double.NaN);
+                    commandTarget(this.level, pos, Double.NaN, CreativeShrinkRayItem.TargetingMode.BOTH);
                 }
             }
             SubLevel host = this.links.isEmpty() ? Sable.HELPER.getContaining(this.level, this.worldPosition) : null;
             if (host instanceof ServerSubLevel subLevel && !subLevel.isRemoved()) {
-                commandCompressors(subLevel, Double.NaN);
+                commandCompressors(subLevel, Double.NaN, CreativeShrinkRayItem.TargetingMode.BOTH);
             }
         }
         super.destroy();
     }
 
-    private static void commandCompressors(ServerSubLevel subLevel, double scale) {
+    private static void commandCompressors(ServerSubLevel subLevel, double scale, CreativeShrinkRayItem.TargetingMode targeting) {
         if (subLevel.getPlot() == null) return;
         for (PlotChunkHolder holder : subLevel.getPlot().getLoadedChunks()) {
             LevelChunk chunk = holder.getChunk();
@@ -345,6 +371,7 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
         super.write(tag, registries, clientPacket);
         tag.putDouble("Selected", this.selected);
         tag.putDouble("Confirmed", this.confirmed);
+        tag.putInt("Targeting", this.targeting.ordinal());
         tag.putLongArray("Links", this.links.stream().mapToLong(BlockPos::asLong).toArray());
         if (!clientPacket && this.level != null) {
             ListTag hosts = new ListTag();
@@ -386,6 +413,7 @@ public final class ShrinkrayControlsBlockEntity extends SmartBlockEntity {
         super.read(tag, registries, clientPacket);
         if (tag.contains("Selected")) this.selected = tag.getDouble("Selected");
         if (tag.contains("Confirmed")) this.confirmed = tag.getDouble("Confirmed");
+        if (tag.contains("Targeting")) this.targeting = CreativeShrinkRayItem.TargetingMode.byId(tag.getInt("Targeting"));
         boolean wasRegistered = this.registered;
         unregister();
         this.links.clear();

@@ -103,6 +103,16 @@ public final class ModItems {
             () -> new ShrinkpadItem(ModBlocks.SHRINKPAD.get(), new Item.Properties())
     );
 
+    public static final DeferredItem<BlockItem> SHRINKRAY_CASING = ITEMS.register(
+            "shrinkray_casing",
+            () -> new BlockItem(ModBlocks.SHRINKRAY_CASING.get(), new Item.Properties())
+    );
+
+    public static final DeferredItem<BlockItem> PEARLESCENT_SHRINKRAY_CASING = ITEMS.register(
+            "pearlescent_shrinkray_casing",
+            () -> new BlockItem(ModBlocks.PEARLESCENT_SHRINKRAY_CASING.get(), new Item.Properties())
+    );
+
     public static final DeferredItem<ShrinkrayControlsItem> SHRINKRAY_CONTROLS = ITEMS.register(
             "shrinkray_controls",
             () -> new ShrinkrayControlsItem(ModBlocks.SHRINKRAY_CONTROLS.get(), new Item.Properties())

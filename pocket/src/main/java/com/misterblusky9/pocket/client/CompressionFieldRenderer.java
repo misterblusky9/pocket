@@ -299,6 +299,25 @@ public final class CompressionFieldRenderer {
         return ACTIVE.containsKey(subLevelId);
     }
 
+    public static float frontActivity(UUID subLevelId) {
+        Field field = subLevelId == null ? null : ACTIVE.get(subLevelId);
+        if (field == null || field.phase != Phase.ACQUIRING) return 0.0F;
+        if (field.acquireElapsedTicks < 0.0F || field.front <= 0.0F) return 0.0F;
+        return Mth.clamp(field.edgeActivity, 0.0F, 1.0F);
+    }
+
+    public static Vec3 anchor(UUID subLevelId) {
+        Field field = subLevelId == null ? null : ACTIVE.get(subLevelId);
+        Level level = Minecraft.getInstance().level;
+        if (field == null || level == null) return null;
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) return null;
+        if (!(container.getSubLevel(subLevelId) instanceof ClientSubLevel subLevel) || subLevel.isRemoved()) return null;
+        Vector3d world = subLevel.renderPose().transformPosition(new Vector3d(
+                field.seed.getX() + 0.5D, field.seed.getY() + 0.5D, field.seed.getZ() + 0.5D));
+        return new Vec3(world.x, world.y, world.z);
+    }
+
     public static boolean isGripped(UUID subLevelId) {
         Field field = ACTIVE.get(subLevelId);
         return field != null && field.phase != Phase.RELEASING;
@@ -376,7 +395,8 @@ public final class CompressionFieldRenderer {
             Matrix4f local = new Matrix4f(modelView).translate((float) baked.x(), (float) baked.y(), (float) baked.z());
             Vector3f localCamera = camera == null ? null
                     : new Vector3f(camera).sub((float) baked.x(), (float) baked.y(), (float) baked.z());
-            drawField(shader, this.field, local, projection, localCamera, this.ticks + partialTicks, 0.0F, false);
+            drawField(shader, this.field, local, projection, localCamera, this.ticks + partialTicks, 0.0F, false,
+                    FACE_LOCAL_OFFSET);
         }
 
         @Override
@@ -496,7 +516,15 @@ public final class CompressionFieldRenderer {
                 (float) (plotCamera.y - baked.y()),
                 (float) (plotCamera.z - baked.z()));
 
-        drawField(shader, field, modelView, event.getProjectionMatrix(), localCamera, renderTicks, resistance, halted);
+        drawField(shader, field, modelView, event.getProjectionMatrix(), localCamera, renderTicks, resistance, halted,
+                faceOffset(event, scale.x()));
+    }
+
+    private static float faceOffset(RenderLevelStageEvent event, double subLevelScale) {
+        var viewer = event.getCamera().getEntity();
+        if (viewer == null || !(subLevelScale > 0.0D)) return FACE_LOCAL_OFFSET;
+        double viewerScale = Pym.entities().renderScale(viewer, event.getPartialTick().getGameTimeDeltaPartialTick(false));
+        return (float) (FACE_LOCAL_OFFSET * Math.min(1.0D, viewerScale / subLevelScale));
     }
 
     private static void drawField(
@@ -507,10 +535,10 @@ public final class CompressionFieldRenderer {
             Vector3f localCamera,
             float renderTicks,
             float resistance,
-            boolean halted
+            boolean halted,
+            float faceOffset
     ) {
         Vector3dc baked = field.surface.bakedPivot();
-        float epsilon = FACE_LOCAL_OFFSET;
 
         float strain = 0.0F;
         if (field.phase == Phase.SEALED) {
@@ -535,7 +563,7 @@ public final class CompressionFieldRenderer {
                 projection,
                 localCamera,
                 new Vector3f((float) baked.x(), (float) baked.y(), (float) baked.z()),
-                epsilon,
+                faceOffset,
                 field.visualFront,
                 FRONT_WIDTH,
                 pulseOrigin,

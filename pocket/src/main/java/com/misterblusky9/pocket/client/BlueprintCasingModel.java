@@ -56,7 +56,7 @@ public final class BlueprintCasingModel {
         wrap(event, ModBlocks.BLUEPRINT_ENCASED_LARGE_COGWHEEL.get(), new EncasedCogCTBehaviour(SHIFT));
     }
 
-    private static void wrap(ModelEvent.ModifyBakingResult event, Block block,
+    static void wrap(ModelEvent.ModifyBakingResult event, Block block,
                              ConnectedTextureBehaviour behaviour) {
         for (BlockState state : block.getStateDefinition().getPossibleStates()) {
             ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);

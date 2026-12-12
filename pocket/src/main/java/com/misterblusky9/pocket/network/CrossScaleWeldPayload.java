@@ -44,7 +44,8 @@ public record CrossScaleWeldPayload(
         double hitY,
         double hitZ,
         int snapMode,
-        int rotationDegrees
+        int rotationDegrees,
+        int snapFineness
 ) implements CustomPacketPayload {
     public static final Type<CrossScaleWeldPayload> TYPE = new Type<>(
             ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "cross_scale_weld")
@@ -66,6 +67,7 @@ public record CrossScaleWeldPayload(
                         buf.writeDouble(packet.hitZ());
                         buf.writeByte(packet.snapMode());
                         buf.writeShort(packet.rotationDegrees());
+                        buf.writeByte(packet.snapFineness());
                     },
                     buf -> new CrossScaleWeldPayload(
                             BlockPos.STREAM_CODEC.decode(buf),
@@ -77,7 +79,8 @@ public record CrossScaleWeldPayload(
                             buf.readDouble(),
                             buf.readDouble(),
                             buf.readUnsignedByte(),
-                            buf.readUnsignedShort())
+                            buf.readUnsignedShort(),
+                            buf.readUnsignedByte())
             );
 
     @Override
@@ -90,6 +93,7 @@ public record CrossScaleWeldPayload(
                 || this.smallFacing == null || this.bigFacing == null) return;
         if (!validHit(this.hitX) || !validHit(this.hitY) || !validHit(this.hitZ)) return;
         if (this.rotationDegrees >= 360) return;
+        if (this.snapFineness != 1 && this.snapFineness != 2 && this.snapFineness != 4) return;
 
         ServerLevel level = player.serverLevel();
         ItemStack glue = player.getItemInHand(this.hand);
@@ -109,7 +113,8 @@ public record CrossScaleWeldPayload(
                 this.bigPos,
                 this.bigFacing,
                 new Vec3(this.hitX, this.hitY, this.hitZ),
-                mode());
+                mode(),
+                this.snapFineness);
         if (weld == null) {
             message(player, CrossScaleWelds.Refusal.CANNOT_WELD);
             return;
