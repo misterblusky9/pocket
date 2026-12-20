@@ -133,7 +133,6 @@ neoForge {
     runs {
         client1 {
             client()
-            sourceSet = sourceSets.debug
             devLogin = true
             gameDirectory = rootProject.file("runs/client1")
 
@@ -144,7 +143,6 @@ neoForge {
 
         client2 {
             client()
-            sourceSet = sourceSets.debug
             gameDirectory = rootProject.file("runs/client2")
 
             programArguments = [
@@ -154,7 +152,6 @@ neoForge {
 
         client3 {
             client()
-            sourceSet = sourceSets.debug
             gameDirectory = rootProject.file("runs/client3")
 
             programArguments = [
@@ -165,7 +162,6 @@ neoForge {
         if (hasSuitYourself) {
             client1SuitYourself {
                 client()
-                sourceSet = sourceSets.debug
                 devLogin = true
                 gameDirectory = rootProject.file("runs/client1")
                 ideName = "pocket - Client1 + Suit Yourself"
@@ -178,7 +174,6 @@ neoForge {
 
             serverTestServer {
                 server()
-                sourceSet = sourceSets.debug
                 gameDirectory = rootProject.file("runs/server")
                 ideName = "pocket - Server Test: Server"
                 taskBefore rootProject.project(':suit-yourself').tasks.named('classes')
@@ -187,7 +182,6 @@ neoForge {
 
             serverTestClient1 {
                 client()
-                sourceSet = sourceSets.debug
                 devLogin = true
                 gameDirectory = rootProject.file("runs/client1")
                 ideName = "pocket - Server Test: Client1"
@@ -201,7 +195,6 @@ neoForge {
 
             serverTestClient2 {
                 client()
-                sourceSet = sourceSets.debug
                 gameDirectory = rootProject.file("runs/client2")
                 ideName = "pocket - Server Test: Client2"
                 taskBefore rootProject.project(':suit-yourself').tasks.named('classes')
@@ -215,7 +208,6 @@ neoForge {
 
         server {
             server()
-            sourceSet = sourceSets.debug
             gameDirectory = rootProject.file("runs/server")
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
@@ -280,9 +272,6 @@ neoForge {
             suityourself {
                 sourceSet(project(':suit-yourself').sourceSets.main)
             }
-        }
-        pocketdebug {
-            sourceSet(sourceSets.debug)
         }
     }
 
