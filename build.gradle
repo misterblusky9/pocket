@@ -30,7 +30,6 @@ sourceSets {
 }
 
 def serverTestRuns = ['serverTestServer', 'serverTestClient1', 'serverTestClient2']
-def serverTestPort = 25565
 
 repositories {
     maven { url = "https://maven.createmod.net" }
@@ -263,9 +262,12 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
             loader_version_range    : loader_version_range,
             mod_id                  : mod_id,
             mod_name                : mod_name,
+            mod_author              : mod_author,
             mod_license             : mod_license,
             mod_version             : mod_version,
+            source_url              : source_url,
             pym_mod_version         : pym_mod_version,
+            mod_description         : mod_description
     ]
     inputs.properties replaceProperties
     expand replaceProperties
