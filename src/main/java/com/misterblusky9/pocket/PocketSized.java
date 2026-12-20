@@ -80,6 +80,7 @@ public final class PocketSized {
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.build.CarriedBuilds::onServerStopping);
         NeoForge.EVENT_BUS.addListener(CannonDeploymentQueue::onServerTick);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.PlayerScaleTimer::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.PlayerScaleTimer::onEffectRemoved);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.misterblusky9.pocket.effect.PlayerScaleTimer::onBreathe);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.PlayerScaleTimer::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.PlayerScaleTimer::onServerStopped);

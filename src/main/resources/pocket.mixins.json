@@ -33,7 +33,6 @@
     "CreativeCaseItemFrameMixin",
     "CreativeCaseCloneMixin",
     "PlayerSpawnScaleReleaseMixin",
-    "MilkScaleResetMixin",
     "ArmorStandPlacementScaleMixin",
     "BoatPlacementScaleMixin",
     "CustomItemEntityScaleMixin",
