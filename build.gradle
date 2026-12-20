@@ -123,44 +123,32 @@ neoForge {
     }
 
     runs {
-        client1 {
+        clientOnline {
             client()
             devLogin = true
-            gameDirectory = rootProject.file("runs/client1")
+            gameDirectory = rootProject.file("runs/client")
 
-            programArguments = [
-                    "--username", "MisterBluSky"
-            ]
+            // run with argument like `./gradlew runClientOffline -Pusername=MisterBluSky`
+            def username = project.findProperty("username")
+            if (username) {
+                programArguments.addAll("--username", username)
+            }
         }
 
-        client2 {
+        clientOffline {
             client()
-            gameDirectory = rootProject.file("runs/client2")
+            gameDirectory = rootProject.file("runs/client")
 
-            programArguments = [
-                    "--username", "Player2"
-            ]
-        }
-
-        client3 {
-            client()
-            gameDirectory = rootProject.file("runs/client3")
-
-            programArguments = [
-                    "--username", "Player3"
-            ]
+            // run with argument like `./gradlew runClientOffline -Pusername=Player1`
+            def username = project.findProperty("username")
+            if (username) {
+                programArguments.addAll("--username", username)
+            }
         }
 
         server {
             server()
             gameDirectory = rootProject.file("runs/server")
-            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
-        }
-
-        cleanServer {
-            server()
-            gameDirectory = rootProject.file("runs/pocket-clean-server")
-            programArguments = ["--nogui"]
             systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
