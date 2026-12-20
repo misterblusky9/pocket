@@ -9,7 +9,3 @@ plugins {
 }
 
 rootProject.name = 'pocket'
-
-//def pym = file('../pym')
-//def suitYourself = file('../suit-yourself')
-

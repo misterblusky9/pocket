@@ -217,19 +217,21 @@ neoForge {
             server()
             sourceSet = sourceSets.debug
             gameDirectory = rootProject.file("runs/server")
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         cleanServer {
             server()
             gameDirectory = rootProject.file("runs/pocket-clean-server")
             programArguments = ["--nogui"]
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         gameTestServer {
             type = "gameTestServer"
             sourceSet = sourceSets.gametest
             gameDirectory = rootProject.file("runs/pocket-gametest")
-            systemProperty 'neoforge.enabledGameTestNamespaces', 'pocket_test'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
         }
 
         data {
@@ -260,6 +262,8 @@ neoForge {
                     providers.gradleProperty('pocketJoints').getOrElse('true')
 
             jvmArguments.addAll name == 'serverTestServer' ? '-Xmx3G' : name in serverTestRuns ? '-Xmx5G' : '-Xmx8G'
+
+            
         }
     }
 
@@ -279,9 +283,6 @@ neoForge {
         }
         pocketdebug {
             sourceSet(sourceSets.debug)
-        }
-        pocket_test {
-            sourceSet(sourceSets.gametest)
         }
     }
 
@@ -405,6 +406,10 @@ publishing {
 
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
+}
+
+tasks.named('test', Test) {
+    failOnNoDiscoveredTests = false
 }
 
 idea {
