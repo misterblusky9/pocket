@@ -6,7 +6,6 @@
   "mixins": [
     "sable.AttachedSubLevelReleaseMixin",
     "LevelEntityGetterAccessor",
-    "BatAccessor",
     "HarnessResizePivotMixin",
     "ScaledSpawnSetMixin",
     "SableRespawnQueueMixin",
