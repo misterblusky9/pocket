@@ -47,8 +47,6 @@ public final class PocketSizedClient {
         HelmBearingPartials.init();
         FlexibleCouplingRenderer.init();
         CopycatFacadePartials.init();
-        BlueprintCasingModel.init();
-        ShrinkrayCasingModel.init();
         ShrinkpadModel.init();
         BlueprintEncasingClient.init();
         ShrinkrayControlsRenderer.init();
@@ -87,10 +85,8 @@ public final class PocketSizedClient {
         modBus.addListener(ShrinkpadRenderer::register);
         modBus.addListener(ShrinkrayControlsRenderer::register);
         modBus.addListener(PocketKeys::register);
-        modBus.addListener(BlueprintCasingModel::swap);
-        modBus.addListener(BlueprintCasingModel::registerConnectivity);
-        modBus.addListener(ShrinkrayCasingModel::swap);
-        modBus.addListener(ShrinkrayCasingModel::registerConnectivity);
+        modBus.addListener(AllSpriteShifts::swap);
+        modBus.addListener(AllSpriteShifts::registerConnectivity);
         modBus.addListener(CopycatFacadeModel::swap);
         modBus.addListener(PortGlowModel::swap);
         modBus.addListener(ShrinkpadModel::swap);

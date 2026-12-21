@@ -20,9 +20,12 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.enchantment.Enchantment;
+import net.neoforged.neoforge.common.EffectCures;
 import net.neoforged.neoforge.event.entity.living.LivingBreatheEvent;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -160,11 +163,24 @@ public final class PlayerScaleTimer {
         return -1;
     }
 
+    public static void onEffectRemoved(MobEffectEvent.Remove event)
+    {
+        if(event.getCure() == EffectCures.MILK)
+        {
+            LivingEntity entity = event.getEntity();
+            if (entity instanceof ServerPlayer player)
+            {
+                drankMilk(player);
+            }
+        }
+    }
+
     public static void drankMilk(ServerPlayer player) {
         if (!player.isAlive() || !owned(player) || same(Pym.entities().target(player), 1.0D)) return;
         if (!Pym.entities().setScale(player, 1.0D, RESIZE_TICKS)) return;
         PersonalScale.remember(player, 1.0D);
-        stop(player);
+        player.getPersistentData().remove(TIMER_KEY);
+        //stop(player);
     }
 
     public static void inBeam(ServerPlayer player) {

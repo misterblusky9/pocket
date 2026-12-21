@@ -6,7 +6,6 @@
   "mixins": [
     "sable.AttachedSubLevelReleaseMixin",
     "LevelEntityGetterAccessor",
-    "BatAccessor",
     "HarnessResizePivotMixin",
     "ScaledSpawnSetMixin",
     "SableRespawnQueueMixin",
@@ -33,7 +32,6 @@
     "CreativeCaseItemFrameMixin",
     "CreativeCaseCloneMixin",
     "PlayerSpawnScaleReleaseMixin",
-    "MilkScaleResetMixin",
     "ArmorStandPlacementScaleMixin",
     "BoatPlacementScaleMixin",
     "CustomItemEntityScaleMixin",
@@ -70,7 +68,6 @@
     "create.VirtualRenderWorldAccessor",
     "create.WrappedBlockAndTintGetterAccessor",
     "create.ContraptionInteractionPriorityMixin",
-    "client.GoggleCompressorStatusMixin",
     "client.CreativeTabContainsScaleToolMixin",
     "client.MinecraftShrinkRayPickMixin",
     "client.ShrinkRayEntityOutlineMixin",
