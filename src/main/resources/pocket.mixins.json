@@ -68,7 +68,6 @@
     "create.VirtualRenderWorldAccessor",
     "create.WrappedBlockAndTintGetterAccessor",
     "create.ContraptionInteractionPriorityMixin",
-    "client.GoggleCompressorStatusMixin",
     "client.CreativeTabContainsScaleToolMixin",
     "client.MinecraftShrinkRayPickMixin",
     "client.ShrinkRayEntityOutlineMixin",

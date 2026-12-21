@@ -8,6 +8,7 @@ import com.misterblusky9.pym.api.RefusalText;
 import com.misterblusky9.pym.api.ScaleBounds;
 
 import com.misterblusky9.pocket.PocketSized;
+import com.misterblusky9.pocket.client.CompressionFieldRenderer;
 import com.misterblusky9.pocket.compression.CompressionGroup;
 import com.misterblusky9.pocket.network.CompressionSyncPayload;
 import com.misterblusky9.pocket.scale.CompressionStage;
@@ -18,11 +19,13 @@ import com.simibubi.create.foundation.blockEntity.behaviour.ValueBoxTransform;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.INamedIconOptions;
 import com.simibubi.create.foundation.blockEntity.behaviour.scrollValue.ScrollOptionBehaviour;
 import com.simibubi.create.foundation.gui.AllIcons;
+import com.simibubi.create.foundation.utility.CreateLang;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.engine_room.flywheel.lib.transform.TransformStack;
 import dev.ryanhcode.sable.api.block.BlockEntitySubLevelActor;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -30,6 +33,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.LevelAccessor;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.createmod.catnip.math.AngleHelper;
@@ -435,5 +439,26 @@ public final class PortableSubspaceCompressorBlockEntity extends KineticBlockEnt
             float yRot = AngleHelper.horizontalAngle(state.getValue(HorizontalKineticBlock.HORIZONTAL_FACING));
             TransformStack.of(ms).rotateYDegrees(yRot).rotateXDegrees(90).translate(0, 0.1, 0);
         }
+    }
+
+    public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+        CreateLang.builder().add(Component.translatable("pocket.goggles.compressor"))
+            .style(ChatFormatting.GOLD).forGoggles(tooltip);
+
+        if (this.activeSubLevelId != null && CompressionFieldRenderer.isGripped(this.activeSubLevelId)) {
+            if (!this.sealed) {
+                int percent = Math.max(0, Math.min(100,
+                        Math.round(CompressionFieldRenderer.progress(this.activeSubLevelId) * 100.0F)));
+                CreateLang.builder().add(Component.translatable("pocket.goggles.acquiring", percent))
+                        .style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
+            } else {
+                CreateLang.builder().add(Component.translatable(CompressionFieldRenderer.isGrowing(this.activeSubLevelId) ? "pocket.goggles.growing" : "pocket.goggles.shrinking"))
+                        .style(ChatFormatting.AQUA).forGoggles(tooltip, 1);
+            }
+        } else {
+            CreateLang.builder().add(Component.translatable(Math.abs(getSpeed()) < 1.0F ? "pocket.goggles.idle.no_power" : "pocket.goggles.idle"))
+                    .style(ChatFormatting.GRAY).forGoggles(tooltip, 1);
+        }
+        return true;
     }
 }
