@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.item;
 
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.effect.PlayerScaleTimer;
+import com.misterblusky9.pocket.fluid.ModFluids;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
@@ -26,6 +27,9 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.CREATIVE_SHRINK_RAY.get());
                         output.accept(ModItems.CREATIVE_PSC.get());
                         output.accept(CompressionGunTank.levitite().getBucket());
+                        output.accept(ModFluids.WARPED_OIL_BUCKET.get());
+                        output.accept(ModFluids.WARPED_OIL_BOTTLE.get());
+                        output.accept(ModFluids.WARPED_PULP.get());
                         output.accept(ModItems.GLUE_GUN.get());
                         output.accept(ModItems.POCKET_KNIFE.get());
                         output.accept(ModItems.MAGNIFYING_GLASS.get());
@@ -41,6 +45,7 @@ public final class ModCreativeTabs {
                         output.accept(ModItems.MOUNTED_COMPRESSION_CANNON_BASE.get());
                         output.accept(ModItems.MOUNTED_COMPRESSION_CANNON_BARREL.get());
                         output.accept(ModItems.SHRINKPAD.get());
+                        output.accept(ModItems.SHRINKPAD_LENS.get());
                         output.accept(ModItems.SHRINKRAY_CASING.get());
                         output.accept(ModItems.PEARLESCENT_SHRINKRAY_CASING.get());
 

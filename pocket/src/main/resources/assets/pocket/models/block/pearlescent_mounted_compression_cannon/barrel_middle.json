@@ -1,0 +1,10 @@
+{
+  "parent": "pocket:block/mounted_compression_cannon/barrel_middle",
+  "textures": {
+    "port": "pocket:block/pearlescent_shrinkray_port",
+    "pump_compression_cannon": "pocket:block/pearlescent_mounted_compression_cannon/pump_compression_cannon",
+    "compression_gun": "pocket:block/pearlescent_mounted_compression_cannon/compression_gun",
+    "levitite_tank": "pocket:block/pearlescent_mounted_compression_cannon/levitite_tank",
+    "particle": "pocket:block/pearlescent_mounted_compression_cannon/pump_compression_cannon"
+  }
+}

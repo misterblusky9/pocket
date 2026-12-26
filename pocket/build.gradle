@@ -33,6 +33,7 @@ if (hasSuitYourself) evaluationDependsOn(':suit-yourself')
 def withSuitYourself = hasSuitYourself && providers.gradleProperty('withSuitYourself').getOrElse('false') == 'true'
 def serverTestRuns = ['serverTestServer', 'serverTestClient1', 'serverTestClient2']
 def suitYourselfRuns = ['client1SuitYourself'] + serverTestRuns
+def client1Runs = ['client1', 'client1SuitYourself', 'serverTestClient1']
 def serverTestPort = 25565
 
 base {
@@ -179,6 +180,7 @@ neoForge {
                     providers.gradleProperty('pocketJoints').getOrElse('true')
 
             jvmArguments.addAll name == 'serverTestServer' ? '-Xmx3G' : name in serverTestRuns ? '-Xmx5G' : '-Xmx8G'
+            if (name in client1Runs) jvmArguments.addAll '-XX:+UseZGC', '-XX:+ZGenerational'
         }
     }
 
@@ -263,7 +265,7 @@ dependencies {
     compileOnly fileTree(dir: layout.buildDirectory.dir('simulated'), include: '*.jar')
             .builtBy('extractSimulated')
 
-    implementation "maven.modrinth:T9PomCSv:fg9dTRz9"
+    implementation "maven.modrinth:T9PomCSv:vmXpTRHT"
 
     compileOnly "dev.ryanhcode.sable-companion:sable-companion-common-${minecraft_version}:${sable_companion_version}"
 

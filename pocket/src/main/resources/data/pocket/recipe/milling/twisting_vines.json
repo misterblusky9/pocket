@@ -1,0 +1,14 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "item": "minecraft:twisting_vines"
+    }
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "pocket:warped_pulp"
+    }
+  ]
+}

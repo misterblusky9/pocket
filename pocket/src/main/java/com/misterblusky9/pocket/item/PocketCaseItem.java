@@ -9,6 +9,7 @@ import com.misterblusky9.pocket.compat.simulated.WeldStore;
 import com.misterblusky9.pocket.pocket.DeploymentClearance;
 import com.misterblusky9.pocket.pocket.NetherEvaporation;
 import com.misterblusky9.pym.api.PlotContents;
+import com.misterblusky9.pym.api.PlotEntities;
 import com.misterblusky9.pym.api.Plots;
 import com.misterblusky9.pym.api.PlotSources;
 import com.misterblusky9.pocket.pocket.PocketRenderSnapshot;
@@ -401,6 +402,7 @@ public class PocketCaseItem extends PackageItem {
         if (slot == null) return null;
         Vec3i delta = Plots.delta(from, x, z, from, slot[0], slot[1]);
         rebasePlotPayload(copy, from, from, slot[0], slot[1], delta.getX(), delta.getY(), delta.getZ());
+        if (CarriedBuilds.holds(token)) PlotEntities.copy(from, x, z, plot);
         copy.putUUID("uuid", UUID.randomUUID());
         UUID fresh = UUID.randomUUID();
         storage.put(fresh, copy);

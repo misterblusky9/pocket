@@ -1,0 +1,7 @@
+{
+  "parent": "create:block/encased_fluid_pipe/block_open",
+  "textures": {
+    "0": "pocket:block/pearlescent_shrinkray_encased_pipe",
+    "particle": "pocket:block/pearlescent_shrinkray_casing"
+  }
+}

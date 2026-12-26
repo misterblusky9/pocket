@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.client;
 
+import com.misterblusky9.pocket.compat.HatsClient;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import com.misterblusky9.pym.api.ScaleBounds;
 import com.misterblusky9.pym.api.Pym;
@@ -111,14 +112,15 @@ public final class WeldSettleRenderer {
         float partialTick = minecraft.gameRenderer.getMainCamera().getPartialTickTime();
         List<Endpoints> result = new ArrayList<>();
         for (WeldRecord record : welds) {
-            if (!(container.getSubLevel(record.smallSubLevel()) instanceof ClientSubLevel small)
+            if (!(CrossScaleWelds.find(container, record.smallSubLevel()) instanceof ClientSubLevel small)
                     || small.isRemoved()) {
                 continue;
             }
             ClientSubLevel big = record.worldAnchored()
                     ? null
-                    : container.getSubLevel(record.bigSubLevel()) instanceof ClientSubLevel subLevel ? subLevel : null;
+                    : CrossScaleWelds.find(container, record.bigSubLevel()) instanceof ClientSubLevel subLevel ? subLevel : null;
             if (!record.worldAnchored() && (big == null || big.isRemoved())) continue;
+            if (HatsClient.offStand(small) || HatsClient.offStand(big)) continue;
 
             Pose3dc poseA = small.renderPose(partialTick);
             Pose3dc poseB = big == null ? WORLD_POSE : big.renderPose(partialTick);

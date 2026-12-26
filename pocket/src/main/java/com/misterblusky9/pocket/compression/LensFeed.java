@@ -199,13 +199,23 @@ public final class LensFeed {
             }
 
             @Override
+            public double wantedScale() {
+                return merged.wantedScale();
+            }
+
+            @Override
             public boolean beamGrowing() {
                 return merged.beamGrowing();
             }
 
             @Override
             public ScaleBounds bounds() {
-                return DeviceRanges.of(DeviceRanges.Device.BLOCK_SHRINKRAYS);
+                return fuelled(DeviceRanges.of(DeviceRanges.Device.BLOCK_SHRINKRAYS));
+            }
+
+            @Override
+            public ScaleBounds fuelled(ScaleBounds range) {
+                return merged.fuelled(range);
             }
 
             @Override

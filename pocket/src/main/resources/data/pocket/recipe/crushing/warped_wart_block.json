@@ -1,0 +1,20 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:warped_wart_block"
+    }
+  ],
+  "processing_time": 150,
+  "results": [
+    {
+      "count": 4,
+      "id": "pocket:warped_pulp"
+    },
+    {
+      "chance": 0.5,
+      "count": 4,
+      "id": "pocket:warped_pulp"
+    }
+  ]
+}

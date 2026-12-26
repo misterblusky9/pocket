@@ -1,6 +1,7 @@
 .gradle/
 /build/
 /pocket/build/
+/pocket/bin/
 /pym/
 /suit-yourself/
 run/

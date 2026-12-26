@@ -13,14 +13,30 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.HitResult;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.UUID;
 import java.util.function.BiPredicate;
+import java.util.function.UnaryOperator;
 
 public final class HatsClient {
+    private static UnaryOperator<HitResult> aim = UnaryOperator.identity();
+
     public static void sameHat(BiPredicate<SubLevel, SubLevel> resolver) {
         CrossScaleWelds.setClientHatResolver(resolver);
+    }
+
+    public static void aimThrough(UnaryOperator<HitResult> resolver) {
+        aim = resolver;
+    }
+
+    public static @Nullable HitResult aim(@Nullable HitResult hit) {
+        return hit == null ? null : aim.apply(hit);
+    }
+
+    public static boolean offStand(@Nullable SubLevel subLevel) {
+        return Hats.isHat(subLevel) && !Hats.get().onStand(subLevel);
     }
 
     public static void mirrored(UUID token, CompoundTag mirror) {

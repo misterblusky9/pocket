@@ -9,6 +9,8 @@ import net.neoforged.neoforge.client.model.QuadTransformers;
 
 final class LensGlow {
     static final ResourceLocation PORT = ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/shrinkray_port");
+    static final ResourceLocation PEARLESCENT_PORT =
+            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/pearlescent_shrinkray_port");
     private static final float PORT_FRAME = 10.0F / 32.0F;
 
     private LensGlow() {}
@@ -18,7 +20,7 @@ final class LensGlow {
     }
 
     static boolean port(BakedQuad quad) {
-        return on(quad, PORT);
+        return on(quad, PORT) || on(quad, PEARLESCENT_PORT);
     }
 
     static BakedQuad port(BakedQuad quad, boolean growing) {

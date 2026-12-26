@@ -1,12 +1,18 @@
 package com.misterblusky9.pocket.block;
 
+import com.misterblusky9.pocket.item.ModItems;
+import com.simibubi.create.api.schematic.requirement.SpecialBlockItemRequirement;
 import com.simibubi.create.content.equipment.wrench.IWrenchable;
+import com.simibubi.create.content.schematics.requirement.ItemRequirement;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.BlockGetter;
@@ -39,10 +45,12 @@ import org.jetbrains.annotations.Nullable;
 import java.util.ArrayDeque;
 import java.util.EnumMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-public class ShrinkpadBlock extends Block implements EntityBlock, SubspaceCompressorPeripheral, IWrenchable {
+public class ShrinkpadBlock extends Block implements EntityBlock, SubspaceCompressorPeripheral, IWrenchable,
+        SpecialBlockItemRequirement {
     public static final double TOP = 1.0D;
     public static final double FIELD_HEIGHT = 8.0D / 16.0D;
     private static final int MAX_FLOOR = 4096;
@@ -149,6 +157,18 @@ public class ShrinkpadBlock extends Block implements EntityBlock, SubspaceCompre
         return port == Port.INPUT || port == Port.BLOCKED;
     }
 
+    @Override
+    public ItemRequirement getRequiredItems(BlockState state, @Nullable BlockEntity blockEntity) {
+        int lenses = 0;
+        for (EnumProperty<Port> port : PORTS.values()) {
+            if (lensed(state.getValue(port))) lenses++;
+        }
+        ItemStack pad = new ItemStack(this);
+        return new ItemRequirement(ItemRequirement.ItemUseType.CONSUME, lenses == 0
+                ? List.of(pad)
+                : List.of(pad, new ItemStack(ModItems.SHRINKPAD_LENS.get(), lenses)));
+    }
+
     private static Port port(boolean lensed, boolean covered) {
         if (lensed) return covered ? Port.BLOCKED : Port.INPUT;
         return covered ? Port.COVERED : Port.NONE;
@@ -209,17 +229,38 @@ public class ShrinkpadBlock extends Block implements EntityBlock, SubspaceCompre
         return Shapes.joinIsNotEmpty(shape, lens, BooleanOp.AND);
     }
 
+    private static @Nullable Direction clickedLens(UseOnContext context) {
+        return lensAt(context.getClickLocation().subtract(Vec3.atLowerCornerOf(context.getClickedPos())));
+    }
+
     @Override
     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
-        Direction side = lensAt(context.getClickLocation().subtract(Vec3.atLowerCornerOf(context.getClickedPos())));
-        if (side == null) return InteractionResult.PASS;
-        Port current = state.getValue(port(side));
-        if (current != Port.NONE && current != Port.INPUT) return InteractionResult.PASS;
+        Direction side = clickedLens(context);
+        if (side == null || state.getValue(port(side)) != Port.INPUT) return InteractionResult.PASS;
         Level level = context.getLevel();
         if (level.isClientSide) return InteractionResult.SUCCESS;
         BlockPos pos = context.getClickedPos();
-        level.setBlock(pos, state.setValue(port(side), current == Port.NONE ? Port.INPUT : Port.NONE), Block.UPDATE_ALL);
-        IWrenchable.playRotateSound(level, pos);
+        level.setBlock(pos, state.setValue(port(side), Port.NONE), Block.UPDATE_ALL);
+        Player player = context.getPlayer();
+        ItemStack lens = new ItemStack(ModItems.SHRINKPAD_LENS.get());
+        if (player == null) Block.popResourceFromFace(level, pos, side, lens);
+        else if (!player.isCreative()) player.getInventory().placeItemBackInInventory(lens);
+        IWrenchable.playRemoveSound(level, pos);
+        return InteractionResult.SUCCESS;
+    }
+
+    public static InteractionResult fitLens(UseOnContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState state = level.getBlockState(pos);
+        if (!isPad(state)) return InteractionResult.PASS;
+        Direction side = clickedLens(context);
+        if (side == null || state.getValue(port(side)) != Port.NONE) return InteractionResult.PASS;
+        if (level.isClientSide) return InteractionResult.SUCCESS;
+        level.setBlock(pos, state.setValue(port(side), Port.INPUT), Block.UPDATE_ALL);
+        Player player = context.getPlayer();
+        if (player == null || !player.isCreative()) context.getItemInHand().shrink(1);
+        level.playSound(null, pos, SoundEvents.AMETHYST_CLUSTER_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
         return InteractionResult.SUCCESS;
     }
 

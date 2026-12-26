@@ -1,0 +1,27 @@
+{
+  "type": "create:compacting",
+  "heat_requirement": "heated",
+  "ingredients": [
+    {
+      "item": "pocket:warped_pulp"
+    },
+    {
+      "item": "pocket:warped_pulp"
+    },
+    {
+      "item": "pocket:warped_pulp"
+    },
+    {
+      "item": "pocket:warped_pulp"
+    }
+  ],
+  "results": [
+    {
+      "id": "create:pulp"
+    },
+    {
+      "amount": 100,
+      "id": "pocket:warped_oil"
+    }
+  ]
+}

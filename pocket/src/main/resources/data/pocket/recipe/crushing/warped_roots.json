@@ -1,0 +1,18 @@
+{
+  "type": "create:crushing",
+  "ingredients": [
+    {
+      "item": "minecraft:warped_roots"
+    }
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "pocket:warped_pulp"
+    },
+    {
+      "chance": 0.5,
+      "id": "pocket:warped_pulp"
+    }
+  ]
+}

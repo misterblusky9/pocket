@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.scale;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWeldSync;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
 import com.misterblusky9.pocket.compat.simulated.WeldAnchorCoupling;
@@ -9,6 +10,7 @@ import com.misterblusky9.pocket.compat.simulated.WeldRuntime;
 import com.misterblusky9.pocket.compat.simulated.WeldStore;
 import com.misterblusky9.pocket.compression.CompressionSessions;
 import com.misterblusky9.pocket.compression.PersonalScale;
+import com.misterblusky9.pocket.effect.WarpedOilResize;
 import com.misterblusky9.pym.api.Detached;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.event.PhysicsSceneClosingEvent;
@@ -31,6 +33,7 @@ public final class PocketPymIntegration {
     public static void register() {
         Pym.extensions().coupling(new WeldAnchorCoupling());
         Pym.extensions().links(PocketPymIntegration::gluedTo);
+        Detached.held(Hats::gluedAt);
         Pym.extensions().register(new PocketParticipation());
         Pym.extensions().register(new PortableCompressorLockPolicy());
         Pym.extensions().register(new CreateSeatResizeFollower());
@@ -63,6 +66,7 @@ public final class PocketPymIntegration {
 
     private static void onFollowed(ResizeFollowedEvent event) {
         if (event.entity() instanceof ServerPlayer player) PersonalScale.remember(player, event.scale());
+        WarpedOilResize.followed(event.entity(), event.scale());
         RiderGlow.onFollowed(event);
     }
 

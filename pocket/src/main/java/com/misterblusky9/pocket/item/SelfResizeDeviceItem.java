@@ -71,7 +71,10 @@ public class SelfResizeDeviceItem extends Item implements ScaleSelectingItem, Pr
             return InteractionResult.SUCCESS;
         }
 
-        double target = ScaleBounds.same(current, selected) ? ScaleBounds.FULL : selected;
+        double reachable = CompressionGunTank.fuel(stack).clamp(selected);
+        double target = ScaleBounds.same(current, selected) || ScaleBounds.same(current, reachable)
+                ? ScaleBounds.FULL
+                : ShrinkrayFuel.heading(current, selected, reachable);
         if (ScaleBounds.same(target, current)) return InteractionResult.PASS;
 
         if (!player.isCreative() && !(stack.getItem() instanceof CreativePscItem) && CompressionGunTank.drain(stack, LEVITITE_PER_USE) == 0) {
@@ -152,7 +155,7 @@ public class SelfResizeDeviceItem extends Item implements ScaleSelectingItem, Pr
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return CompressionGunItem.LEVITITE_BAR_COLOUR;
+        return CompressionGunTank.fuel(stack).barColour();
     }
 
     @Override
@@ -162,7 +165,7 @@ public class SelfResizeDeviceItem extends Item implements ScaleSelectingItem, Pr
             List<Component> tooltip,
             TooltipFlag flag
     ) {
-        tooltip.add(Component.translatable("pocket.tooltip.levitite",
+        tooltip.add(Component.translatable(CompressionGunTank.fuel(stack).tooltip(),
                 CompressionGunTank.amount(stack), CompressionGunTank.capacity(stack)).withStyle(ChatFormatting.GRAY));
     }
 }

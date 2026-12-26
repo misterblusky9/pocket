@@ -1,7 +1,8 @@
 {
   "title": "Resizing with the Subspace Compressor",
   "components": [
-    "subspace_compressor_core"
+    "subspace_compressor_core",
+    "pearlescent_subspace_compressor_core"
   ],
   "tags": [
     "subspace_tech"
@@ -55,7 +56,7 @@
     {"at": 30, "text": "The Subspace Compressor fires a short beam that can shrink or grow whatever passes through it", "point": "core", "for": 80, "key": true},
     {"at": 120, "click": "core", "item": "aeronautics:levitite_blend_bucket", "for": 40},
     {"at": 127, "fuel": "core"},
-    {"at": 130, "text": "The Compressor requires Levitite Blend as fuel", "point": "core", "for": 60, "key": true},
+    {"at": 130, "text": "The Compressor requires Levitite Blend or Warped Oil as fuel", "point": "core", "for": 60, "key": true},
     {"at": 205, "show": "tank"},
     {"at": 205, "fill": "tankBase", "amount": 12000},
     {"at": 208, "show": "glass"},

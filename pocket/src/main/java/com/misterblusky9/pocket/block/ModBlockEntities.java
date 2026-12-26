@@ -44,7 +44,8 @@ public final class ModBlockEntities {
                     "subspace_compressor_core",
                     () -> BlockEntityType.Builder.of(
                             SubspaceCompressorCoreBlockEntity::new,
-                            ModBlocks.SUBSPACE_COMPRESSOR_CORE.get()
+                            ModBlocks.SUBSPACE_COMPRESSOR_CORE.get(),
+                            ModBlocks.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.get()
                     ).build(null)
             );
 
@@ -123,23 +124,58 @@ public final class ModBlockEntities {
                                     ModBlockEntities.BLUEPRINT_ENCASED_LARGE_COGWHEEL.get(), pos, state),
                             ModBlocks.BLUEPRINT_ENCASED_LARGE_COGWHEEL.get()).build(null));
 
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.simibubi.create.content.kinetics.base.KineticBlockEntity>>
+            SHRINKRAY_ENCASED_SHAFT = BLOCK_ENTITIES.register("shrinkray_encased_shaft",
+                    () -> BlockEntityType.Builder.of(
+                            (pos, state) -> new com.simibubi.create.content.kinetics.base.KineticBlockEntity(
+                                    ModBlockEntities.SHRINKRAY_ENCASED_SHAFT.get(), pos, state),
+                            ModBlocks.SHRINKRAY_ENCASED_SHAFT.get(),
+                            ModBlocks.PEARLESCENT_SHRINKRAY_ENCASED_SHAFT.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity>>
+            SHRINKRAY_ENCASED_COGWHEEL = BLOCK_ENTITIES.register("shrinkray_encased_cogwheel",
+                    () -> BlockEntityType.Builder.of(
+                            (pos, state) -> new com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity(
+                                    ModBlockEntities.SHRINKRAY_ENCASED_COGWHEEL.get(), pos, state),
+                            ModBlocks.SHRINKRAY_ENCASED_COGWHEEL.get(),
+                            ModBlocks.PEARLESCENT_SHRINKRAY_ENCASED_COGWHEEL.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity>>
+            SHRINKRAY_ENCASED_LARGE_COGWHEEL = BLOCK_ENTITIES.register("shrinkray_encased_large_cogwheel",
+                    () -> BlockEntityType.Builder.of(
+                            (pos, state) -> new com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity(
+                                    ModBlockEntities.SHRINKRAY_ENCASED_LARGE_COGWHEEL.get(), pos, state),
+                            ModBlocks.SHRINKRAY_ENCASED_LARGE_COGWHEEL.get(),
+                            ModBlocks.PEARLESCENT_SHRINKRAY_ENCASED_LARGE_COGWHEEL.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity>>
+            SHRINKRAY_ENCASED_FLUID_PIPE = BLOCK_ENTITIES.register("shrinkray_encased_fluid_pipe",
+                    () -> BlockEntityType.Builder.of(
+                            (pos, state) -> new com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity(
+                                    ModBlockEntities.SHRINKRAY_ENCASED_FLUID_PIPE.get(), pos, state),
+                            ModBlocks.SHRINKRAY_ENCASED_FLUID_PIPE.get(),
+                            ModBlocks.PEARLESCENT_SHRINKRAY_ENCASED_FLUID_PIPE.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MountedCompressionCannonBaseBlockEntity>>
             MOUNTED_COMPRESSION_CANNON_BASE = BLOCK_ENTITIES.register("mounted_compression_cannon_base",
                     () -> BlockEntityType.Builder.of(
                             MountedCompressionCannonBaseBlockEntity::new,
-                            ModBlocks.MOUNTED_COMPRESSION_CANNON_BASE.get()).build(null));
+                            ModBlocks.MOUNTED_COMPRESSION_CANNON_BASE.get(),
+                            ModBlocks.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BASE.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShrinkpadBlockEntity>>
             SHRINKPAD = BLOCK_ENTITIES.register("shrinkpad",
                     () -> BlockEntityType.Builder.of(
                             ShrinkpadBlockEntity::new,
-                            ModBlocks.SHRINKPAD.get()).build(null));
+                            ModBlocks.SHRINKPAD.get(),
+                            ModBlocks.PEARLESCENT_SHRINKPAD.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ShrinkrayControlsBlockEntity>>
             SHRINKRAY_CONTROLS = BLOCK_ENTITIES.register("shrinkray_controls",
                     () -> BlockEntityType.Builder.of(
                             ShrinkrayControlsBlockEntity::new,
-                            ModBlocks.SHRINKRAY_CONTROLS.get()).build(null));
+                            ModBlocks.SHRINKRAY_CONTROLS.get(),
+                            ModBlocks.PEARLESCENT_SHRINKRAY_CONTROLS.get()).build(null));
 
     private ModBlockEntities() {}
 }

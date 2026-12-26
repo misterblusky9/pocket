@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.client;
 
 import com.misterblusky9.pocket.item.CompressionGunItem;
+import com.misterblusky9.pocket.item.ShrinkrayFuel;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.util.Mth;
 
@@ -15,8 +16,10 @@ final class CompressionCogSpin {
     float speed;
     float lastTime = Float.NaN;
     float fill = Float.NaN;
+    ShrinkrayFuel fuel = ShrinkrayFuel.LEVITITE_BLEND;
     float source;
     float sweep;
+    boolean growing;
 
     float frame(float now) {
         float delta = Float.isNaN(this.lastTime) ? 0.0F : Math.max(0.0F, Math.min(4.0F, now - this.lastTime));

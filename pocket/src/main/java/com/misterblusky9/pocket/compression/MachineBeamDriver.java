@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.compression;
 
 import com.misterblusky9.pocket.effect.PlayerScaleTimer;
+import com.misterblusky9.pocket.item.ShrinkrayFuel;
 import com.misterblusky9.pocket.network.CompressionSyncPayload;
 import com.misterblusky9.pocket.network.EntityCompressionGlowPayload;
 import com.misterblusky9.pocket.network.ResizeSoundPayload;
@@ -48,7 +49,15 @@ public final class MachineBeamDriver implements MachineScaleSource {
 
         double goalScale();
 
+        default double wantedScale() { return goalScale(); }
+
+        default double goalScale(double current) {
+            return ShrinkrayFuel.heading(current, wantedScale(), goalScale());
+        }
+
         ScaleBounds bounds();
+
+        default ScaleBounds fuelled(ScaleBounds range) { return range; }
 
         double transitionTicks();
 
@@ -68,7 +77,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
 
         default boolean carriesRiders() { return true; }
 
-        default boolean beamGrowing() { return goalScale() > ScaleBounds.FULL; }
+        default boolean beamGrowing() { return wantedScale() > ScaleBounds.FULL; }
     }
 
     private static final int AIM_GRACE_TICKS = 10;
@@ -174,7 +183,8 @@ public final class MachineBeamDriver implements MachineScaleSource {
     public boolean isGrowing() {
         if (this.targetEntity != null) return this.entityGrowing;
         if (this.target != null && !this.target.isRemoved()) {
-            return this.host.goalScale() > Pym.scale().settled(this.target);
+            double current = Pym.scale().settled(this.target);
+            return this.host.goalScale(current) > current;
         }
         return this.host.beamGrowing();
     }
@@ -196,8 +206,8 @@ public final class MachineBeamDriver implements MachineScaleSource {
         long now = level.getGameTime();
         if (Pym.resize().driversSuspended(hit.subLevel().getUniqueId(), now)) return false;
 
-        double goal = this.host.goalScale();
         double current = Pym.scale().settled(hit.subLevel());
+        double goal = this.host.goalScale(current);
         if (Pym.scale().isAt(hit.subLevel(), goal)) return false;
 
         PlotContents contents = Pym.resize().contents(hit.subLevel());
@@ -295,8 +305,8 @@ public final class MachineBeamDriver implements MachineScaleSource {
             return;
         }
 
-        double goal = this.host.goalScale();
         double current = Pym.scale().settled(this.target);
+        double goal = this.host.goalScale(current);
 
         if (ScaleBounds.isValid(this.inFlightScale)) {
             if (ScaleBounds.same(current, this.inFlightScale)) {
@@ -391,7 +401,7 @@ public final class MachineBeamDriver implements MachineScaleSource {
     }
 
     private double goalFor(LivingEntity entity, double current) {
-        return PersonalScale.goalFor(entity, current, this.host.goalScale());
+        return PersonalScale.goalFor(entity, current, this.host.goalScale(current));
     }
 
     private static boolean protects(LivingEntity entity) {
@@ -408,12 +418,12 @@ public final class MachineBeamDriver implements MachineScaleSource {
         Set<MachineBeamDriver> drivers = DRIVERS.get(this.targetId);
         if (drivers == null) return false;
 
-        int direction = Double.compare(this.host.goalScale(), current);
+        int direction = Double.compare(this.host.goalScale(current), current);
         if (direction == 0) return false;
 
         for (MachineBeamDriver other : drivers) {
             if (other == this || other.isRemoved() || !other.sealed) continue;
-            if (Double.compare(other.host.goalScale(), current) == -direction) {
+            if (Double.compare(other.host.goalScale(current), current) == -direction) {
                 return true;
             }
         }

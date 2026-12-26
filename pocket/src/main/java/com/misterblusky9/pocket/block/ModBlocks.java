@@ -52,45 +52,49 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, SubspaceCompressorCoreBlock> SUBSPACE_COMPRESSOR_CORE =
             BLOCKS.register(
                     "subspace_compressor_core",
-                    () -> new SubspaceCompressorCoreBlock(
-                            BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
-                                    .mapColor(MapColor.METAL)
-                                    .noOcclusion()
-                                    .lightLevel(state -> state.getValue(MountedCompressionCannonBarrelBlock.GLOW)
-                                            == MountedCompressionCannonBarrelBlock.Glow.OFF ? 0 : LIT_LIGHT)
-                    )
+                    () -> new SubspaceCompressorCoreBlock(compressorCoreProperties())
+            );
+
+    public static final DeferredHolder<Block, SubspaceCompressorCoreBlock> PEARLESCENT_SUBSPACE_COMPRESSOR_CORE =
+            BLOCKS.register(
+                    "pearlescent_subspace_compressor_core",
+                    () -> new SubspaceCompressorCoreBlock(compressorCoreProperties())
             );
 
     public static final DeferredHolder<Block, MountedCompressionCannonBaseBlock> MOUNTED_COMPRESSION_CANNON_BASE =
             BLOCKS.register(
                     "mounted_compression_cannon_base",
-                    () -> new MountedCompressionCannonBaseBlock(
-                            BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
-                                    .noOcclusion()
-                    )
+                    () -> new MountedCompressionCannonBaseBlock(softMetalProperties())
+            );
+
+    public static final DeferredHolder<Block, MountedCompressionCannonBaseBlock> PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BASE =
+            BLOCKS.register(
+                    "pearlescent_mounted_compression_cannon_base",
+                    () -> new MountedCompressionCannonBaseBlock(softMetalProperties())
             );
 
     public static final DeferredHolder<Block, MountedCompressionCannonBarrelBlock> MOUNTED_COMPRESSION_CANNON_BARREL =
             BLOCKS.register(
                     "mounted_compression_cannon_barrel",
-                    () -> new MountedCompressionCannonBarrelBlock(
-                            BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
-                                    .noOcclusion()
-                                    .lightLevel(state -> state.getValue(MountedCompressionCannonBarrelBlock.NOSE)
-                                            && state.getValue(MountedCompressionCannonBarrelBlock.GLOW)
-                                            != MountedCompressionCannonBarrelBlock.Glow.OFF ? LIT_LIGHT : 0)
-                    )
+                    () -> new MountedCompressionCannonBarrelBlock(cannonBarrelProperties())
+            );
+
+    public static final DeferredHolder<Block, MountedCompressionCannonBarrelBlock> PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BARREL =
+            BLOCKS.register(
+                    "pearlescent_mounted_compression_cannon_barrel",
+                    () -> new MountedCompressionCannonBarrelBlock(cannonBarrelProperties())
             );
 
     public static final DeferredHolder<Block, ShrinkpadBlock> SHRINKPAD =
             BLOCKS.register(
                     "shrinkpad",
-                    () -> new ShrinkpadBlock(BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
-                            .noOcclusion()
-                            .lightLevel(state -> state.getValue(ShrinkpadBlock.LIT) ? LIT_LIGHT : 0)
-                            .isViewBlocking((state, level, pos) -> true)
-                            .isSuffocating((state, level, pos) -> true)
-                            .isRedstoneConductor((state, level, pos) -> true))
+                    () -> new ShrinkpadBlock(shrinkpadProperties())
+            );
+
+    public static final DeferredHolder<Block, ShrinkpadBlock> PEARLESCENT_SHRINKPAD =
+            BLOCKS.register(
+                    "pearlescent_shrinkpad",
+                    () -> new ShrinkpadBlock(shrinkpadProperties())
             );
 
     public static final DeferredHolder<Block, CasingBlock> SHRINKRAY_CASING =
@@ -108,10 +112,13 @@ public final class ModBlocks {
     public static final DeferredHolder<Block, ShrinkrayControlsBlock> SHRINKRAY_CONTROLS =
             BLOCKS.register(
                     "shrinkray_controls",
-                    () -> new ShrinkrayControlsBlock(
-                            BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
-                                    .noOcclusion()
-                    )
+                    () -> new ShrinkrayControlsBlock(softMetalProperties())
+            );
+
+    public static final DeferredHolder<Block, ShrinkrayControlsBlock> PEARLESCENT_SHRINKRAY_CONTROLS =
+            BLOCKS.register(
+                    "pearlescent_shrinkray_controls",
+                    () -> new ShrinkrayControlsBlock(softMetalProperties())
             );
 
     public static final DeferredHolder<Block, SwitchBearingBlock> SWITCH_BEARING =
@@ -192,6 +199,71 @@ public final class ModBlocks {
             BLOCKS.register("blueprint_encased_large_cogwheel",
                     () -> new BlueprintEncasedCogwheelBlock(
                             BlockBehaviour.Properties.ofFullCopy(com.simibubi.create.AllBlocks.ANDESITE_ENCASED_LARGE_COGWHEEL.get()), true));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedShaftBlock> SHRINKRAY_ENCASED_SHAFT =
+            BLOCKS.register("shrinkray_encased_shaft",
+                    () -> new ShrinkrayEncasedShaftBlock(encasedProperties(), SHRINKRAY_CASING::get));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedCogwheelBlock> SHRINKRAY_ENCASED_COGWHEEL =
+            BLOCKS.register("shrinkray_encased_cogwheel",
+                    () -> new ShrinkrayEncasedCogwheelBlock(encasedProperties(), false, SHRINKRAY_CASING::get));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedCogwheelBlock> SHRINKRAY_ENCASED_LARGE_COGWHEEL =
+            BLOCKS.register("shrinkray_encased_large_cogwheel",
+                    () -> new ShrinkrayEncasedCogwheelBlock(encasedProperties(), true, SHRINKRAY_CASING::get));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedShaftBlock> PEARLESCENT_SHRINKRAY_ENCASED_SHAFT =
+            BLOCKS.register("pearlescent_shrinkray_encased_shaft",
+                    () -> new ShrinkrayEncasedShaftBlock(encasedProperties(), PEARLESCENT_SHRINKRAY_CASING::get));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedCogwheelBlock> PEARLESCENT_SHRINKRAY_ENCASED_COGWHEEL =
+            BLOCKS.register("pearlescent_shrinkray_encased_cogwheel",
+                    () -> new ShrinkrayEncasedCogwheelBlock(encasedProperties(), false, PEARLESCENT_SHRINKRAY_CASING::get));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedCogwheelBlock> PEARLESCENT_SHRINKRAY_ENCASED_LARGE_COGWHEEL =
+            BLOCKS.register("pearlescent_shrinkray_encased_large_cogwheel",
+                    () -> new ShrinkrayEncasedCogwheelBlock(encasedProperties(), true, PEARLESCENT_SHRINKRAY_CASING::get));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedPipeBlock> SHRINKRAY_ENCASED_FLUID_PIPE =
+            BLOCKS.register("shrinkray_encased_fluid_pipe",
+                    () -> new ShrinkrayEncasedPipeBlock(encasedProperties(), SHRINKRAY_CASING::get));
+
+    public static final DeferredHolder<Block, ShrinkrayEncasedPipeBlock> PEARLESCENT_SHRINKRAY_ENCASED_FLUID_PIPE =
+            BLOCKS.register("pearlescent_shrinkray_encased_fluid_pipe",
+                    () -> new ShrinkrayEncasedPipeBlock(encasedProperties(), PEARLESCENT_SHRINKRAY_CASING::get));
+
+    private static BlockBehaviour.Properties softMetalProperties() {
+        return BlockBehaviour.Properties.ofFullCopy(SharedProperties.softMetal())
+                .noOcclusion();
+    }
+
+    private static BlockBehaviour.Properties compressorCoreProperties() {
+        return BlockBehaviour.Properties.ofFullCopy(Blocks.IRON_BLOCK)
+                .mapColor(MapColor.METAL)
+                .noOcclusion()
+                .lightLevel(state -> state.getValue(MountedCompressionCannonBarrelBlock.GLOW)
+                        == MountedCompressionCannonBarrelBlock.Glow.OFF ? 0 : LIT_LIGHT);
+    }
+
+    private static BlockBehaviour.Properties cannonBarrelProperties() {
+        return softMetalProperties()
+                .lightLevel(state -> state.getValue(MountedCompressionCannonBarrelBlock.NOSE)
+                        && state.getValue(MountedCompressionCannonBarrelBlock.GLOW)
+                        != MountedCompressionCannonBarrelBlock.Glow.OFF ? LIT_LIGHT : 0);
+    }
+
+    private static BlockBehaviour.Properties shrinkpadProperties() {
+        return softMetalProperties()
+                .lightLevel(state -> state.getValue(ShrinkpadBlock.LIT) ? LIT_LIGHT : 0)
+                .isViewBlocking((state, level, pos) -> true)
+                .isSuffocating((state, level, pos) -> true)
+                .isRedstoneConductor((state, level, pos) -> true);
+    }
+
+    private static BlockBehaviour.Properties encasedProperties() {
+        return BlockBehaviour.Properties.ofFullCopy(com.simibubi.create.AllBlocks.COPPER_CASING.get())
+                .noOcclusion();
+    }
 
     private ModBlocks() {}
 }

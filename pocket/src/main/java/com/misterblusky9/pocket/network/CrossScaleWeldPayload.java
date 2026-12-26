@@ -4,6 +4,8 @@ import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWeldSync;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
+import com.misterblusky9.pocket.compat.simulated.JointGroups;
+import com.misterblusky9.pocket.compat.simulated.WandLocks;
 import com.misterblusky9.pocket.compat.simulated.WeldGeometry;
 import com.misterblusky9.pocket.compat.simulated.WeldRecord;
 import com.misterblusky9.pocket.compat.simulated.WeldStore;
@@ -31,6 +33,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
+import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
@@ -105,6 +109,8 @@ public record CrossScaleWeldPayload(
             return;
         }
 
+        Hats.get().wake(level, this.smallPos);
+        Hats.get().wake(level, this.bigPos);
         CrossScaleWelds.Weld weld = CrossScaleWelds.Weld.resolve(
                 level,
                 this.smallPos,
@@ -148,16 +154,26 @@ public record CrossScaleWeldPayload(
             message(player, CrossScaleWelds.Refusal.SCALE_CHANGING);
             return false;
         }
-        if (mounting && CrossScaleWelds.snapshot(container).worldAnchored(small.getUniqueId())) {
-            player.displayClientMessage(Component.translatable("pocket.weld.welded_to_world"), true);
-            return false;
+        Set<UUID> riders = new LinkedHashSet<>();
+        List<UUID> unlocked = List.of();
+        if (mounting) {
+            JointGroups.Assembly craft = JointGroups.assembly(container, small);
+            unlocked = WandLocks.unlock(level, craft.members());
+            if (!unlocked.isEmpty()) craft = JointGroups.assembly(container, small);
+            CrossScaleWelds.Refusal blocked = mountRefusal(container, small, craft);
+            if (!blocked.allowed()) {
+                WandLocks.relock(level, unlocked);
+                message(player, blocked);
+                return false;
+            }
+            for (ServerSubLevel member : craft.members()) riders.add(member.getUniqueId());
         }
-        Set<UUID> riders = mounting ? CrossScaleWelds.componentIds(container, small.getUniqueId()) : Set.of();
 
         WeldRecord record = weld.toRecord(
                 UUID.randomUUID(), CrossScaleWelds.weldOrientation(weld, rotationDegrees));
         if (mounting && !Hats.get().mount(big, riders, record.smallSubLevel(), record.orientation(),
                 record.anchorFor(true), record.anchorFor(false))) {
+            WandLocks.relock(level, unlocked);
             message(player, CrossScaleWelds.Refusal.CANNOT_WELD);
             return false;
         }
@@ -165,6 +181,19 @@ public record CrossScaleWeldPayload(
         WeldRuntime.markNew(level, record.weldId());
         CrossScaleWeldSync.broadcast(level);
         return true;
+    }
+
+    private static CrossScaleWelds.Refusal mountRefusal(ServerSubLevelContainer container, ServerSubLevel small,
+                                                        JointGroups.Assembly craft) {
+        if (CrossScaleWelds.snapshot(container).worldAnchored(small.getUniqueId()))
+            return CrossScaleWelds.Refusal.WELDED_TO_WORLD;
+        if (craft.tiedToWorld()) return CrossScaleWelds.Refusal.ATTACHED_TO_WORLD;
+        if (!craft.complete()) return CrossScaleWelds.Refusal.ATTACHMENT_UNLOADED;
+        for (ServerSubLevel member : craft.members()) {
+            if (Hosted.isHosted(member)) return CrossScaleWelds.Refusal.CANNOT_WELD;
+            if (!Pym.scale().isSettled(member.getUniqueId())) return CrossScaleWelds.Refusal.SCALE_CHANGING;
+        }
+        return CrossScaleWelds.Refusal.NONE;
     }
 
     public static boolean withinReach(ServerPlayer player, Vec3 eye, BlockPos smallPos, Direction smallFacing,

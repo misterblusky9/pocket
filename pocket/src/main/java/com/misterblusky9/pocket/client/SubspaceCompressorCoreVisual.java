@@ -27,7 +27,8 @@ public final class SubspaceCompressorCoreVisual extends SingleAxisRotatingVisual
     ) {
         super(context, blockEntity, partialTick, Models.partial(AllPartialModels.SHAFT));
         this.gear = instancerProvider()
-                .instancer(InstanceTypes.TRANSFORMED, Models.partial(SubspaceCompressorCoreRenderer.GEAR))
+                .instancer(InstanceTypes.TRANSFORMED,
+                        Models.partial(SubspaceCompressorCoreRenderer.gear(this.blockState)))
                 .createInstance();
         this.packedLight = computePackedLight();
         spinGear(partialTick);

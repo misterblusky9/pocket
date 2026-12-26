@@ -58,6 +58,7 @@ public final class PocketSized {
         ModEntities.ENTITIES.register(modBus);
         com.misterblusky9.pocket.effect.ModEffects.EFFECTS.register(modBus);
         com.misterblusky9.pocket.effect.ModAttributes.ATTRIBUTES.register(modBus);
+        com.misterblusky9.pocket.effect.WarpedOilResize.ATTACHMENTS.register(modBus);
         modBus.addListener(com.misterblusky9.pocket.effect.ModAttributes::addToPlayers);
         com.misterblusky9.pocket.particle.ModParticles.PARTICLE_TYPES.register(modBus);
         modBus.addListener(ModEntities::registerAttributes);
@@ -65,6 +66,7 @@ public final class PocketSized {
         com.misterblusky9.pocket.advancement.HauntedCompressionGunTrigger.TRIGGERS.register(modBus);
         PocketCreateIntegration.register(modBus);
         modBus.addListener(com.misterblusky9.pocket.block.BlueprintEncasing::register);
+        modBus.addListener(com.misterblusky9.pocket.block.ShrinkrayEncasing::register);
 
         modBus.addListener(PocketNetwork::register);
         modBus.addListener(HelmBearingNetwork::register);
@@ -80,6 +82,7 @@ public final class PocketSized {
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.build.CarriedBuilds::onServerStopping);
         NeoForge.EVENT_BUS.addListener(CannonDeploymentQueue::onServerTick);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.PlayerScaleTimer::onPlayerTick);
+        NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.WarpedOilResize::onEntityTick);
         NeoForge.EVENT_BUS.addListener(net.neoforged.bus.api.EventPriority.HIGH, com.misterblusky9.pocket.effect.PlayerScaleTimer::onBreathe);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.PlayerScaleTimer::onLoggedOut);
         NeoForge.EVENT_BUS.addListener(com.misterblusky9.pocket.effect.PlayerScaleTimer::onServerStopped);

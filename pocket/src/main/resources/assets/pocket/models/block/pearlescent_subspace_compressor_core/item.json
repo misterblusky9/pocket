@@ -1,0 +1,15 @@
+{
+  "parent": "pocket:block/subspace_compressor_core/item",
+  "textures": {
+    "port": "pocket:block/pearlescent_shrinkray_port",
+    "mounted_potato_cannon_1_compression": "pocket:block/pearlescent_subspace_compressor_core/mounted_potato_cannon_1_compression",
+    "mounted_potato_cannon_2_compression": "pocket:block/pearlescent_subspace_compressor_core/mounted_potato_cannon_2_compression",
+    "portable_fluid_interface": "pocket:block/pearlescent_subspace_compressor_core/portable_fluid_interface",
+    "pipes1": "pocket:block/pearlescent_subspace_compressor_core/pipes1",
+    "pump_compression_cannon": "pocket:block/pearlescent_subspace_compressor_core/pump_compression_cannon",
+    "compression_gun": "pocket:block/pearlescent_subspace_compressor_core/compression_gun",
+    "elevator_pulley": "pocket:block/pearlescent_subspace_compressor_core/elevator_pulley",
+    "pipes": "pocket:block/pearlescent_subspace_compressor_core/pipes",
+    "levitite_tank": "pocket:block/pearlescent_subspace_compressor_core/levitite_tank"
+  }
+}

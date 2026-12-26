@@ -37,10 +37,21 @@ public final class PocketItemTooltips {
         describe(ModItems.POCKET_KNIFE.get(), FontHelper.Palette.STANDARD_CREATE);
         TooltipModifier.REGISTRY.register(ModItems.SUBSPACE_COMPRESSOR_CORE.get(),
                 TooltipModifier.mapNull(KineticStats.create(ModItems.SUBSPACE_COMPRESSOR_CORE.get())));
+        TooltipModifier.REGISTRY.register(ModItems.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.get(),
+                TooltipModifier.mapNull(KineticStats.create(ModItems.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.get())));
         describe(ModItems.MOUNTED_COMPRESSION_CANNON_BASE.get(), FontHelper.Palette.STANDARD_CREATE);
         describe(ModItems.MOUNTED_COMPRESSION_CANNON_BARREL.get(), FontHelper.Palette.STANDARD_CREATE);
         describe(ModItems.SHRINKPAD.get(), FontHelper.Palette.STANDARD_CREATE);
         describe(ModItems.SHRINKRAY_CONTROLS.get(), FontHelper.Palette.STANDARD_CREATE);
+        describeLike(ModItems.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BASE.get(), ModItems.MOUNTED_COMPRESSION_CANNON_BASE.get());
+        describeLike(ModItems.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BARREL.get(), ModItems.MOUNTED_COMPRESSION_CANNON_BARREL.get());
+        describeLike(ModItems.PEARLESCENT_SHRINKPAD.get(), ModItems.SHRINKPAD.get());
+        describeLike(ModItems.PEARLESCENT_SHRINKRAY_CONTROLS.get(), ModItems.SHRINKRAY_CONTROLS.get());
+    }
+
+    private static void describeLike(Item item, Item original) {
+        ItemDescription.referKey(item, () -> original);
+        describe(item, FontHelper.Palette.STANDARD_CREATE);
     }
 
     private static void describe(Item item, FontHelper.Palette palette) {

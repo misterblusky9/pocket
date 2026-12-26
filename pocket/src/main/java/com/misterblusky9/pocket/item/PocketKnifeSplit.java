@@ -66,7 +66,7 @@ public final class PocketKnifeSplit {
         if (!inReach(player, source, selection, reach)
                 || !aimsAtSelection(player, source, selection)) return;
 
-        int maxBlocks = DeviceRanges.knifeMaxBlocks();
+        int maxBlocks = player.isCreative() ? 0 : DeviceRanges.knifeMaxBlocks();
         List<BlockPos> blocks = gather(source, maxBlocks);
         if (blocks == null) return;
         if (maxBlocks > 0 && blocks.size() > maxBlocks) {
@@ -118,11 +118,11 @@ public final class PocketKnifeSplit {
         for (List<BlockPos> part : remainder) {
             if (part != keep && part.stream().noneMatch(anchors::contains)) pieces.add(part);
         }
-        if (pieces.size() > MAX_CUT_PIECES) {
+        if (!player.isCreative() && pieces.size() > MAX_CUT_PIECES) {
             refuse(player, "pocket.cut.too_many_pieces");
             return;
         }
-        int maxMoved = DeviceRanges.knifeMaxMovedBlocks();
+        int maxMoved = player.isCreative() ? 0 : DeviceRanges.knifeMaxMovedBlocks();
         if (maxMoved > 0 && pieces.stream().mapToLong(List::size).sum() > maxMoved) {
             refuse(player, "pocket.cut.too_many_blocks_cut_side");
             return;
@@ -190,7 +190,7 @@ public final class PocketKnifeSplit {
         if (selection.distanceToSqr(eye) > reach * reach
                 || !(forgiving.contains(eye) || forgiving.clip(eye, target).isPresent())) return;
         long volume = (long) (max.getX() - min.getX() + 1) * (max.getY() - min.getY() + 1) * (max.getZ() - min.getZ() + 1);
-        if (volume > MAX_ASSEMBLE_VOLUME) {
+        if (!player.isCreative() && volume > MAX_ASSEMBLE_VOLUME) {
             refuse(player, "pocket.cut.selection_too_large");
             return;
         }
@@ -199,7 +199,7 @@ public final class PocketKnifeSplit {
             return;
         }
 
-        int maxMoved = DeviceRanges.knifeMaxMovedBlocks();
+        int maxMoved = player.isCreative() ? 0 : DeviceRanges.knifeMaxMovedBlocks();
         List<BlockPos> blocks = new ArrayList<>();
         for (BlockPos pos : BlockPos.betweenClosed(min, max)) {
             BlockState state = level.getBlockState(pos);

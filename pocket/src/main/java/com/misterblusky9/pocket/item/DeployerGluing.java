@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.item;
 
 import com.misterblusky9.pocket.PocketSized;
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
 import com.misterblusky9.pocket.compat.simulated.WeldGeometry;
 import com.misterblusky9.pocket.network.CrossScaleWeldPayload;
@@ -58,6 +59,8 @@ public final class DeployerGluing {
         FIRST.remove(deployer);
         if (aimed == null) return;
 
+        Hats.get().wake(level, first.pos());
+        Hats.get().wake(level, aimed.pos());
         CrossScaleWelds.Weld picked = CrossScaleWelds.Weld.resolve(level, first.pos(), first.facing(), first.hit(),
                 aimed.pos(), aimed.facing(), aimed.hit(), WeldGeometry.SnapMode.SMART);
         if (picked == null || !picked.check().allowed()) return;

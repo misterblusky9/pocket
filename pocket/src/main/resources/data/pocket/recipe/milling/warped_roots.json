@@ -1,0 +1,14 @@
+{
+  "type": "create:milling",
+  "ingredients": [
+    {
+      "item": "minecraft:warped_roots"
+    }
+  ],
+  "processing_time": 50,
+  "results": [
+    {
+      "id": "pocket:warped_pulp"
+    }
+  ]
+}

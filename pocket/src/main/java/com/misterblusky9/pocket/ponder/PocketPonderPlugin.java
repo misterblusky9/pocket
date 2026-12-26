@@ -45,10 +45,15 @@ public final class PocketPonderPlugin implements PonderPlugin {
 
         helper.addToTag(SUBSPACE_TECH)
                 .add(ModItems.SUBSPACE_COMPRESSOR_CORE.getId())
+                .add(ModItems.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.getId())
                 .add(ModItems.MOUNTED_COMPRESSION_CANNON_BASE.getId())
+                .add(ModItems.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BASE.getId())
                 .add(ModItems.MOUNTED_COMPRESSION_CANNON_BARREL.getId())
+                .add(ModItems.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BARREL.getId())
                 .add(ModItems.SHRINKPAD.getId())
+                .add(ModItems.PEARLESCENT_SHRINKPAD.getId())
                 .add(ModItems.SHRINKRAY_CONTROLS.getId())
+                .add(ModItems.PEARLESCENT_SHRINKRAY_CONTROLS.getId())
                 .add(ModItems.COMPRESSION_GUN.getId())
                 .add(ModItems.PEARLESCENT_COMPRESSION_GUN.getId())
                 .add(ModItems.CREATIVE_SHRINK_RAY.getId());

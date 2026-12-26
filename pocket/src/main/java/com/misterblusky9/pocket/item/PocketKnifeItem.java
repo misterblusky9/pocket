@@ -92,6 +92,7 @@ public class PocketKnifeItem extends SwordItem implements PriorityInteractionIte
 
         WeldRuntime.drop(record.weldId());
         WeldStore.get(level).remove(record.weldId());
+        WeldRuntime.releaseLoose(level, record);
         CrossScaleWeldSync.broadcast(level);
 
         if (player != null) {

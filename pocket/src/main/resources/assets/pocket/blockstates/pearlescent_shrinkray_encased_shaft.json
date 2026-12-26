@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "pocket:block/pearlescent_shrinkray_encased_shaft",
+      "uvlock": true,
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "pocket:block/pearlescent_shrinkray_encased_shaft",
+      "uvlock": true
+    },
+    "axis=z": {
+      "model": "pocket:block/pearlescent_shrinkray_encased_shaft",
+      "uvlock": true,
+      "x": 90,
+      "y": 180
+    }
+  }
+}

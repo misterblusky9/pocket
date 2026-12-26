@@ -1,0 +1,13 @@
+{
+  "type": "create:haunting",
+  "ingredients": [
+    {
+      "item": "pocket:mounted_compression_cannon_barrel"
+    }
+  ],
+  "results": [
+    {
+      "id": "pocket:pearlescent_mounted_compression_cannon_barrel"
+    }
+  ]
+}

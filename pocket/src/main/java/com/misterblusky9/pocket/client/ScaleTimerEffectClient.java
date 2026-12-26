@@ -1,11 +1,13 @@
 package com.misterblusky9.pocket.client;
 
+import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.effect.ModEffects;
 import com.misterblusky9.pym.api.client.ScaleReadout;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.inventory.EffectRenderingInventoryScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.util.StringUtil;
 import net.minecraft.world.effect.MobEffectUtil;
@@ -19,6 +21,9 @@ import net.neoforged.neoforge.common.NeoForge;
 import java.util.List;
 
 public final class ScaleTimerEffectClient {
+    private static final ResourceLocation CENTERED_TILDE =
+            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "centered_tilde");
+
     private static int pausedTicks = -1;
 
     private static final IClientMobEffectExtensions TEXT = new IClientMobEffectExtensions() {
@@ -62,7 +67,11 @@ public final class ScaleTimerEffectClient {
         Component base = instance.getEffect().value().getDisplayName();
         Player player = Minecraft.getInstance().player;
         if (player == null) return base;
-        return base.copy().append(" " + HudScaleText.compact(ScaleReadout.value(player)));
+        String size = HudScaleText.nearest(ScaleReadout.value(player));
+        if (!size.startsWith("~")) return base.copy().append(" " + size);
+        return base.copy().append(" ")
+                .append(Component.literal("~").withStyle(style -> style.withFont(CENTERED_TILDE)))
+                .append(size.substring(1));
     }
 
     public static void paused(int ticks) {

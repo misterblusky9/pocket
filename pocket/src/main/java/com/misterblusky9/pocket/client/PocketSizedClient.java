@@ -3,8 +3,10 @@ package com.misterblusky9.pocket.client;
 import net.minecraft.client.Minecraft;
 import com.misterblusky9.pocket.item.ColliderWandItem;
 import com.misterblusky9.pym.api.client.DebugOverlay;
+import com.misterblusky9.pym.api.client.Mirrors;
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.compat.curios.CuriosCompressorRenderer;
+import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
 import com.misterblusky9.pocket.ponder.PocketPonderPlugin;
 import net.createmod.ponder.foundation.PonderIndex;
 import net.neoforged.api.distmarker.Dist;
@@ -43,6 +45,7 @@ public final class PocketSizedClient {
         modBus.addListener((FMLClientSetupEvent event) -> event.enqueueWork(PunchyCompat::apply));
         modBus.addListener((FMLClientSetupEvent event) ->
                 event.enqueueWork(() -> PonderIndex.addPlugin(new PocketPonderPlugin())));
+        CrossScaleWelds.setClientMirrors(Mirrors::find);
         SwitchBearingPartials.init();
         HelmBearingPartials.init();
         FlexibleCouplingRenderer.init();
@@ -59,6 +62,8 @@ public final class PocketSizedClient {
         FlexibleShaftItemHandler.register();
         modBus.addListener(BlueprintEncasingClient::registerRenderers);
         modBus.addListener(BlueprintEncasingClient::registerVisuals);
+        modBus.addListener(ShrinkrayEncasingClient::registerRenderers);
+        modBus.addListener(ShrinkrayEncasingClient::registerVisuals);
         modBus.addListener(PocketPackageModels::register);
         modBus.addListener(PocketItemTooltips::register);
         ScaleTimerEffectClient.register(modBus);

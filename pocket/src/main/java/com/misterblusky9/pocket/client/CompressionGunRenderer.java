@@ -3,6 +3,7 @@ package com.misterblusky9.pocket.client;
 import com.misterblusky9.pocket.PocketSized;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.misterblusky9.pocket.item.CompressionGunTank;
+import com.misterblusky9.pocket.item.ShrinkrayFuel;
 import com.mojang.math.Axis;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModel;
 import com.simibubi.create.foundation.item.render.CustomRenderedItemModelRenderer;
@@ -25,6 +26,8 @@ public final class CompressionGunRenderer extends CustomRenderedItemModelRendere
     private static final PartialModel LEVITITE = partial("item/compression_gun/levitite");
     private static final PartialModel COG_PEARLESCENT = partial("item/compression_gun/cog_pearlescent");
     private static final PartialModel LEVITITE_PEARLESCENT = partial("item/compression_gun/levitite_pearlescent");
+
+    private static final PartialModel WARPED_OIL = partial("item/compression_gun/warped_oil");
 
     private static PartialModel partial(String path) {
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, path));
@@ -73,7 +76,7 @@ public final class CompressionGunRenderer extends CustomRenderedItemModelRendere
 
         CompressionCogSpin state = advanceSpin(stack, holder, body);
         if (state.fill > 0.001F) {
-            BakedModel tank = levititeModel.get();
+            BakedModel tank = (state.fuel == ShrinkrayFuel.WARPED_OIL ? WARPED_OIL : levititeModel).get();
             float top = Mth.lerp(Math.min(1.0F, state.fill), tankMesh.min(tank), tankMesh.max(tank));
             tankMesh.render(tank, top, ms, buffer.getBuffer(net.minecraft.client.renderer.Sheets.translucentItemSheet()), light);
         }
@@ -129,6 +132,7 @@ public final class CompressionGunRenderer extends CustomRenderedItemModelRendere
         ItemStack stack = holder.live();
         CompressionCogSpin state = stateFor(stack, holder);
         float targetFill = CompressionGunTank.amount(stack) / (float) CompressionGunTank.capacity(stack);
+        if (targetFill > 0.0F) state.fuel = CompressionGunTank.fuel(stack);
         float delta = state.frame(AnimationTickHolder.getRenderTime());
         state.easeFill(targetFill, delta);
 

@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.compression;
 
+import com.misterblusky9.pocket.item.ShrinkrayFuel;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
 import dev.simulated_team.simulated.content.blocks.lasers.LaserBehaviour;
@@ -31,12 +32,15 @@ public final class HeldLensFeeds {
     }
 
     public static boolean feed(
-            ServerPlayer player, InteractionHand hand, BlockHitResult lens, double goal, ScaleBounds limits
+            ServerPlayer player, InteractionHand hand, BlockHitResult lens, double goal, double wanted,
+            ScaleBounds limits, ShrinkrayFuel burning
     ) {
         Held held = FEEDS.computeIfAbsent(player.getUUID(), id -> new Held());
         held.player = player;
         held.goal = goal;
+        held.wanted = wanted;
         held.limits = limits;
+        held.burning = burning;
         held.feed.tick(player.serverLevel(), lens);
         if (!held.feed.working()) return true;
         if (held.fuel == null || held.hand != hand) {
@@ -60,7 +64,9 @@ public final class HeldLensFeeds {
         private @Nullable BeamSession fuel;
         private @Nullable InteractionHand hand;
         private double goal = ScaleBounds.FULL;
+        private double wanted = ScaleBounds.FULL;
         private ScaleBounds limits = ScaleBounds.SAFE;
+        private ShrinkrayFuel burning = ShrinkrayFuel.LEVITITE_BLEND;
 
         @Override
         public @Nullable Level hostLevel() {
@@ -94,8 +100,18 @@ public final class HeldLensFeeds {
         }
 
         @Override
+        public double wantedScale() {
+            return this.wanted;
+        }
+
+        @Override
         public ScaleBounds bounds() {
             return this.limits;
+        }
+
+        @Override
+        public ScaleBounds fuelled(ScaleBounds range) {
+            return this.burning.within(range);
         }
 
         @Override

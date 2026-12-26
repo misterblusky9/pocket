@@ -1,0 +1,6 @@
+{
+  "parent": "pocket:block/subspace_compressor_core/gear",
+  "textures": {
+    "mounted_potato_cannon_1_compression": "pocket:block/pearlescent_subspace_compressor_core/mounted_potato_cannon_1_compression"
+  }
+}

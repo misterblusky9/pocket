@@ -5,9 +5,11 @@ import com.misterblusky9.pocket.item.PocketCaseItem;
 import com.misterblusky9.pocket.network.BuildMirrorPayload;
 import com.misterblusky9.pocket.pocket.PocketedSubLevelSavedData;
 import com.misterblusky9.pym.api.Detached;
+import com.misterblusky9.pym.api.PlotEntities;
 import com.misterblusky9.pym.api.Plots;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelOccupancySavedData;
@@ -98,6 +100,7 @@ public final class BuildSites {
         PocketedSubLevelSavedData storage = PocketedSubLevelSavedData.getOrLoad(from);
         CompoundTag saved = storage.peek(token);
         if (saved == null) return;
+        PlotEntities.clear(from, saved.getCompound("plot"));
         release(from, saved.getCompound("plot"));
         for (Tag entry : saved.getList(CHILDREN, Tag.TAG_COMPOUND)) release(from, ((CompoundTag) entry).getCompound("plot"));
         storage.remove(token);
@@ -135,6 +138,27 @@ public final class BuildSites {
             if (PocketedSubLevelSavedData.getOrLoad(other).contains(token)) return other;
         }
         return null;
+    }
+
+    public static BuildMirrorPayload storedMirror(ServerLevel level, UUID token) {
+        CompoundTag children = mirrorChildren(level, token);
+        ServerLevel stored = storedIn(level, token);
+        CompoundTag saved = stored == null ? null : PocketedSubLevelSavedData.getOrLoad(stored).getCopy(token);
+        if (saved == null) return new BuildMirrorPayload(token, new CompoundTag(), children);
+        CompoundTag plot = saved.getCompound("plot");
+        if (stored == level) return new BuildMirrorPayload(token, plot, children);
+        if (!Plots.view(saved.hasUUID("uuid") ? saved.getUUID("uuid") : token, plot, stored, level))
+            return new BuildMirrorPayload(token, new CompoundTag(), children);
+        for (Tag entry : children.getList(CHILDREN, Tag.TAG_COMPOUND)) {
+            CompoundTag rider = (CompoundTag) entry;
+            CompoundTag part = rider.getCompound("plot");
+            if (!Plots.view(rider.getUUID("uuid"), part, stored, level)) continue;
+            Pose3d relative = Detached.loadPose(rider.getCompound("relative"));
+            Plots.localise(relative.position(), level, plot);
+            Plots.localise(relative.rotationPoint(), level, part);
+            rider.put("relative", Detached.savePose(relative));
+        }
+        return new BuildMirrorPayload(token, plot, children);
     }
 
     public static CompoundTag mirrorChildren(ServerLevel level, UUID token) {

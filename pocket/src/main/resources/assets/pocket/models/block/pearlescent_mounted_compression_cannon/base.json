@@ -1,0 +1,16 @@
+{
+  "parent": "pocket:block/mounted_compression_cannon/base",
+  "textures": {
+    "port": "pocket:block/pearlescent_shrinkray_port",
+    "compression_gun": "pocket:block/pearlescent_mounted_compression_cannon/compression_gun",
+    "engine": "pocket:block/pearlescent_mounted_compression_cannon/engine",
+    "pipes1": "pocket:block/pearlescent_mounted_compression_cannon/pipes1",
+    "pump_compression_cannon": "pocket:block/pearlescent_mounted_compression_cannon/pump_compression_cannon",
+    "brass_block": "pocket:block/pearlescent_mounted_compression_cannon/brass_block",
+    "levitite_tank_inlet": "pocket:block/pearlescent_mounted_compression_cannon/levitite_tank_inlet",
+    "portable_fluid_interface": "pocket:block/pearlescent_mounted_compression_cannon/portable_fluid_interface",
+    "elevator_pulley": "pocket:block/pearlescent_mounted_compression_cannon/elevator_pulley",
+    "mechanical_arm": "pocket:block/pearlescent_mounted_compression_cannon/mechanical_arm",
+    "particle": "pocket:block/pearlescent_mounted_compression_cannon/pump_compression_cannon"
+  }
+}

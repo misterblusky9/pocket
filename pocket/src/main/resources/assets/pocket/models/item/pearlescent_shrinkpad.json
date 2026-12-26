@@ -1,0 +1,10 @@
+{
+  "parent": "pocket:item/shrinkpad",
+  "textures": {
+    "side": "pocket:block/pearlescent_shrinkpad/side",
+    "top": "pocket:block/pearlescent_shrinkpad/top",
+    "shrinkpad": "pocket:block/pearlescent_shrinkpad/shrinkpad",
+    "particle": "pocket:block/pearlescent_shrinkpad/side",
+    "engine": "pocket:block/pearlescent_mounted_compression_cannon/engine"
+  }
+}

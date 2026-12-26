@@ -75,6 +75,7 @@ public final class WeldRuntime {
         }
 
         Set<UUID> wanted = new HashSet<>();
+        List<WeldRecord> lost = new ArrayList<>();
         boolean changed = false;
 
         for (WeldRecord record : store.all()) {
@@ -106,6 +107,7 @@ public final class WeldRuntime {
 
             if (glueLost(level, record)) {
                 store.remove(record.weldId());
+                lost.add(record);
                 changed = true;
                 continue;
             }
@@ -120,10 +122,18 @@ public final class WeldRuntime {
                         unloaded.remove(record.bigSubLevel());
                         Hosted.jointAttached(small);
                         Hosted.jointAttached(big);
-                        if (newWelds.remove(record.weldId())) finishEffect(level, record);
                     }
                 }
+                if (!newWelds.contains(record.weldId())) {
+                    settling.remove(record.weldId());
+                    continue;
+                }
+                Settle glide = settling.computeIfAbsent(record.weldId(), ignored -> new Settle(
+                        level.getGameTime(), record.anchorFor(false), new Quaterniond(record.orientation())));
+                if (level.getGameTime() - glide.startTick() < SETTLE_TICKS) continue;
+                newWelds.remove(record.weldId());
                 settling.remove(record.weldId());
+                finishEffect(level, record);
                 continue;
             }
 
@@ -190,6 +200,7 @@ public final class WeldRuntime {
         newWelds.retainAll(wanted);
         syncComponentContacts(container, noContact);
         syncAssist(container, store, live, assist, settling, level.getGameTime());
+        for (WeldRecord record : lost) releaseLoose(level, record);
         if (changed) CrossScaleWeldSync.broadcast(level);
     }
 
@@ -496,6 +507,20 @@ public final class WeldRuntime {
         }
         for (Map<UUID, PhysicsConstraintHandle> assist : ASSIST.values()) {
             release(assist.remove(weldId));
+        }
+    }
+
+    public static void releaseLoose(ServerLevel level, WeldRecord cut) {
+        ServerSubLevelContainer container = ServerSubLevelContainer.getContainer(level);
+        if (container == null) return;
+        syncComponentContacts(container, NO_CONTACT.computeIfAbsent(level.dimension(), ignored -> new HashMap<>()));
+        for (boolean end : new boolean[] {true, false}) {
+            UUID id = cut.subLevelFor(end);
+            if (id == null || !(container.getSubLevel(id) instanceof ServerSubLevel part)) continue;
+            ServerSubLevel root = Hosted.rootOf(part);
+            if (root == null || root == part) continue;
+            Set<ServerSubLevel> piece = JointGroups.assembly(container, part).members();
+            if (!piece.contains(root)) Hosted.release(piece);
         }
     }
 

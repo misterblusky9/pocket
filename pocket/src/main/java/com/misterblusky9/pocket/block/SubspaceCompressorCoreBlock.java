@@ -5,6 +5,7 @@ import com.simibubi.create.AllShapes;
 import com.simibubi.create.content.kinetics.base.HorizontalKineticBlock;
 import com.simibubi.create.content.kinetics.base.KineticBlock;
 import com.simibubi.create.foundation.block.IBE;
+import com.simibubi.create.foundation.fluid.FluidHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.createmod.catnip.math.VoxelShaper;
@@ -95,6 +96,10 @@ public final class SubspaceCompressorCoreBlock extends HorizontalKineticBlock
             Player player, InteractionHand hand, BlockHitResult hit
     ) {
         if (FluidUtil.getFluidHandler(stack).isEmpty()) {
+            if (level.getBlockEntity(pos) instanceof SubspaceCompressorCoreBlockEntity core
+                    && FluidHelper.tryEmptyItemIntoBE(level, player, hand, stack, core)) {
+                return ItemInteractionResult.sidedSuccess(level.isClientSide);
+            }
             return super.useItemOn(stack, state, level, pos, player, hand, hit);
         }
         if (!(level.getBlockEntity(pos) instanceof SubspaceCompressorCoreBlockEntity core)) {

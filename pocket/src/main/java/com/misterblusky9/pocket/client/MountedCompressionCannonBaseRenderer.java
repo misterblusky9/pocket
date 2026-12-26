@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.client;
 
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.block.ModBlockEntities;
+import com.misterblusky9.pocket.block.ModBlocks;
 import com.misterblusky9.pocket.block.MountedCompressionCannonBaseBlock;
 import com.misterblusky9.pocket.block.MountedCompressionCannonBaseBlockEntity;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -105,7 +106,8 @@ public final class MountedCompressionCannonBaseRenderer
         ms.translate(0.5F, 0.5F, 0.5F);
         ms.mulPose(Axis.YP.rotationDegrees(MountedCompressionCannonBaseBlockEntity.gaugeYaw(facing)));
         CompressionGunSweep.renderCannon(
-                Minecraft.getInstance().getBlockRenderer().getBlockModel(state.getBlock().defaultBlockState()),
+                Minecraft.getInstance().getBlockRenderer().getBlockModel(
+                        ModBlocks.MOUNTED_COMPRESSION_CANNON_BASE.get().defaultBlockState()),
                 sweep.source, sweep.sweep, length, barrels, be.isGrowing(), renderTicks, ms, buffer);
         ms.popPose();
     }

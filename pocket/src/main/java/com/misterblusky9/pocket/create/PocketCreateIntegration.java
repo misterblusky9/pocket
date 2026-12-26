@@ -77,6 +77,9 @@ public final class PocketCreateIntegration {
         BlockStressValues.IMPACTS.register(
                 ModBlocks.SUBSPACE_COMPRESSOR_CORE.get(), () -> SUBSPACE_COMPRESSOR_CORE_STRESS_IMPACT
         );
+        BlockStressValues.IMPACTS.register(
+                ModBlocks.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.get(), () -> SUBSPACE_COMPRESSOR_CORE_STRESS_IMPACT
+        );
         BlockStressValues.setGeneratorSpeed(HelmBearingBlockEntity.RPM).accept(ModBlocks.HELM_BEARING.get());
         MovementBehaviour.REGISTRY.register(
                 ModBlocks.SWITCH_BEARING.get(), new SwitchBearingMovementBehaviour()

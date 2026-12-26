@@ -1,17 +1,17 @@
 {
-  "fluid.warped_blend.empty": {
+  "fluid.warped_oil.empty": {
     "sounds": [
-      "pocket:fluid/warped_blend/empty_1",
-      "pocket:fluid/warped_blend/empty_2",
-      "pocket:fluid/warped_blend/empty_3"
+      "pocket:fluid/warped_oil/empty_1",
+      "pocket:fluid/warped_oil/empty_2",
+      "pocket:fluid/warped_oil/empty_3"
     ],
     "subtitle": "subtitles.item.bucket.empty"
   },
-  "fluid.warped_blend.fill": {
+  "fluid.warped_oil.fill": {
     "sounds": [
-      "pocket:fluid/warped_blend/fill_1",
-      "pocket:fluid/warped_blend/fill_2",
-      "pocket:fluid/warped_blend/fill_3"
+      "pocket:fluid/warped_oil/fill_1",
+      "pocket:fluid/warped_oil/fill_2",
+      "pocket:fluid/warped_oil/fill_3"
     ],
     "subtitle": "subtitles.item.bucket.fill"
   },

@@ -16,7 +16,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -78,10 +77,13 @@ public final class CompressionGunTank {
         return BuiltInRegistries.FLUID.get(LEVITITE_BLEND);
     }
 
-    public static boolean isLevitite(FluidStack fluid) {
-        if (fluid == null || fluid.isEmpty()) return false;
-        Fluid levitite = levitite();
-        return levitite != Fluids.EMPTY && fluid.getFluid().isSame(levitite);
+    public static ShrinkrayFuel fuel(ItemStack stack) {
+        ShrinkrayFuel fuel = ShrinkrayFuel.of(contents(stack));
+        return fuel == null ? ShrinkrayFuel.LEVITITE_BLEND : fuel;
+    }
+
+    private static FluidStack contents(ItemStack stack) {
+        return stack.getOrDefault(CONTENTS.get(), SimpleFluidContent.EMPTY).copy();
     }
 
     public static FluidStack levititeStack(int amount) {
@@ -91,8 +93,8 @@ public final class CompressionGunTank {
     public static int amount(ItemStack stack) {
         if (isInfinite(stack)) return capacity(stack);
 
-        FluidStack fluid = stack.getOrDefault(CONTENTS.get(), SimpleFluidContent.EMPTY).copy();
-        return isLevitite(fluid) ? Math.min(fluid.getAmount(), capacity(stack)) : 0;
+        FluidStack fluid = contents(stack);
+        return ShrinkrayFuel.accepts(fluid) ? Math.min(fluid.getAmount(), capacity(stack)) : 0;
     }
 
     public static ItemStack filled(ItemStack stack) {
@@ -113,7 +115,7 @@ public final class CompressionGunTank {
 
         int left = held - drained;
         if (left <= 0) stack.remove(CONTENTS.get());
-        else stack.set(CONTENTS.get(), SimpleFluidContent.copyOf(levititeStack(left)));
+        else stack.set(CONTENTS.get(), SimpleFluidContent.copyOf(contents(stack).copyWithAmount(left)));
         return drained;
     }
 
@@ -190,12 +192,12 @@ public final class CompressionGunTank {
 
         @Override
         public boolean isFluidValid(int tank, FluidStack stack) {
-            return isLevitite(stack);
+            return ShrinkrayFuel.accepts(stack);
         }
 
         @Override
         public boolean canFillFluidType(FluidStack fluid) {
-            return isLevitite(fluid);
+            return ShrinkrayFuel.accepts(fluid);
         }
     }
 }

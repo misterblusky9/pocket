@@ -68,7 +68,13 @@ public final class PlayerScaleTimer {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || !player.isAlive()) return;
         State state = STATES.computeIfAbsent(player.getUUID(), id -> new State());
+        int oiled = WarpedOilResize.tick(player);
         boolean owned = owned(player);
+        if (oiled > 0) {
+            showOiled(player, oiled);
+            sync(player, state, owned, -1);
+            return;
+        }
         boolean timed = owned && DeviceRanges.playerScaleTimerEnabled() && !player.isCreative() && !player.isSpectator();
         sync(player, state, owned, timed ? tickTimer(player, state) : stop(player));
     }
@@ -127,6 +133,15 @@ public final class PlayerScaleTimer {
         return -1;
     }
 
+    private static void showOiled(ServerPlayer player, int left) {
+        double scale = Pym.entities().target(player);
+        boolean mini = scale < 1.0D && !same(scale, 1.0D);
+        boolean wumbo = scale > 1.0D && !same(scale, 1.0D);
+        if (!mini && player.hasEffect(ModEffects.MINI)) player.removeEffect(ModEffects.MINI);
+        if (!wumbo && player.hasEffect(ModEffects.WUMBO)) player.removeEffect(ModEffects.WUMBO);
+        if (mini || wumbo) show(player, mini ? ModEffects.MINI : ModEffects.WUMBO, timerLevel(mini, scale), left);
+    }
+
     private static boolean owned(ServerPlayer player) {
         return ScaleBounds.same(Pym.entities().target(player), PersonalScale.currentScale(player));
     }
@@ -161,6 +176,7 @@ public final class PlayerScaleTimer {
     }
 
     public static void drankMilk(ServerPlayer player) {
+        WarpedOilResize.forget(player);
         if (!player.isAlive() || !owned(player) || same(Pym.entities().target(player), 1.0D)) return;
         if (!Pym.entities().setScale(player, 1.0D, RESIZE_TICKS)) return;
         PersonalScale.remember(player, 1.0D);

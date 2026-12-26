@@ -65,9 +65,6 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
 
     private static final String MODE_KEY = "PocketGrow";
 
-
-    static final int LEVITITE_BAR_COLOUR = 0x46C8BE;
-
     private static final Map<UUID, Boolean> BEAMS = new ConcurrentHashMap<>();
 
     private final boolean pearlescent;
@@ -158,8 +155,14 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
             return;
         }
 
-        ScaleBounds limits = DeviceRanges.of(DeviceRanges.Device.COMPRESSION_GUN);
+        ShrinkrayFuel fuel = CompressionGunTank.fuel(stack);
+        ScaleBounds limits = fuel.within(DeviceRanges.of(DeviceRanges.Device.COMPRESSION_GUN));
         double goal = growing ? limits.max() : limits.min();
+        double wanted = goal;
+        if (fuel.limited()) {
+            ScaleBounds world = DeviceRanges.of(DeviceRanges.Device.BLOCK_SHRINKRAYS);
+            wanted = growing ? world.max() : world.min();
+        }
         double moonGoal = MoonScale.furthestRung(limits, growing);
 
         BlockHitResult lens = EntityCompressionTargeting.find(player, RANGE) == null
@@ -170,7 +173,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
             CompressionSessions.releaseAll(player);
             MoonCompressionSessions.release(player);
             beam(player, true, growing);
-            if (!HeldLensFeeds.feed(player, player.getUsedItemHand(), lens, goal, limits)) {
+            if (!HeldLensFeeds.feed(player, player.getUsedItemHand(), lens, goal, wanted, limits, fuel)) {
                 player.displayClientMessage(Component.translatable("pocket.message.no_power"), true);
                 shutDown(player);
             }
@@ -178,7 +181,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
         }
         HeldLensFeeds.release(player);
 
-        if (EntityCompressionSessions.renewCannon(player, goal, RANGE)) return;
+        if (EntityCompressionSessions.renewCannon(player, goal, wanted, RANGE)) return;
         if (MoonCompressionSessions.renew(player, moonGoal)) return;
         if (CompressionSessions.renew(player, goal)) return;
 
@@ -188,7 +191,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
                 EntityCompressionTargeting.find(player, RANGE);
         if (entityTarget != null) {
             EntityCompressionSessions.holdCannon(
-                    player, entityTarget.entity(), goal, player.getUsedItemHand());
+                    player, entityTarget.entity(), goal, wanted, player.getUsedItemHand());
             return;
         }
 
@@ -362,7 +365,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
 
     @Override
     public int getBarColor(ItemStack stack) {
-        return LEVITITE_BAR_COLOUR;
+        return CompressionGunTank.fuel(stack).barColour();
     }
 
     @Override
@@ -372,7 +375,7 @@ public final class CompressionGunItem extends Item implements CustomArmPoseItem,
             List<Component> tooltip,
             TooltipFlag flag
     ) {
-        tooltip.add(Component.translatable("pocket.tooltip.levitite",
+        tooltip.add(Component.translatable(CompressionGunTank.fuel(stack).tooltip(),
                         CompressionGunTank.isInfinite(stack) ? "∞" : CompressionGunTank.amount(stack),
                         CompressionGunTank.isInfinite(stack) ? "∞" : CompressionGunTank.capacity(stack))
                 .withStyle(ChatFormatting.GRAY));

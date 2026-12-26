@@ -1,0 +1,7 @@
+{
+  "parent": "pocket:block/shrinkpad/socket_south",
+  "textures": {
+    "engine": "pocket:block/pearlescent_mounted_compression_cannon/engine",
+    "particle": "pocket:block/pearlescent_shrinkpad/side"
+  }
+}

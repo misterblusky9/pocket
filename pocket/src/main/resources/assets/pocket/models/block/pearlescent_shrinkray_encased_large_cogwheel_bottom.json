@@ -1,0 +1,11 @@
+{
+  "parent": "create:block/encased_large_cogwheel/block_bottom",
+  "render_type": "minecraft:cutout_mipped",
+  "textures": {
+    "1": "pocket:block/pearlescent_shrinkray_casing",
+    "4": "pocket:block/pearlescent_shrinkray_gearbox",
+    "casing": "pocket:block/pearlescent_shrinkray_casing",
+    "particle": "pocket:block/pearlescent_shrinkray_casing",
+    "side": "pocket:block/pearlescent_shrinkray_encased_cogwheel_side_connected"
+  }
+}

@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.compat.simulated;
 
+import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pym.api.Detached;
 import com.misterblusky9.pym.api.Hosted;
 import com.misterblusky9.pym.api.Pym;
@@ -19,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.fml.ModList;
 import org.joml.Quaterniond;
@@ -38,15 +40,29 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.WeakHashMap;
 import java.util.function.BiPredicate;
+import java.util.function.Function;
 
 public final class CrossScaleWelds {
     private static final ThreadLocal<Integer> ASSEMBLY_MOVE_DEPTH = ThreadLocal.withInitial(() -> 0);
     private static volatile List<WeldRecord> clientWelds = List.of();
     private static BiPredicate<SubLevel, SubLevel> clientSameHat = (first, second) -> false;
+    private static Function<UUID, SubLevel> clientMirrors = id -> null;
 
     public static void setClientHatResolver(BiPredicate<SubLevel, SubLevel> resolver) {
         clientSameHat = resolver;
     }
+
+    public static void setClientMirrors(Function<UUID, SubLevel> lookup) {
+        clientMirrors = lookup;
+    }
+
+    public static SubLevel find(SubLevelContainer container, UUID id) {
+        if (container == null || id == null) return null;
+        SubLevel subLevel = container.getSubLevel(id);
+        if (subLevel != null) return subLevel;
+        return container.getLevel().isClientSide() ? clientMirrors.apply(id) : Detached.find(id);
+    }
+
     private static final Map<Level, CachedGraph> SERVER_GRAPHS = new WeakHashMap<>();
 
     private static final Map<Level, CachedRivetGraph> RIVET_GRAPHS =
@@ -70,6 +86,8 @@ public final class CrossScaleWelds {
         ALREADY_CONNECTED("pocket.weld.already_connected"),
         SAME_SUBLEVEL("pocket.weld.same_sublevel"),
         WORLD_ALREADY_CONNECTED("pocket.weld.world_already_connected"),
+        WELDED_TO_WORLD("pocket.weld.welded_to_world"),
+        ATTACHED_TO_WORLD("pocket.weld.attached_to_world"),
         CANNOT_WELD("pocket.weld.cannot_weld");
 
         private final String message;
@@ -213,6 +231,8 @@ public final class CrossScaleWelds {
             if (level.getBlockState(this.smallPos).isAir() || level.getBlockState(this.bigPos).isAir()) {
                 return Refusal.CANNOT_WELD;
             }
+            BlockState target = level.getBlockState(this.bigPos);
+            if (mounting() && Hats.get().isDummy(target) && !Hats.get().takesGlue(level, this.bigPos)) return Refusal.CANNOT_WELD;
 
             double range = SimConfigService.INSTANCE.server().assembly.mergingGlueRange.getF()
                     * Math.max(ScaleBounds.FULL, Math.max(this.smallScale, this.bigScale));
@@ -385,9 +405,9 @@ public final class CrossScaleWelds {
             BlockPos smallPos = smallMoved ? transform.apply(record.smallPos()) : record.smallPos();
             BlockPos bigPos = bigMoved ? transform.apply(record.bigPos()) : record.bigPos();
             SubLevel small = smallMoved ? Sable.HELPER.getContaining(level, smallPos)
-                    : container.getSubLevel(record.smallSubLevel());
+                    : find(container, record.smallSubLevel());
             SubLevel big = bigMoved ? Sable.HELPER.getContaining(level, bigPos)
-                    : record.worldAnchored() ? null : container.getSubLevel(record.bigSubLevel());
+                    : record.worldAnchored() ? null : find(container, record.bigSubLevel());
             if (!smallMoved && small == null || !bigMoved && !record.worldAnchored() && big == null) continue;
             WeldRuntime.drop(record.weldId());
             if (small == big) {
@@ -613,8 +633,8 @@ public final class CrossScaleWelds {
     }
 
     private static boolean live(SubLevelContainer container, UUID id) {
-        SubLevel subLevel = container.getSubLevel(id);
-        return subLevel != null && !subLevel.isRemoved() || Detached.find(id) != null;
+        SubLevel subLevel = find(container, id);
+        return subLevel != null && !subLevel.isRemoved();
     }
 
     public static Quaterniond relativeOrientation(SubLevel small, SubLevel big) {

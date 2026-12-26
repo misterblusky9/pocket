@@ -1,6 +1,7 @@
 package com.misterblusky9.pocket.compression;
 
 import com.misterblusky9.pocket.effect.PlayerScaleTimer;
+import com.misterblusky9.pocket.item.ShrinkrayFuel;
 import com.misterblusky9.pocket.scale.ScaleLadder;
 import com.misterblusky9.pocket.network.EntityCompressionGlowPayload;
 import com.misterblusky9.pocket.network.ResizeSoundPayload;
@@ -45,7 +46,7 @@ public final class EntityCompressionSessions {
         return true;
     }
 
-    public static boolean renewCannon(ServerPlayer holder, double goal, double range) {
+    public static boolean renewCannon(ServerPlayer holder, double goal, double wanted, double range) {
         if (holder == null) return false;
 
         EntityCompressionTargeting.Target aimed = EntityCompressionTargeting.find(holder, range);
@@ -53,7 +54,7 @@ public final class EntityCompressionSessions {
 
         Session session = SESSIONS.get(aimed.entity().getUUID());
         if (session == null || session.beam == null || !session.beam.heldBy(holder)
-                || !ScaleBounds.same(session.goal, PersonalScale.goalFor(aimed.entity(), session.settled, goal))) {
+                || !ScaleBounds.same(session.goal, cannonGoal(aimed.entity(), session.settled, goal, wanted))) {
             return false;
         }
         session.beam.hold(holder.level().getGameTime());
@@ -64,6 +65,7 @@ public final class EntityCompressionSessions {
             ServerPlayer holder,
             Entity target,
             double requested,
+            double wanted,
             InteractionHand hand
     ) {
         if (!valid(holder, target, requested)) return false;
@@ -71,7 +73,7 @@ public final class EntityCompressionSessions {
         long now = holder.level().getGameTime();
         Session existing = SESSIONS.get(target.getUUID());
         if (existing != null && existing.beam != null && existing.beam.heldBy(holder)
-                && ScaleBounds.same(existing.goal, PersonalScale.goalFor(target, existing.settled, requested))) {
+                && ScaleBounds.same(existing.goal, cannonGoal(target, existing.settled, requested, wanted))) {
             existing.beam.hold(now);
             return true;
         }
@@ -79,7 +81,7 @@ public final class EntityCompressionSessions {
         releaseCannon(holder);
 
         double current = EntityCompressionTargeting.scale(target);
-        double goal = PersonalScale.goalFor(target, current, requested);
+        double goal = cannonGoal(target, current, requested, wanted);
         if (ScaleBounds.same(current, goal)) return false;
 
         float levitite = holder.isCreative() ? 0.0F : CompressionSessions.LEVITITE_PER_TICK;
@@ -89,6 +91,10 @@ public final class EntityCompressionSessions {
         if (previous != null) EntityCompressionGlowPayload.clear(target);
         EntityCompressionGlowPayload.send(target, goal > current, GLOW_TIMEOUT_TICKS);
         return true;
+    }
+
+    private static double cannonGoal(Entity target, double current, double requested, double wanted) {
+        return PersonalScale.goalFor(target, current, ShrinkrayFuel.heading(current, wanted, requested));
     }
 
     public static void releaseCannon(ServerPlayer holder) {

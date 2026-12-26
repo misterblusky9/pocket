@@ -20,6 +20,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockAndTintGetter;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -31,25 +32,43 @@ import java.util.ArrayList;
 import java.util.List;
 
 public final class ShrinkpadModel extends CTModel {
-    public static final CTSpriteShiftEntry SIDE = CTSpriteShifter.getCT(AllCTTypes.RECTANGLE,
-            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/shrinkpad/side"),
-            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/shrinkpad/side_connected"));
-    private static final ResourceLocation INNER =
-            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/shrinkpad/shrinkpad");
+    public static final CTSpriteShiftEntry SIDE = side("shrinkpad");
+    public static final CTSpriteShiftEntry PEARLESCENT_SIDE = side("pearlescent_shrinkpad");
+    private static final ResourceLocation INNER = texture("shrinkpad/shrinkpad");
+    private static final ResourceLocation PEARLESCENT_INNER = texture("pearlescent_shrinkpad/shrinkpad");
     private static final ModelProperty<Boolean> GROWING = new ModelProperty<>();
+
+    private final ResourceLocation inner;
 
     public static void init() {}
 
+    private static ResourceLocation texture(String name) {
+        return ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/" + name);
+    }
+
+    private static CTSpriteShiftEntry side(String folder) {
+        return CTSpriteShifter.getCT(AllCTTypes.RECTANGLE, texture(folder + "/side"), texture(folder + "/side_connected"));
+    }
+
     public static void swap(ModelEvent.ModifyBakingResult event) {
-        for (BlockState state : ModBlocks.SHRINKPAD.get().getStateDefinition().getPossibleStates()) {
+        swap(event, ModBlocks.SHRINKPAD.get(), SIDE, INNER);
+        swap(event, ModBlocks.PEARLESCENT_SHRINKPAD.get(), PEARLESCENT_SIDE, PEARLESCENT_INNER);
+    }
+
+    private static void swap(ModelEvent.ModifyBakingResult event, Block block, CTSpriteShiftEntry side,
+                             ResourceLocation inner) {
+        for (BlockState state : block.getStateDefinition().getPossibleStates()) {
             ModelResourceLocation location = BlockModelShaper.stateToModelLocation(state);
             BakedModel original = event.getModels().get(location);
-            if (original != null) event.getModels().put(location, new ShrinkpadModel(new StableShading(original)));
+            if (original != null) {
+                event.getModels().put(location, new ShrinkpadModel(new StableShading(original), side, inner));
+            }
         }
     }
 
-    private ShrinkpadModel(BakedModel original) {
-        super(original, new Sides());
+    private ShrinkpadModel(BakedModel original, CTSpriteShiftEntry side, ResourceLocation inner) {
+        super(original, new Sides(side));
+        this.inner = inner;
     }
 
     @Override
@@ -78,15 +97,21 @@ public final class ShrinkpadModel extends CTModel {
         return glowing;
     }
 
-    private static boolean inner(BakedQuad quad) {
-        return quad.getDirection() != Direction.DOWN && LensGlow.on(quad, INNER);
+    private boolean inner(BakedQuad quad) {
+        return quad.getDirection() != Direction.DOWN && LensGlow.on(quad, this.inner);
     }
 
     private static final class Sides extends ConnectedTextureBehaviour.Base {
+        private final CTSpriteShiftEntry side;
+
+        private Sides(CTSpriteShiftEntry side) {
+            this.side = side;
+        }
+
         @Override
         public @Nullable CTSpriteShiftEntry getShift(BlockState state, Direction direction,
                                                      @Nullable TextureAtlasSprite sprite) {
-            return direction.getAxis().isHorizontal() ? SIDE : null;
+            return direction.getAxis().isHorizontal() ? this.side : null;
         }
 
         @Override

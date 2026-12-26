@@ -92,15 +92,33 @@ public final class ModItems {
             () -> new BlockItem(ModBlocks.SUBSPACE_COMPRESSOR_CORE.get(), new Item.Properties())
     );
 
+    public static final DeferredItem<BlockItem> PEARLESCENT_SUBSPACE_COMPRESSOR_CORE =
+            ITEMS.registerSimpleBlockItem(ModBlocks.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE);
+
     public static final DeferredItem<BlockItem> MOUNTED_COMPRESSION_CANNON_BASE =
             ITEMS.registerSimpleBlockItem(ModBlocks.MOUNTED_COMPRESSION_CANNON_BASE);
+
+    public static final DeferredItem<BlockItem> PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BASE =
+            ITEMS.registerSimpleBlockItem(ModBlocks.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BASE);
 
     public static final DeferredItem<BlockItem> MOUNTED_COMPRESSION_CANNON_BARREL =
             ITEMS.registerSimpleBlockItem(ModBlocks.MOUNTED_COMPRESSION_CANNON_BARREL);
 
+    public static final DeferredItem<BlockItem> PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BARREL =
+            ITEMS.registerSimpleBlockItem(ModBlocks.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BARREL);
+
     public static final DeferredItem<ShrinkpadItem> SHRINKPAD = ITEMS.register(
             "shrinkpad",
             () -> new ShrinkpadItem(ModBlocks.SHRINKPAD.get(), new Item.Properties())
+    );
+
+    public static final DeferredItem<ShrinkpadItem> PEARLESCENT_SHRINKPAD = ITEMS.register(
+            "pearlescent_shrinkpad",
+            () -> new ShrinkpadItem(ModBlocks.PEARLESCENT_SHRINKPAD.get(), new Item.Properties())
+    );
+
+    public static final DeferredItem<ShrinkpadLensItem> SHRINKPAD_LENS = ITEMS.register(
+            "shrinkpad_lens", () -> new ShrinkpadLensItem(new Item.Properties())
     );
 
     public static final DeferredItem<BlockItem> SHRINKRAY_CASING = ITEMS.register(
@@ -116,6 +134,11 @@ public final class ModItems {
     public static final DeferredItem<ShrinkrayControlsItem> SHRINKRAY_CONTROLS = ITEMS.register(
             "shrinkray_controls",
             () -> new ShrinkrayControlsItem(ModBlocks.SHRINKRAY_CONTROLS.get(), new Item.Properties())
+    );
+
+    public static final DeferredItem<ShrinkrayControlsItem> PEARLESCENT_SHRINKRAY_CONTROLS = ITEMS.register(
+            "pearlescent_shrinkray_controls",
+            () -> new ShrinkrayControlsItem(ModBlocks.PEARLESCENT_SHRINKRAY_CONTROLS.get(), new Item.Properties())
     );
 
     public static final DeferredItem<SelfResizeDeviceItem> SELF_RESIZE_DEVICE = ITEMS.register(

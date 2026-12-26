@@ -8,7 +8,7 @@ import com.misterblusky9.pocket.compression.WideBeam;
 import com.misterblusky9.pocket.config.DeviceRanges;
 import com.misterblusky9.pocket.item.CompressionGunItem;
 import com.misterblusky9.pocket.item.CreativeShrinkRayItem;
-import com.misterblusky9.pocket.item.CompressionGunTank;
+import com.misterblusky9.pocket.item.ShrinkrayFuel;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
 import com.simibubi.create.content.fluids.tank.CreativeFluidTankBlockEntity;
@@ -62,6 +62,7 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
     private SmartFluidTankBehaviour tank;
     private WideBeam.@Nullable Trace trace;
 
+    private ShrinkrayFuel burning = ShrinkrayFuel.LEVITITE_BLEND;
     private boolean spooling;
     private float spoolProgress;
     private CompressorMode lastMode = CompressorMode.SHRINK;
@@ -100,7 +101,7 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
         super.addBehaviours(behaviours);
 
         this.tank = SmartFluidTankBehaviour.single(this, TANK_CAPACITY);
-        this.tank.getPrimaryHandler().setValidator(CompressionGunTank::isLevitite);
+        this.tank.getPrimaryHandler().setValidator(ShrinkrayFuel::accepts);
         this.tank.forbidExtraction();
         behaviours.add(this.tank);
     }
@@ -182,6 +183,10 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
         return this.tank != null && this.tank.getPrimaryHandler().getFluidAmount() > 0;
     }
 
+    public @Nullable ShrinkrayFuel storedFuel() {
+        return this.tank == null ? null : ShrinkrayFuel.of(this.tank.getPrimaryHandler().getFluid());
+    }
+
     @Override
     public void tick() {
         if (this.level == null) return;
@@ -200,7 +205,9 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
             if (spool) {
                 FluidStack drained = this.tank.getPrimaryHandler().drain(
                         LEVITITE_PER_TICK, IFluidHandler.FluidAction.EXECUTE);
-                if (drained.isEmpty()) spool = false;
+                ShrinkrayFuel fuel = ShrinkrayFuel.of(drained);
+                if (fuel == null) spool = false;
+                else this.burning = fuel;
             }
             if (spool != this.spooling) {
                 this.spooling = spool;
@@ -249,7 +256,7 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
 
         for (int i = 0; i < source.getTanks() && need > 0; i++) {
             FluidStack stored = source.getFluidInTank(i);
-            if (!CompressionGunTank.isLevitite(stored)) continue;
+            if (!ShrinkrayFuel.accepts(stored)) continue;
             FluidStack offered = source.drain(stored.copyWithAmount(need), IFluidHandler.FluidAction.SIMULATE);
             if (!FluidStack.isSameFluidSameComponents(offered, stored)) continue;
             int accepted = own.fill(offered, IFluidHandler.FluidAction.SIMULATE);
@@ -363,8 +370,13 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
 
     @Override
     public double goalScale() {
+        return this.burning.clamp(wantedScale());
+    }
+
+    @Override
+    public double wantedScale() {
         if (!Double.isNaN(this.commandedScale)) return this.commandedScale;
-        return mode().isGrowing() ? bounds().max() : bounds().min();
+        return mode().isGrowing() ? range().max() : range().min();
     }
 
     private boolean triggered() {
@@ -373,7 +385,7 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
 
     public void command(double scale, CreativeShrinkRayItem.TargetingMode targeting) {
         if (!ScaleBounds.isValid(scale)) return;
-        this.commandedScale = bounds().clamp(scale);
+        this.commandedScale = range().clamp(scale);
         this.commandedTargeting = targeting == null ? CreativeShrinkRayItem.TargetingMode.BOTH : targeting;
         setChanged();
     }
@@ -417,6 +429,15 @@ public final class SubspaceCompressorCoreBlockEntity extends KineticBlockEntity
 
     @Override
     public ScaleBounds bounds() {
+        return fuelled(range());
+    }
+
+    @Override
+    public ScaleBounds fuelled(ScaleBounds range) {
+        return this.burning.within(range);
+    }
+
+    private static ScaleBounds range() {
         return DeviceRanges.of(DeviceRanges.Device.BLOCK_SHRINKRAYS);
     }
 

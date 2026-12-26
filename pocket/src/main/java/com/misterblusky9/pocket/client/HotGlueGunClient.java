@@ -1,5 +1,6 @@
 package com.misterblusky9.pocket.client;
 
+import com.misterblusky9.pocket.compat.HatsClient;
 import net.neoforged.neoforge.event.level.LevelEvent;
 import com.misterblusky9.pym.api.ScaleBounds;
 import com.misterblusky9.pocket.PocketSized;
@@ -90,8 +91,13 @@ public final class HotGlueGunClient {
             return;
         }
 
-        BlockHitResult hit = event.getHitVec();
-        if (hit == null || hit.getType() == HitResult.Type.MISS
+        if (!(HatsClient.aim(event.getHitVec()) instanceof BlockHitResult hit)) return;
+        if (hit.getType() == HitResult.Type.MISS && firstPos != null) {
+            event.setCancellationResult(InteractionResult.CONSUME);
+            event.setCanceled(true);
+            return;
+        }
+        if (hit.getType() == HitResult.Type.MISS
                 || event.getLevel().getBlockState(hit.getBlockPos()).isAir()) {
             return;
         }
@@ -196,7 +202,7 @@ public final class HotGlueGunClient {
         if (previewPlayer != null && previewClient.level != null && !previewClient.isPaused()
                 && (previewPlayer.getMainHandItem().is(ModItems.GLUE_GUN.get())
                     || previewPlayer.getOffhandItem().is(ModItems.GLUE_GUN.get()))
-                && previewClient.hitResult instanceof BlockHitResult hovered
+                && HatsClient.aim(previewClient.hitResult) instanceof BlockHitResult hovered
                 && hovered.getType() == HitResult.Type.BLOCK
                 && (placing() || Sable.HELPER.getContaining(previewClient.level, hovered.getBlockPos()) != null)) {
             HotGlueFacePicker.render(previewClient.level, previewPlayer, hovered);
@@ -250,7 +256,7 @@ public final class HotGlueGunClient {
                 origin.outline(),
                 SimColors.SUCCESS_LIME,
                 WeldContactPatch.LINE_WIDTH);
-        if (!(minecraft.hitResult instanceof BlockHitResult hit)
+        if (!(HatsClient.aim(minecraft.hitResult) instanceof BlockHitResult hit)
                 || hit.getType() == HitResult.Type.MISS) return;
         if (knifeCuts(player, firstHand, hit)) return;
 

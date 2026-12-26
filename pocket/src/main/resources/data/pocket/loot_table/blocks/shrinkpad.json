@@ -14,6 +14,138 @@
           "condition": "minecraft:survives_explosion"
         }
       ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "pocket:shrinkpad_lens"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "north": "input"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "north": "blocked"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "pocket:shrinkpad_lens"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "east": "input"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "east": "blocked"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "pocket:shrinkpad_lens"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "south": "input"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "south": "blocked"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "pocket:shrinkpad_lens"
+        }
+      ],
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        },
+        {
+          "condition": "minecraft:any_of",
+          "terms": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "west": "input"
+              }
+            },
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "pocket:shrinkpad",
+              "properties": {
+                "west": "blocked"
+              }
+            }
+          ]
+        }
+      ]
     }
   ],
   "random_sequence": "pocket:blocks/shrinkpad"

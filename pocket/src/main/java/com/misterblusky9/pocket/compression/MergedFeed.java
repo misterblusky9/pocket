@@ -12,6 +12,8 @@ import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
+import java.util.function.ToDoubleFunction;
 
 final class MergedFeed implements MachineBeamDriver.Host {
     private record Feeder(MachineBeamDriver.Host source, long seenAt) {}
@@ -58,11 +60,20 @@ final class MergedFeed implements MachineBeamDriver.Host {
 
     @Override
     public double goalScale() {
-        if (this.feeders.size() == 1) return this.feeders.values().iterator().next().source.goalScale();
+        return blend(MachineBeamDriver.Host::goalScale);
+    }
+
+    @Override
+    public double wantedScale() {
+        return blend(MachineBeamDriver.Host::wantedScale);
+    }
+
+    private double blend(ToDoubleFunction<MachineBeamDriver.Host> scale) {
+        if (this.feeders.size() == 1) return scale.applyAsDouble(this.feeders.values().iterator().next().source);
         double low = Double.MAX_VALUE, high = 0.0D, logs = 0.0D;
         int count = 0;
         for (Feeder feeder : this.feeders.values()) {
-            double goal = feeder.source.goalScale();
+            double goal = scale.applyAsDouble(feeder.source);
             if (!ScaleBounds.isValid(goal)) continue;
             low = Math.min(low, goal);
             high = Math.max(high, goal);
@@ -75,18 +86,27 @@ final class MergedFeed implements MachineBeamDriver.Host {
     @Override
     public boolean beamGrowing() {
         if (this.feeders.size() == 1) return this.feeders.values().iterator().next().source.beamGrowing();
-        return goalScale() > ScaleBounds.FULL;
+        return wantedScale() > ScaleBounds.FULL;
     }
 
     @Override
     public ScaleBounds bounds() {
+        return union(MachineBeamDriver.Host::bounds, ScaleBounds.SAFE);
+    }
+
+    @Override
+    public ScaleBounds fuelled(ScaleBounds range) {
+        return union(source -> source.fuelled(range), range);
+    }
+
+    private ScaleBounds union(Function<MachineBeamDriver.Host, ScaleBounds> each, ScaleBounds none) {
         double min = Double.MAX_VALUE, max = 0.0D;
         for (Feeder feeder : this.feeders.values()) {
-            ScaleBounds bounds = feeder.source.bounds();
+            ScaleBounds bounds = each.apply(feeder.source);
             min = Math.min(min, bounds.min());
             max = Math.max(max, bounds.max());
         }
-        return max == 0.0D ? ScaleBounds.SAFE : new ScaleBounds(min, max);
+        return max == 0.0D ? none : new ScaleBounds(min, max);
     }
 
     @Override

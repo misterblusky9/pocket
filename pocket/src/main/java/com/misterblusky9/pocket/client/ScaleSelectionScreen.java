@@ -160,7 +160,10 @@ public final class ScaleSelectionScreen extends Screen {
         super(Component.translatable("pocket.screen.scale_selection"));
         this.hand = null;
         this.controls = controls.immutable();
-        this.controlsDisplay = new ItemStack(ModItems.SHRINKRAY_CONTROLS.get());
+        ShrinkrayControlsBlockEntity block = controlsBlock();
+        this.controlsDisplay = new ItemStack(block == null
+                ? ModItems.SHRINKRAY_CONTROLS.get()
+                : block.getBlockState().getBlock());
     }
 
     private @Nullable ShrinkrayControlsBlockEntity controlsBlock() {

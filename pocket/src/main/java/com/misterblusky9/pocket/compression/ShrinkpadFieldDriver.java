@@ -73,7 +73,7 @@ public final class ShrinkpadFieldDriver {
             return;
         }
         if (this.syncsPads && level.getBlockEntity(fed) instanceof ShrinkpadBlockEntity padEntity) {
-            padEntity.fed(this.source.goalScale() > ScaleBounds.FULL);
+            padEntity.fed(this.source.wantedScale() > ScaleBounds.FULL);
         }
         Key key = new Key(level.dimension(), anchor(this.floor));
         Field shared = FIELDS.computeIfAbsent(key, Field::new);
@@ -371,8 +371,18 @@ public final class ShrinkpadFieldDriver {
             }
 
             @Override
+            public double wantedScale() {
+                return merged.wantedScale();
+            }
+
+            @Override
             public ScaleBounds bounds() {
                 return merged.bounds();
+            }
+
+            @Override
+            public ScaleBounds fuelled(ScaleBounds range) {
+                return merged.fuelled(range);
             }
 
             @Override

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "A",
+    "G",
+    "S"
+  ],
+  "key": {
+    "A": { "item": "minecraft:amethyst_shard" },
+    "G": { "item": "minecraft:glass_pane" },
+    "S": { "item": "create:sturdy_sheet" }
+  },
+  "result": {
+    "id": "pocket:shrinkpad_lens",
+    "count": 1
+  }
+}

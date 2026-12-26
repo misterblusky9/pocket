@@ -1,0 +1,13 @@
+{
+  "type": "create:haunting",
+  "ingredients": [
+    {
+      "item": "pocket:subspace_compressor_core"
+    }
+  ],
+  "results": [
+    {
+      "id": "pocket:pearlescent_subspace_compressor_core"
+    }
+  ]
+}

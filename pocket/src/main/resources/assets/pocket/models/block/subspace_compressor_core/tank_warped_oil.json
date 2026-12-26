@@ -1,0 +1,7 @@
+{
+  "parent": "pocket:block/subspace_compressor_core/tank_levitite",
+  "textures": {
+    "levitite_blend_still": "pocket:fluid/warped_oil_still",
+    "particle": "pocket:fluid/warped_oil_still"
+  }
+}

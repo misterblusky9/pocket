@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.compat.simulated;
 
 import com.misterblusky9.pym.api.Detached;
 import com.misterblusky9.pym.api.Hosted;
+import com.misterblusky9.pym.api.Plots;
 import com.misterblusky9.pym.api.Pym;
 import com.misterblusky9.pym.api.ScaleBounds;
 import dev.ryanhcode.sable.Sable;
@@ -10,7 +11,9 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.Rotation;
 import net.minecraft.world.level.levelgen.structure.templatesystem.StructurePlaceSettings;
@@ -22,10 +25,14 @@ import org.joml.Vector3d;
 
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
+import java.util.function.Predicate;
 
 public final class WeldTransfer {
     public record Member(UUID id, Vec3i offset) {}
@@ -78,6 +85,62 @@ public final class WeldTransfer {
                 record.smallFacing(), record.bigFacing(),
                 shifted(record.anchorFor(true), small.offset()), shifted(record.anchorFor(false), bigOffset),
                 record.smallSpan(), record.bigSpan(), new Quaterniond(record.orientation()));
+    }
+
+    private static final String BUILD_KEY = "pocket_welds";
+
+    public static void storeBuild(CompoundTag saved, ServerSubLevel root) {
+        Map<UUID, Member> members = new HashMap<>();
+        for (ServerSubLevel part : parts(root)) {
+            BlockPos corner = Plots.corner(part);
+            if (corner != null)
+                members.put(part.getUniqueId(), new Member(part.getUniqueId(), BlockPos.ZERO.subtract(corner)));
+        }
+        for (Tag entry : saved.getList("children", Tag.TAG_COMPOUND)) {
+            CompoundTag child = (CompoundTag) entry;
+            if (child.hasUUID("uuid") && !members.containsKey(child.getUUID("uuid"))) return;
+        }
+        saved.put(BUILD_KEY, capture(WeldStore.get(root.getLevel()).all(), members, null));
+    }
+
+    public static void restoreBuild(ServerLevel level, CompoundTag saved, Map<UUID, ServerSubLevel> parts) {
+        if (!saved.contains(BUILD_KEY, Tag.TAG_LIST)) return;
+        ListTag welds = saved.getList(BUILD_KEY, Tag.TAG_COMPOUND);
+        Set<UUID> stored = new HashSet<>();
+        for (int i = 0; i < welds.size(); i++) stored.add(welds.getCompound(i).getUUID("weld"));
+        forget(level, parts.values(), record -> stored.contains(record.weldId()) || WeldRuntime.glueLost(level, record));
+        Map<UUID, Target> targets = new HashMap<>();
+        parts.forEach((id, part) -> {
+            BlockPos corner = Plots.corner(part);
+            if (corner != null) targets.put(id, new Target(part, corner));
+        });
+        restore(level, welds, targets, null);
+    }
+
+    public static void forgetBuild(ServerSubLevel root) {
+        if (forget(root.getLevel(), parts(root), record -> true)) CrossScaleWelds.refreshLoaded(root.getLevel());
+    }
+
+    private static boolean forget(ServerLevel level, Collection<ServerSubLevel> parts, Predicate<WeldRecord> test) {
+        Set<UUID> ids = new HashSet<>();
+        for (ServerSubLevel part : parts) ids.add(part.getUniqueId());
+        WeldStore store = WeldStore.get(level);
+        boolean changed = false;
+        for (WeldRecord record : store.all()) {
+            if (!ids.contains(record.smallSubLevel()) || !ids.contains(record.bigSubLevel()) || !test.test(record)) continue;
+            WeldRuntime.drop(record.weldId());
+            store.remove(record.weldId());
+            changed = true;
+        }
+        return changed;
+    }
+
+    private static List<ServerSubLevel> parts(ServerSubLevel root) {
+        List<ServerSubLevel> parts = new ArrayList<>();
+        parts.add(root);
+        parts.addAll(Detached.children(root));
+        parts.addAll(Hosted.members(root));
+        return parts;
     }
 
     public static int restore(ServerLevel level, ListTag welds, Map<UUID, Target> members, @Nullable Placement body) {

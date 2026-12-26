@@ -1,0 +1,8 @@
+{
+  "parent": "pocket:block/shrinkray_controls/block",
+  "textures": {
+    "0": "pocket:block/pearlescent_shrinkray_controls/contraption_controls_frame",
+    "5": "pocket:block/pearlescent_shrinkray_controls/copper_casing",
+    "6": "pocket:block/pearlescent_shrinkray_controls/item_drain_side"
+  }
+}

@@ -3,9 +3,11 @@ package com.misterblusky9.pocket.compat;
 import com.misterblusky9.pocket.block.FacadeAlignment;
 import com.misterblusky9.pocket.block.HelmBearingBlockEntity;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWeldSync;
+import com.misterblusky9.pocket.compat.simulated.JointGroups;
 import com.misterblusky9.pocket.compat.simulated.WeldRecord;
 import com.misterblusky9.pocket.compat.simulated.WeldRuntime;
 import com.misterblusky9.pocket.compat.simulated.WeldStore;
+import com.misterblusky9.pocket.compat.simulated.WeldTransfer;
 import com.misterblusky9.pocket.item.CaseSeal;
 import com.misterblusky9.pocket.item.ModDataComponents;
 import com.misterblusky9.pocket.item.PocketCaseItem;
@@ -29,8 +31,10 @@ import org.joml.Vector3dc;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -58,6 +62,10 @@ public final class Hats {
         boolean onStand(@Nullable SubLevel subLevel);
 
         boolean isDummy(BlockState state);
+
+        default boolean takesGlue(Level level, BlockPos pos) { return false; }
+
+        default void wake(ServerLevel level, BlockPos pos) {}
 
         @Nullable ServerSubLevel standBuild(ServerSubLevel found);
 
@@ -138,6 +146,12 @@ public final class Hats {
         if (!LegacyHats.isLegacyHat(hat)) hat.remove(ModDataComponents.SEAL.get());
     }
 
+    public static boolean holdsGlue(ServerLevel level, BlockPos pos) {
+        for (WeldRecord record : WeldStore.get(level).all())
+            if (record.smallPos().equals(pos) || record.bigPos().equals(pos)) return true;
+        return false;
+    }
+
     public static boolean pruneWelds(ServerLevel level, ServerSubLevel hat) {
         List<ServerSubLevel> children = Detached.children(hat);
         WeldStore store = WeldStore.get(level);
@@ -163,6 +177,7 @@ public final class Hats {
                 if (other != null && members.contains(other) && reached.add(other)) queue.add(other);
             }
         }
+        if (reached.size() < members.size()) reachJoints(hat, children, members, reached);
         for (ServerSubLevel child : children) {
             if (reached.contains(child.getUniqueId())) continue;
             Detached.release(child);
@@ -170,6 +185,67 @@ public final class Hats {
         }
         if (changed) CrossScaleWeldSync.broadcast(level);
         return changed;
+    }
+
+    public static @Nullable BlockPos gluedAt(ServerSubLevel part) {
+        ServerSubLevel hat = Detached.parent(part);
+        if (hat == null) return null;
+        while (Detached.parent(hat) != null) hat = Detached.parent(hat);
+        UUID id = part.getUniqueId();
+        List<WeldRecord> glue = WeldStore.get(part.getLevel()).touching(id);
+        if (glue.isEmpty()) return null;
+        List<ServerSubLevel> others = new ArrayList<>(Detached.children(hat));
+        others.remove(part);
+        Set<UUID> members = new HashSet<>();
+        members.add(hat.getUniqueId());
+        for (ServerSubLevel other : others) members.add(other.getUniqueId());
+        Set<UUID> reached = new HashSet<>();
+        reached.add(hat.getUniqueId());
+        reachJoints(hat, others, members, reached);
+        BlockPos held = null;
+        for (WeldRecord record : glue) {
+            UUID other = record.other(id);
+            if (other == null || !reached.contains(other)) continue;
+            BlockPos at = record.posFor(id.equals(record.smallSubLevel()));
+            if (other.equals(hat.getUniqueId())) return at;
+            if (held == null) held = at;
+        }
+        return held;
+    }
+
+    private static void reachJoints(ServerSubLevel hat, List<ServerSubLevel> children, Set<UUID> members,
+                                    Set<UUID> reached) {
+        Map<UUID, Set<UUID>> joints = new HashMap<>();
+        List<ServerSubLevel> parts = new ArrayList<>(children);
+        parts.add(hat);
+        for (ServerSubLevel part : parts) {
+            UUID id = part.getUniqueId();
+            for (UUID other : JointGroups.named(part, members)) {
+                joints.computeIfAbsent(id, ignored -> new HashSet<>()).add(other);
+                joints.computeIfAbsent(other, ignored -> new HashSet<>()).add(id);
+            }
+            for (WeldRecord record : WeldStore.get(hat.getLevel()).touching(id)) {
+                UUID other = record.other(id);
+                if (other != null && members.contains(other)) joints.computeIfAbsent(id, ignored -> new HashSet<>()).add(other);
+            }
+        }
+        ArrayDeque<UUID> queue = new ArrayDeque<>(reached);
+        while (!queue.isEmpty()) {
+            for (UUID other : joints.getOrDefault(queue.removeFirst(), Set.of()))
+                if (reached.add(other)) queue.add(other);
+        }
+    }
+
+    public static void storeWelds(CompoundTag saved, ServerSubLevel hat) {
+        WeldTransfer.storeBuild(saved, hat);
+    }
+
+    public static void restoreWelds(ServerLevel level, CompoundTag saved, Map<UUID, ServerSubLevel> parts) {
+        WeldTransfer.restoreBuild(level, saved, parts);
+    }
+
+    public static void forgetWelds(ServerSubLevel hat) {
+        WeldTransfer.forgetBuild(hat);
     }
 
     public static void storeAlignment(CompoundTag saved, ServerSubLevel hat) {

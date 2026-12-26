@@ -2,6 +2,7 @@ package com.misterblusky9.pocket.client;
 
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.block.ModBlockEntities;
+import com.misterblusky9.pocket.block.ModBlocks;
 import com.misterblusky9.pocket.block.ShrinkrayControlsBlock;
 import com.misterblusky9.pocket.block.ShrinkrayControlsBlockEntity;
 import com.misterblusky9.pocket.network.ShrinkRayBeamColourPayload;
@@ -32,6 +33,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 public final class ShrinkrayControlsRenderer extends SmartBlockEntityRenderer<ShrinkrayControlsBlockEntity> {
     static final PartialModel BUTTON = PartialModel.of(
             ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/shrinkray_controls/button"));
+    static final PartialModel PEARLESCENT_BUTTON = PartialModel.of(
+            ResourceLocation.fromNamespaceAndPath(PocketSized.MOD_ID, "block/pearlescent_shrinkray_controls/button"));
 
     public ShrinkrayControlsRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
@@ -58,7 +61,8 @@ public final class ShrinkrayControlsRenderer extends SmartBlockEntityRenderer<Sh
         ms.pushPose();
         ms.translate(movement.x, movement.y, movement.z);
         super.renderSafe(be, pt, ms, buffer, light, overlay);
-        CachedBuffers.partialFacing(BUTTON, state, model)
+        PartialModel button = state.is(ModBlocks.PEARLESCENT_SHRINKRAY_CONTROLS.get()) ? PEARLESCENT_BUTTON : BUTTON;
+        CachedBuffers.partialFacing(button, state, model)
                 .light(light)
                 .renderInto(ms, buffer.getBuffer(RenderType.cutoutMipped()));
         ms.popPose();

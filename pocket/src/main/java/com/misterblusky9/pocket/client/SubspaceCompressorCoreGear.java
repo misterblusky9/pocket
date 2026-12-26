@@ -43,6 +43,7 @@ final class SubspaceCompressorCoreGear {
         float delta = sweep.frame(AnimationTickHolder.getRenderTime(be.getLevel()));
         boolean spooling = be.isSpooling();
         float progress = be.spoolProgress(partialTicks);
+        if (spooling) sweep.growing = be.beamGrowing();
         sweep.source = CompressionGunSweep.advanceSource(SWEEP, sweep.source, spooling, progress, delta);
         sweep.sweep = CompressionGunSweep.advance(
                 SWEEP, SubspaceCompressorCoreRenderer.GEAR.get(), sweep.sweep, spooling, progress, delta);

@@ -26,8 +26,11 @@ public final class PortGlowModel {
 
     public static void swap(ModelEvent.ModifyBakingResult event) {
         swap(event, ModBlocks.MOUNTED_COMPRESSION_CANNON_BARREL.get());
+        swap(event, ModBlocks.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BARREL.get());
         swap(event, ModBlocks.MOUNTED_COMPRESSION_CANNON_BASE.get());
+        swap(event, ModBlocks.PEARLESCENT_MOUNTED_COMPRESSION_CANNON_BASE.get());
         swap(event, ModBlocks.SUBSPACE_COMPRESSOR_CORE.get());
+        swap(event, ModBlocks.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.get());
     }
 
     private static void swap(ModelEvent.ModifyBakingResult event, Block block) {

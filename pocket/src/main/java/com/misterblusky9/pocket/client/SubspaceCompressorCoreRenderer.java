@@ -2,8 +2,10 @@ package com.misterblusky9.pocket.client;
 
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.block.ModBlockEntities;
+import com.misterblusky9.pocket.block.ModBlocks;
 import com.misterblusky9.pocket.block.SubspaceCompressorCoreBlockEntity;
 import com.misterblusky9.pocket.compression.WideBeam;
+import com.misterblusky9.pocket.item.ShrinkrayFuel;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
@@ -33,10 +35,13 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 public final class SubspaceCompressorCoreRenderer extends KineticBlockEntityRenderer<SubspaceCompressorCoreBlockEntity> {
-    static final PartialModel GEAR = partial("gear");
-    static final PartialModel TANK_LEVITITE = partial("tank_levitite");
-    static final PartialModel CRYSTAL_ON = partial("crystal_on");
-    static final PartialModel CRYSTAL_OFF = partial("crystal_off");
+    static final PartialModel GEAR = partial("subspace_compressor_core/gear");
+    static final PartialModel TANK_LEVITITE = partial("subspace_compressor_core/tank_levitite");
+    static final PartialModel TANK_WARPED_OIL = partial("subspace_compressor_core/tank_warped_oil");
+    static final PartialModel CRYSTAL_ON = partial("subspace_compressor_core/crystal_on");
+    static final PartialModel CRYSTAL_OFF = partial("subspace_compressor_core/crystal_off");
+    static final PartialModel PEARLESCENT_GEAR = partial("pearlescent_subspace_compressor_core/gear");
+    static final PartialModel PEARLESCENT_TANK_LEVITITE = partial("pearlescent_subspace_compressor_core/tank_levitite");
 
     static final int SHRINK = 0x9AF0FF;
     static final int GROW = 0xFFE04A;
@@ -54,7 +59,15 @@ public final class SubspaceCompressorCoreRenderer extends KineticBlockEntityRend
 
     private static PartialModel partial(String name) {
         return PartialModel.of(ResourceLocation.fromNamespaceAndPath(
-                PocketSized.MOD_ID, "block/subspace_compressor_core/" + name));
+                PocketSized.MOD_ID, "block/" + name));
+    }
+
+    private static boolean pearlescent(BlockState state) {
+        return state.is(ModBlocks.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.get());
+    }
+
+    static PartialModel gear(BlockState state) {
+        return pearlescent(state) ? PEARLESCENT_GEAR : GEAR;
     }
 
     public static void init() {}
@@ -106,7 +119,9 @@ public final class SubspaceCompressorCoreRenderer extends KineticBlockEntityRend
         }
         renderSweep(be, spin, SubspaceCompressorCoreGear.sweep(be, partialTicks), pose, buffer);
         if (be.hasFuel()) {
-            facingPartial(TANK_LEVITITE, be.getBlockState(), be.facing())
+            BlockState state = be.getBlockState();
+            facingPartial(be.storedFuel() == ShrinkrayFuel.WARPED_OIL ? TANK_WARPED_OIL
+                    : pearlescent(state) ? PEARLESCENT_TANK_LEVITITE : TANK_LEVITITE, state, be.facing())
                     .light(light)
                     .renderInto(pose, buffer.getBuffer(RenderType.translucent()));
         }
@@ -122,7 +137,7 @@ public final class SubspaceCompressorCoreRenderer extends KineticBlockEntityRend
             int light
     ) {
         Direction facing = be.facing();
-        facingPartial(GEAR, be.getBlockState(), facing)
+        facingPartial(gear(be.getBlockState()), be.getBlockState(), facing)
                 .rotateCentered(AngleHelper.rad(spin.angle),
                         Direction.get(Direction.AxisDirection.POSITIVE, facing.getAxis()))
                 .light(spin.glowingLight(light))
@@ -143,7 +158,7 @@ public final class SubspaceCompressorCoreRenderer extends KineticBlockEntityRend
         pose.translate(0.5F, 0.5F, 0.5F);
         pose.mulPose(SubspaceCompressorCoreGear.facing(facing));
         CompressionGunSweep.render(
-                SubspaceCompressorCoreGear.SWEEP, GEAR.get(), sweep.source, sweep.sweep, be.beamGrowing(),
+                SubspaceCompressorCoreGear.SWEEP, GEAR.get(), sweep.source, sweep.sweep, sweep.growing,
                 AnimationTickHolder.getRenderTime(be.getLevel()), pose, buffer,
                 cog -> cog.mulPose(Axis.ZP.rotationDegrees(spinSign * spin.angle)));
         pose.popPose();
