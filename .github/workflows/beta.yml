@@ -1,0 +1,100 @@
+name: Beta
+
+on:
+  push:
+    branches: [beta]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - run: chmod +x ./gradlew
+
+      - name: Work out beta version and changelog
+        id: meta
+        shell: bash
+        run: |
+          base="$(sed -n 's/^mod_version=//p' gradle.properties | tr -d '\r')"
+          if [[ ! "$base" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::mod_version must be the full version this beta leads to, like 1.2.0. Found '${base}'."
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v${base}" >/dev/null; then
+            echo "::error::Pocket ${base} is already released. Raise mod_version before pushing a beta."
+            exit 1
+          fi
+          first="$(head -n 1 CHANGELOG.md | tr -d '\r')"
+          if [[ "$first" != "# "* || "$first" != *"$base"* ]]; then
+            echo "::error::The first line of CHANGELOG.md must be a '# ' title that names ${base}."
+            exit 1
+          fi
+          last="$(git tag --list "v${base}-beta.*" | sed -nE 's/^.*-beta\.([0-9]+)$/\1/p' | sort -n | tail -n 1)"
+          version="${base}-beta.$(( ${last:-0} + 1 ))"
+          name="${first#\# }"
+          name="${name/"$base"/"$version"}"
+          tail -n +2 CHANGELOG.md > build-changelog.md
+          echo "version=${version}" >> "$GITHUB_OUTPUT"
+          echo "name=${name}" >> "$GITHUB_OUTPUT"
+
+      - run: ./gradlew :pocket:build "-Pmod_version=${{ steps.meta.outputs.version }}" --stacktrace
+
+      - name: Check Pym is not bundled
+        shell: bash
+        run: |
+          if unzip -l pocket/build/libs/pocket-${{ steps.meta.outputs.version }}.jar | grep -q 'META-INF/jarjar/.*pym'; then
+            echo "::error::Pocket jar still bundles Pym"
+            exit 1
+          fi
+
+      - name: Reserve the beta tag
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: v${{ steps.meta.outputs.version }}
+        run: gh api "repos/${GITHUB_REPOSITORY}/git/refs" -f "ref=refs/tags/${TAG}" -f "sha=${GITHUB_SHA}"
+
+      - uses: Kir-Antipov/mc-publish@v3.3
+        with:
+          modrinth-id: KbwNRCY7
+          modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
+          curseforge-id: 1672138
+          curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          github-tag: v${{ steps.meta.outputs.version }}
+          github-prerelease: true
+          modrinth-featured: false
+          modrinth-unfeature-mode: none
+          version-type: beta
+          files: pocket/build/libs/pocket-${{ steps.meta.outputs.version }}.jar
+          name: ${{ steps.meta.outputs.name }}
+          version: ${{ steps.meta.outputs.version }}
+          changelog-file: build-changelog.md
+          loaders: neoforge
+          game-versions: 1.21.1
+          java: 21
+          dependencies: |
+            pym(required){modrinth:UcroN4fZ}{curseforge:1716583}
+            sable(required){modrinth:T9PomCSv}{curseforge:1312371}
+            create(required){modrinth:LNytGWDc}{curseforge:328085}
+            create-aeronautics(required){modrinth:oWaK0Q19}
+            pehkui(required){modrinth:t5W7Jfwy}{curseforge:319596}
+            curios(optional){modrinth:vvuO3ImH}{curseforge:309927}

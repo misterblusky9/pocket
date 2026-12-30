@@ -49,7 +49,7 @@ public final class PocketKnifeSplit {
                            InteractionHand hand, BlockPos min, BlockPos max) {
         ServerLevel level = player.serverLevel();
         ItemStack knife = player.getItemInHand(hand);
-        if (!knife.is(ModItems.POCKET_KNIFE.get()) || player.isSpectator()) return;
+        if (!PocketKnifeItem.isKnife(knife) || player.isSpectator()) return;
         if (!(Sable.HELPER.getContaining(level, origin) instanceof ServerSubLevel source)
                 || source.isRemoved() || source.getPlot() == null || !source.getUniqueId().equals(id)) return;
         if (!Detached.rules(source).split()) return;
@@ -179,7 +179,7 @@ public final class PocketKnifeSplit {
     public static void assemble(ServerPlayer player, InteractionHand hand, BlockPos min, BlockPos max) {
         ServerLevel level = player.serverLevel();
         ItemStack knife = player.getItemInHand(hand);
-        if (!knife.is(ModItems.POCKET_KNIFE.get()) || player.isSpectator()) return;
+        if (!PocketKnifeItem.isKnife(knife) || player.isSpectator()) return;
         if (min.getX() > max.getX() || min.getY() > max.getY() || min.getZ() > max.getZ()) return;
         AABB selection = new AABB(min.getX(), min.getY(), min.getZ(),
                 max.getX() + 1.0D, max.getY() + 1.0D, max.getZ() + 1.0D);

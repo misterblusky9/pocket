@@ -7,7 +7,7 @@
     "S"
   ],
   "key": {
-    "S": { "item": "create:sturdy_sheet" },
+    "S": { "item": "pocket:shrinkray_casing" },
     "E": { "item": "create:electron_tube" }
   },
   "result": {

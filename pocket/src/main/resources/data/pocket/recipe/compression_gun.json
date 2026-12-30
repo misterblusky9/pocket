@@ -9,7 +9,7 @@
   "key": {
     "S": { "item": "minecraft:spyglass" },
     "P": { "item": "create:potato_cannon" },
-    "C": { "item": "create:sturdy_sheet" },
+    "C": { "item": "pocket:shrinkray_casing" },
     "M": { "item": "create:precision_mechanism" },
     "E": { "item":  "minecraft:ender_pearl"},
     "R": { "item":  "minecraft:redstone_torch"},

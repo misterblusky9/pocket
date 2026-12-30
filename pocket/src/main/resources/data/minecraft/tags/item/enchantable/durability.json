@@ -2,6 +2,7 @@
   "replace": false,
   "values": [
     "pocket:glue_gun",
-    "pocket:pocket_knife"
+    "pocket:pocket_knife",
+    "pocket:giant_pocket_knife"
   ]
 }

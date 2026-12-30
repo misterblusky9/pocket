@@ -116,6 +116,7 @@ public class PocketCaseItem extends PackageItem {
     private static final String CASE_TURNS_KEY = "pocket_case_quarter_turns";
     private static final String HAT_ANCHOR_KEY = "pocket_hat_case_anchor";
 
+    private static final String BARE_KEY = "pocket_bare";
     private static final String CONTAINER_KEY = "pocket_container";
     private static final String WELDED_KEY = "pocket_welded";
     private static final String WELDED_PAYLOAD_KEY = "payload";
@@ -370,6 +371,21 @@ public class PocketCaseItem extends PackageItem {
         return stack;
     }
 
+    public static ItemStack bare(ServerLevel source, UUID subLevel, String name, double scale) {
+        ItemStack stack = createFilled(new ItemStack(ModItems.POCKETED_SUBLEVEL.get()), subLevel, source,
+                name, null, 0, 0, 0.0D);
+        setPocketedScale(stack, scale);
+        CompoundTag tag = customTag(stack);
+        tag.putBoolean(BARE_KEY, true);
+        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return stack;
+    }
+
+    public static boolean isBare(ItemStack stack) {
+        CompoundTag tag = storedTag(stack);
+        return tag != null && tag.getBoolean(BARE_KEY);
+    }
+
     public static void setWeldedContents(ItemStack stack, CompoundTag fullTag) {
         int blocks = 0;
         int blockEntities = 0;
@@ -614,7 +630,7 @@ public class PocketCaseItem extends PackageItem {
     @Override
     public Component getName(ItemStack stack) {
         String name = sublevelName(stack);
-        return name == null ? super.getName(stack) : Component.literal(name).withStyle(ChatFormatting.ITALIC);
+        return name == null ? isBare(stack) ? Component.translatable("pocket.case.bare") : super.getName(stack) : Component.literal(name).withStyle(ChatFormatting.ITALIC);
     }
 
     public static void rotateModelQuarterTurn(ItemStack stack) {
@@ -2377,7 +2393,7 @@ public class PocketCaseItem extends PackageItem {
                 : Component.translatable("pocket.tooltip.size_at_scale", summary, scale))
                 .withStyle(ChatFormatting.DARK_GRAY));
 
-        if (!advanced) return;
+        if (!advanced || tag.getBoolean(BARE_KEY)) return;
 
         int entities = com.misterblusky9.pocket.pocket.PocketedEntities.count(tag);
         if (tag.contains(BLOCKS_KEY)) {

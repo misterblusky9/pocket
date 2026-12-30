@@ -62,7 +62,7 @@ public final class DeployerSealing {
 
     public static boolean cuts(Player player, ItemStack box, boolean punching) {
         CaseSeal seal = PocketCaseItem.caseSeal(box);
-        return punching && seal != null && seal.canCut(player) && player.getMainHandItem().is(ModItems.POCKET_KNIFE.get());
+        return punching && seal != null && seal.canCut(player) && PocketKnifeItem.isKnife(player.getMainHandItem());
     }
 
     private static @Nullable Action action(DeployerBlockEntity deployer, ItemStack box) {

@@ -32,6 +32,7 @@ public final class ModCreativeTabs {
                         output.accept(ModFluids.WARPED_PULP.get());
                         output.accept(ModItems.GLUE_GUN.get());
                         output.accept(ModItems.POCKET_KNIFE.get());
+                        output.accept(ModItems.GIANT_POCKET_KNIFE.get());
                         output.accept(ModItems.MAGNIFYING_GLASS.get());
 
                         output.accept(ModItems.EMPTY_BOX.get());

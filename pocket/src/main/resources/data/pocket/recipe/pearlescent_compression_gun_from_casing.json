@@ -1,0 +1,22 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CES",
+    "RPM",
+    "CLC"
+  ],
+  "key": {
+    "S": { "item": "minecraft:spyglass" },
+    "P": { "item": "create:potato_cannon" },
+    "C": { "item": "pocket:pearlescent_shrinkray_casing" },
+    "M": { "item": "create:precision_mechanism" },
+    "E": { "item":  "minecraft:ender_pearl"},
+    "R": { "item":  "minecraft:redstone_torch"},
+    "L": { "item":  "aeronautics:levitite_blend_bucket"}
+  },
+  "result": {
+    "id": "pocket:pearlescent_compression_gun",
+    "count": 1
+  }
+}

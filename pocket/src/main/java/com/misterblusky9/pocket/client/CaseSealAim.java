@@ -3,8 +3,8 @@ package com.misterblusky9.pocket.client;
 import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.item.CaseSeal;
 import com.misterblusky9.pocket.item.ModDataComponents;
-import com.misterblusky9.pocket.item.ModItems;
 import com.misterblusky9.pocket.item.PocketCaseItem;
+import com.misterblusky9.pocket.item.PocketKnifeItem;
 import com.misterblusky9.pocket.item.PocketSeal;
 import com.simibubi.create.content.logistics.box.PackageEntity;
 import dev.simulated_team.simulated.util.SimColors;
@@ -48,8 +48,8 @@ public record CaseSealAim(@Nullable PackageEntity pocketed, @Nullable CaseSeal s
 
     public static boolean holdingTool(LocalPlayer player) {
         return holdingGlue(player)
-                || player.getMainHandItem().is(ModItems.POCKET_KNIFE.get())
-                || player.getOffhandItem().is(ModItems.POCKET_KNIFE.get());
+                || PocketKnifeItem.isKnife(player.getMainHandItem())
+                || PocketKnifeItem.isKnife(player.getOffhandItem());
     }
 
     private static boolean holdingGlue(LocalPlayer player) {

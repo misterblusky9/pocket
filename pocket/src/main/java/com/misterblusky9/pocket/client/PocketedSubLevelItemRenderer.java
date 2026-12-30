@@ -139,6 +139,12 @@ public final class PocketedSubLevelItemRenderer extends CustomRenderedItemModelR
             int packedLight,
             int packedOverlay
     ) {
+        if (PocketCaseItem.isBare(stack)) {
+            if (BuildMirrors.preview(stack) == null && !BuildMirrors.pending(stack))
+                itemRenderer.renderSolid(model.getOriginalModel(), packedLight);
+            else renderCraftInBox(stack, poseStack, bufferSource, packedLight, packedOverlay);
+            return;
+        }
         PocketContainer container = PocketContainer.of(stack);
         BakedModel boxModel = container == PocketContainer.CARDBOARD_BOX
                 ? model.getOriginalModel()
@@ -226,9 +232,11 @@ public final class PocketedSubLevelItemRenderer extends CustomRenderedItemModelR
                         (previewHeight - (creative ? 2.0D * hoverAmplitude : 0.0D)) / Math.max(1.0D, fitHeight)),
                 Math.min(container.clearWidthX() / Math.max(1.0D, creative ? fitWidth : footprintX),
                         container.clearWidthZ() / Math.max(1.0D, creative ? fitWidth : footprintZ)));
+        boolean bare = PocketCaseItem.isBare(stack);
+        if (bare) fit = (float) (1.0D / Math.max(1.0D, Math.max(sizeX, Math.max(sizeY, sizeZ))));
         Vector3d origin = new Vector3d(
                 (extent[0] + extent[3]) * 0.5D,
-                creative ? (extent[1] + extent[4]) * 0.5D : extent[1],
+                bare || creative ? (extent[1] + extent[4]) * 0.5D : extent[1],
                 (extent[2] + extent[5]) * 0.5D);
 
         poseStack.pushPose();
@@ -245,7 +253,7 @@ public final class PocketedSubLevelItemRenderer extends CustomRenderedItemModelR
             tiltRadians = (float) Math.toRadians(CREATIVE_TILT_BASE_DEGREES
                     + (CREATIVE_TILT_MAX_DEGREES - CREATIVE_TILT_BASE_DEGREES) * Math.sin(time / 47.0D));
         }
-        poseStack.translate(container.centreX(),
+        if (!bare) poseStack.translate(container.centreX(),
                 creative ? container.floorY() + previewHeight * 0.5D + hover : container.floorY(),
                 container.centreZ());
         if (creative) {

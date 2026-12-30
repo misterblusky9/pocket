@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
-    "pocket:pocket_knife"
+    "pocket:pocket_knife",
+    "pocket:giant_pocket_knife"
   ]
 }

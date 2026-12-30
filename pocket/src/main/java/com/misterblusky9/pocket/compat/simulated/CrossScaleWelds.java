@@ -155,7 +155,6 @@ public final class CrossScaleWelds {
             if ((first != null && first.isRemoved()) || (second != null && second.isRemoved())) return null;
             boolean firstMount = Detached.isDetached(first) || Hosted.isHosted(first);
             boolean secondMount = Detached.isDetached(second) || Hosted.isHosted(second);
-            if (firstMount || secondMount) return null;
             if (!level.isClientSide() && (firstMount && !onStand(first) || secondMount && !onStand(second))) return null;
             ServerSubLevel owner = Hosted.rootOf(first);
             boolean sameHat = owner != null && owner == Hosted.rootOf(second)

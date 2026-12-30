@@ -19,6 +19,7 @@ import com.misterblusky9.pocket.scale.CompressionStage;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
@@ -35,6 +36,8 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
 import org.jetbrains.annotations.Nullable;
+import org.joml.Quaterniond;
+import org.joml.Vector3d;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -42,9 +45,11 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
+import java.util.function.Consumer;
 
 public final class PocketedSubLevelEvents {
     public static final double PICKUP_SCALE_TOLERANCE = 0.0015D;
+    private static final double ONE_BLOCK_TOLERANCE = 1.0D / 64.0D;
 
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         Player player = event.getEntity();
@@ -89,7 +94,17 @@ public final class PocketedSubLevelEvents {
         ServerSubLevel subLevel = host == null ? ready(serverLevel, player, target, welded) ? target : null
                 : Hats.get().release(host, player, candidate -> ready(serverLevel, player, candidate, null));
         if (subLevel == null) return;
-        pocket(serverLevel, player, subLevel, held, welded, host == null);
+        pocket(serverLevel, player, subLevel, held, welded, host == null, result -> giveResult(player, result));
+    }
+
+    public static @Nullable ItemStack pack(ServerPlayer player, ServerSubLevel target) {
+        ServerLevel level = target.getLevel();
+        List<ServerSubLevel> welded = group(level, player, target);
+        if (welded == null || !ready(level, player, target, welded)) return null;
+        ItemStack[] packed = {null};
+        pocket(level, player, target, new ItemStack(ModItems.CREATIVE_POCKET_CASE.get()), welded, true,
+                result -> packed[0] = result);
+        return packed[0];
     }
 
     private static Set<UUID> reach(ServerSubLevelContainer container, CrossScaleWelds.WeldGraph graph, UUID rootId) {
@@ -159,10 +174,15 @@ public final class PocketedSubLevelEvents {
             return false;
         }
 
+        if (NoPocket.refuses(player, subLevel)) return false;
         if (welded != null) {
+            for (ServerSubLevel member : welded) {
+                if (NoPocket.refuses(player, member)) return false;
+            }
             int limit = Pym.resize().shrunkBlockLimit();
             for (ServerSubLevel member : welded) {
                 PocketedEntities.disassembleContraptions(level, member);
+                if (NoPocket.refuses(player, member)) return false;
                 int blocks = Pym.resize().contents(member).blocks();
                 if (blocks > limit) {
                     player.displayClientMessage(Component.translatable("pocket.message.hard_limit_ratio", blocks, limit), true);
@@ -172,6 +192,7 @@ public final class PocketedSubLevelEvents {
         }
 
         PocketedEntities.disassembleContraptions(level, subLevel);
+        if (NoPocket.refuses(player, subLevel)) return false;
 
         int blocks = Pym.resize().contents(subLevel).blocks();
         int limit = Pym.resize().shrunkBlockLimit();
@@ -182,17 +203,28 @@ public final class PocketedSubLevelEvents {
         return true;
     }
 
-    public static boolean fitsPocket(Player player, double scale) {
+    private static double sizeOf(Player player) {
         double size = player == null ? ScaleBounds.FULL : Pym.entities().scaleOf(player);
-        double relative = ScaleBounds.isValid(size) ? size : ScaleBounds.FULL;
-        return scale <= (PocketCaseItem.POCKETABLE_SCALE + PICKUP_SCALE_TOLERANCE) * relative;
+        return ScaleBounds.isValid(size) ? size : ScaleBounds.FULL;
+    }
+
+    public static boolean fitsPocket(Player player, double scale) {
+        return scale <= (PocketCaseItem.POCKETABLE_SCALE + PICKUP_SCALE_TOLERANCE) * sizeOf(player);
     }
 
     public static boolean groupFitsPocket(Player player, SubLevel target) {
-        if (!fitsPocket(player, Pym.scale().settled(target))) return false;
+        List<SubLevel> members = loadedGroup(target);
+        boolean tiny = true;
+        for (SubLevel member : members) tiny &= fitsPocket(player, Pym.scale().settled(member));
+        return tiny || fitsOneBlock(members, sizeOf(player));
+    }
+
+    private static List<SubLevel> loadedGroup(SubLevel target) {
+        List<SubLevel> members = new ArrayList<>();
+        members.add(target);
         SubLevelContainer container = SubLevelContainer.getContainer(target.getLevel());
         UUID rootId = target.getUniqueId();
-        if (container == null || rootId == null) return true;
+        if (container == null || rootId == null) return members;
         CrossScaleWelds.WeldGraph graph = CrossScaleWelds.snapshot(container);
         Set<UUID> group = container instanceof ServerSubLevelContainer server
                 ? reach(server, graph, rootId)
@@ -200,10 +232,35 @@ public final class PocketedSubLevelEvents {
         for (UUID id : group) {
             if (id.equals(rootId)) continue;
             SubLevel member = container.getSubLevel(id);
-            if (member == null || member.isRemoved()) continue;
-            if (!fitsPocket(player, Pym.scale().settled(member))) return false;
+            if (member != null && !member.isRemoved()) members.add(member);
         }
-        return true;
+        return members;
+    }
+
+    private static boolean fitsOneBlock(List<SubLevel> members, double block) {
+        Quaterniond upright = new Quaterniond(members.getFirst().logicalPose().orientation()).invert();
+        Vector3d origin = new Vector3d(members.getFirst().logicalPose().position());
+        Vector3d min = new Vector3d(Double.POSITIVE_INFINITY);
+        Vector3d max = new Vector3d(Double.NEGATIVE_INFINITY);
+        Vector3d corner = new Vector3d();
+        for (SubLevel member : members) {
+            double scale = Pym.scale().settled(member);
+            if (scale >= block || ScaleBounds.same(scale, block)) return false;
+            BoundingBox3ic bounds = member.getPlot().getBoundingBox();
+            if (bounds == null || bounds.maxX() < bounds.minX()) return false;
+            for (int i = 0; i < 8; i++) {
+                corner.set((i & 1) == 0 ? bounds.minX() : bounds.maxX() + 1,
+                        (i & 2) == 0 ? bounds.minY() : bounds.maxY() + 1,
+                        (i & 4) == 0 ? bounds.minZ() : bounds.maxZ() + 1);
+                member.logicalPose().transformPosition(corner);
+                upright.transform(corner.sub(origin));
+                min.min(corner);
+                max.max(corner);
+            }
+        }
+        double limit = (ScaleBounds.FULL + ONE_BLOCK_TOLERANCE) * block;
+        max.sub(min);
+        return max.x <= limit && max.y <= limit && max.z <= limit;
     }
 
     private static SubLevel findSubLevel(PlayerInteractEvent.RightClickBlock event) {
@@ -218,7 +275,8 @@ public final class PocketedSubLevelEvents {
             ServerSubLevel subLevel,
             ItemStack packedInto,
             List<ServerSubLevel> welded,
-            boolean grouped
+            boolean grouped,
+            Consumer<ItemStack> give
     ) {
         ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
         if (container == null) return;
@@ -304,7 +362,7 @@ public final class PocketedSubLevelEvents {
                 if (!member.isRemoved()) container.removeSubLevel(member, SubLevelRemovalReason.REMOVED);
             }
 
-            giveResult(player, result);
+            give.accept(result);
             resultGiven = true;
 
             storage.commitCapture(level, token,
@@ -324,7 +382,7 @@ public final class PocketedSubLevelEvents {
             if (!removedFromWorld) {
                 storage.remove(token);
             } else if (!resultGiven) {
-                giveResult(player, result);
+                give.accept(result);
             }
             player.displayClientMessage(Component.translatable(
                     removedFromWorld ? "pocket.message.capture_interrupted.preserved" : "pocket.message.capture_interrupted",

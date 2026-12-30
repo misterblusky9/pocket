@@ -17,3 +17,6 @@ if (new File(suitYourself, 'build.gradle').isFile()) {
     include 'suit-yourself'
     project(':suit-yourself').projectDir = suitYourself
 }
+
+def local = file('local.gradle')
+if (local.isFile()) apply from: local

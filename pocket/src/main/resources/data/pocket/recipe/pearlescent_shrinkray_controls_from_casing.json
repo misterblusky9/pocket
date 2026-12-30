@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    { "item": "create:contraption_controls" },
+    { "item": "create:electron_tube" },
+    { "item": "pocket:pearlescent_shrinkray_casing" }
+  ],
+  "result": {
+    "id": "pocket:pearlescent_shrinkray_controls",
+    "count": 1
+  }
+}
