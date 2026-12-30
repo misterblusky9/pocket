@@ -4,7 +4,7 @@ import com.misterblusky9.pocket.compat.Hats;
 import com.misterblusky9.pocket.item.PocketCaseItem;
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.compat.simulated.CrossScaleWelds;
-import com.misterblusky9.pocket.item.ModItems;
+import com.misterblusky9.pocket.item.PocketKnifeItem;
 import com.misterblusky9.pocket.network.PocketKnifeAssemblePayload;
 import com.misterblusky9.pocket.network.PocketKnifeCutPayload;
 import com.misterblusky9.pym.api.Pym;
@@ -91,7 +91,7 @@ public final class PocketKnifeCutPreview {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || hand == null
-                || !player.getItemInHand(hand).is(ModItems.POCKET_KNIFE.get())) return;
+                || !PocketKnifeItem.isKnife(player.getItemInHand(hand))) return;
         event.setCanceled(true);
         event.setSwingHand(false);
     }
@@ -102,7 +102,7 @@ public final class PocketKnifeCutPreview {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
         if (player == null || minecraft.level == null || minecraft.screen != null
-                || !player.getItemInHand(event.getHand()).is(ModItems.POCKET_KNIFE.get())) return;
+                || !PocketKnifeItem.isKnife(player.getItemInHand(event.getHand()))) return;
         if (selected == null && minecraft.hitResult instanceof BlockHitResult aimed
                 && Hats.get().standBase(minecraft.level, aimed) instanceof Hats.Stand stand
                 && PocketCaseItem.isSealed(stand.activator())) return;
@@ -179,7 +179,7 @@ public final class PocketKnifeCutPreview {
         if (selected == null || !locked || !AllKeys.ctrlDown()) return;
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.screen != null || minecraft.player == null || minecraft.level == null
-                || !minecraft.player.getItemInHand(hand).is(ModItems.POCKET_KNIFE.get())) return;
+                || !PocketKnifeItem.isKnife(minecraft.player.getItemInHand(hand))) return;
         event.setCanceled(true);
         AABB box = bounds();
         if (box == null) return;
@@ -302,16 +302,16 @@ public final class PocketKnifeCutPreview {
         }
         if (selected == null) {
             if (AllKeys.altDown() && !player.isShiftKeyDown()
-                    && (player.getMainHandItem().is(ModItems.POCKET_KNIFE.get())
-                    || player.getOffhandItem().is(ModItems.POCKET_KNIFE.get()))
+                    && (PocketKnifeItem.isKnife(player.getMainHandItem())
+                    || PocketKnifeItem.isKnife(player.getOffhandItem()))
                     && minecraft.hitResult instanceof BlockHitResult hit) {
                 showFrame(new AABB(hit.getBlockPos()), hit.getBlockPos(), false, false);
             }
             return;
         }
-        if (!player.getItemInHand(hand).is(ModItems.POCKET_KNIFE.get())) {
+        if (!PocketKnifeItem.isKnife(player.getItemInHand(hand))) {
             InteractionHand other = hand == InteractionHand.MAIN_HAND ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
-            if (!player.getItemInHand(other).is(ModItems.POCKET_KNIFE.get())) {
+            if (!PocketKnifeItem.isKnife(player.getItemInHand(other))) {
                 clear();
                 return;
             }

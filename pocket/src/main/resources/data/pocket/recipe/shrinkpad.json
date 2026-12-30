@@ -11,7 +11,7 @@
     "E": { "item": "create:electron_tube" },
     "L": { "item": "simulated:laser_sensor" },
     "P": { "item": "simulated:laser_pointer" },
-    "S": { "item": "create:sturdy_sheet" }
+    "S": { "item": "pocket:shrinkray_casing" }
   },
   "result": {
     "id": "pocket:shrinkpad",

@@ -7,7 +7,7 @@
     "SSS"
   ],
   "key": {
-    "S": { "item": "create:sturdy_sheet" },
+    "S": { "item": "pocket:shrinkray_casing" },
     "A": { "item": "create:shaft" },
     "L": { "item": "simulated:laser_pointer" },
     "G": { "item": "minecraft:spyglass" }

@@ -6,6 +6,7 @@ import com.misterblusky9.pocket.build.CarriedBuilds;
 import com.misterblusky9.pocket.compat.AccessorySlots;
 import com.misterblusky9.pocket.legacy.LegacyHats;
 import com.misterblusky9.pocket.pocket.PocketedSubLevelSavedData;
+import com.misterblusky9.pocket.pocket.StoredSubLevelPacker;
 import com.misterblusky9.pym.api.LostAndFound;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.MinecraftServer;
@@ -24,6 +25,7 @@ public final class PocketRecovery implements LostAndFound.Source {
     public static void register() {
         LostAndFound.register(new PocketRecovery());
         LostAndFound.carriedIn(AccessorySlots::forEach);
+        LostAndFound.packer(new StoredSubLevelPacker());
     }
 
     @Override

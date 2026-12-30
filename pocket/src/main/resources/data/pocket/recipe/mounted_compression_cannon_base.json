@@ -7,7 +7,7 @@
     "GGG"
   ],
   "key": {
-    "S": { "item": "create:sturdy_sheet" },
+    "S": { "item": "pocket:shrinkray_casing" },
     "M": { "item": "create:speedometer" },
     "E": { "item": "create:electron_tube" },
     "P": { "item": "minecraft:ender_pearl" },

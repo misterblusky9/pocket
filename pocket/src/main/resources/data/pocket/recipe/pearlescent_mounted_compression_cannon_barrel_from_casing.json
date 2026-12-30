@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "S",
+    "E",
+    "S"
+  ],
+  "key": {
+    "S": { "item": "pocket:pearlescent_shrinkray_casing" },
+    "E": { "item": "create:electron_tube" }
+  },
+  "result": {
+    "id": "pocket:pearlescent_mounted_compression_cannon_barrel",
+    "count": 1
+  }
+}

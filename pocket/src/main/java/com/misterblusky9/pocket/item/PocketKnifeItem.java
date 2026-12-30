@@ -35,7 +35,15 @@ public class PocketKnifeItem extends SwordItem implements PriorityInteractionIte
             () -> Ingredient.EMPTY);
 
     public PocketKnifeItem(Properties properties) {
-        super(TIER, properties);
+        this(TIER, properties);
+    }
+
+    protected PocketKnifeItem(Tier tier, Properties properties) {
+        super(tier, properties);
+    }
+
+    public static boolean isKnife(ItemStack stack) {
+        return stack.getItem() instanceof PocketKnifeItem;
     }
 
     @Override

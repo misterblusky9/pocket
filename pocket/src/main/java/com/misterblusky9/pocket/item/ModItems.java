@@ -158,6 +158,11 @@ public final class ModItems {
                     .attributes(SwordItem.createAttributes(PocketKnifeItem.TIER, 3, -2.4F)))
     );
 
+    public static final DeferredItem<GiantPocketKnifeItem> GIANT_POCKET_KNIFE = ITEMS.register(
+            "giant_pocket_knife", () -> new GiantPocketKnifeItem(new Item.Properties()
+                    .attributes(SwordItem.createAttributes(GiantPocketKnifeItem.TIER, 6, -3.2F)))
+    );
+
     public static final DeferredItem<TheMoonItem> THE_MOON =
             ITEMS.register("the_moon", () -> new TheMoonItem(new Item.Properties().stacksTo(1)));
 

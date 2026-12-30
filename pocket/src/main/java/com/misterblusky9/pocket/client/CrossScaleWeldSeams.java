@@ -11,6 +11,7 @@ import com.misterblusky9.pocket.compat.simulated.WeldContact;
 import com.misterblusky9.pocket.compat.simulated.WeldRecord;
 import com.misterblusky9.pocket.compat.simulated.SlimeWeldMerge;
 import com.misterblusky9.pocket.item.ModItems;
+import com.misterblusky9.pocket.item.PocketKnifeItem;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.simulated_team.simulated.util.SimColors;
@@ -170,13 +171,13 @@ public final class CrossScaleWeldSeams {
     }
 
     private static boolean isKnife(ItemStack stack) {
-        return stack != null && !stack.isEmpty() && stack.is(ModItems.POCKET_KNIFE.get());
+        return stack != null && !stack.isEmpty() && PocketKnifeItem.isKnife(stack);
     }
 
     private static boolean reveals(ItemStack stack) {
         return stack != null
                 && !stack.isEmpty()
-                && (stack.is(ModItems.GLUE_GUN.get()) || stack.is(ModItems.POCKET_KNIFE.get())
+                && (stack.is(ModItems.GLUE_GUN.get()) || PocketKnifeItem.isKnife(stack)
                     || stack.is(Items.SLIME_BALL));
     }
 

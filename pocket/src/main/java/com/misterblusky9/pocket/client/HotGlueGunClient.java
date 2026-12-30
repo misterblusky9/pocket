@@ -9,6 +9,7 @@ import com.misterblusky9.pocket.compat.simulated.WeldContact;
 import com.misterblusky9.pocket.compat.simulated.WeldGeometry;
 import com.misterblusky9.pocket.item.HeldInteractionPriority;
 import com.misterblusky9.pocket.item.ModItems;
+import com.misterblusky9.pocket.item.PocketKnifeItem;
 import com.misterblusky9.pocket.network.CrossScaleWeldPayload;
 import com.misterblusky9.pocket.network.HotGluePunchPayload;
 import com.simibubi.create.AllKeys;
@@ -272,7 +273,7 @@ public final class HotGlueGunClient {
         InteractionHand other = gunHand == InteractionHand.MAIN_HAND
                 ? InteractionHand.OFF_HAND
                 : InteractionHand.MAIN_HAND;
-        return player.getItemInHand(other).is(ModItems.POCKET_KNIFE.get())
+        return PocketKnifeItem.isKnife(player.getItemInHand(other))
                 && CrossScaleWelds.weldNear(player.level(), hit.getLocation()) != null;
     }
 

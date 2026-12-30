@@ -35,6 +35,7 @@ public final class PocketItemTooltips {
         describe(ModItems.GLUE_GUN.get(), FontHelper.Palette.STANDARD_CREATE,
                 context -> showBoundKey(context.getToolTip(), PocketKeys.WELD_ROTATE, GLUE_ROTATE_LINE));
         describe(ModItems.POCKET_KNIFE.get(), FontHelper.Palette.STANDARD_CREATE);
+        describeLike(ModItems.GIANT_POCKET_KNIFE.get(), ModItems.POCKET_KNIFE.get());
         TooltipModifier.REGISTRY.register(ModItems.SUBSPACE_COMPRESSOR_CORE.get(),
                 TooltipModifier.mapNull(KineticStats.create(ModItems.SUBSPACE_COMPRESSOR_CORE.get())));
         TooltipModifier.REGISTRY.register(ModItems.PEARLESCENT_SUBSPACE_COMPRESSOR_CORE.get(),

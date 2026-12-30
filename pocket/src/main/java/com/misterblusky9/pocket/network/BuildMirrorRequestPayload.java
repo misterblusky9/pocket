@@ -3,6 +3,7 @@ package com.misterblusky9.pocket.network;
 import com.misterblusky9.pocket.PocketSized;
 import com.misterblusky9.pocket.build.BuildSites;
 import com.misterblusky9.pocket.build.CarriedBuilds;
+import com.misterblusky9.pocket.pocket.StoredSubLevelPacker;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.codec.StreamCodec;
@@ -22,6 +23,11 @@ public record BuildMirrorRequestPayload(UUID token) implements CustomPacketPaylo
             UUIDUtil.STREAM_CODEC.map(BuildMirrorRequestPayload::new, BuildMirrorRequestPayload::token);
 
     public void handle(ServerPlayer player) {
+        BuildMirrorPayload stored = StoredSubLevelPacker.mirror(player, token);
+        if (stored != null) {
+            PacketDistributor.sendToPlayer(player, stored);
+            return;
+        }
         BuildMirrorPayload carried = CarriedBuilds.mirror(token, player);
         if (carried != null) {
             PacketDistributor.sendToPlayer(player, carried);

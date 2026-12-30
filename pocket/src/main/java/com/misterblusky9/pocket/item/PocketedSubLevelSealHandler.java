@@ -54,7 +54,7 @@ public final class PocketedSubLevelSealHandler {
 
         ItemStack held = event.getItemStack();
         PocketSeal glue = PocketSeal.appliedBy(held);
-        boolean knife = held.is(ModItems.POCKET_KNIFE.get());
+        boolean knife = PocketKnifeItem.isKnife(held);
         if (glue != null && PocketCaseItem.isSealed(box)) return;
         if (glue == null && !(knife && PocketCaseItem.isSealed(box))) return;
 
@@ -79,7 +79,7 @@ public final class PocketedSubLevelSealHandler {
     private static void deployerWorks(net.neoforged.bus.api.ICancellableEvent event, PackageEntity pocketed,
                                       ItemStack box, DeployerFakePlayer deployer, ItemStack held, boolean punching) {
         PocketSeal glue = PocketSeal.appliedBy(held);
-        boolean knife = held.is(ModItems.POCKET_KNIFE.get());
+        boolean knife = PocketKnifeItem.isKnife(held);
         if ((glue == null && !knife) || !DeployerSealing.sealable(box)) return;
         boolean sealed = PocketCaseItem.isSealed(box);
         if (!sealed && glue == null) return;
@@ -105,7 +105,7 @@ public final class PocketedSubLevelSealHandler {
             deployerWorks(event, pocketed, pocketed.getBox(), deployer, held, true);
             return;
         }
-        if (PocketSeal.appliedBy(held) == null && !held.is(ModItems.POCKET_KNIFE.get())) return;
+        if (PocketSeal.appliedBy(held) == null && !PocketKnifeItem.isKnife(held)) return;
 
         ItemStack box = pocketed.getBox();
         if (box == null || !(PocketCaseItem.isSealable(box) || PocketCaseItem.isSealed(box))) return;
@@ -172,7 +172,7 @@ public final class PocketedSubLevelSealHandler {
         ItemStack hat = stand.activator();
         ItemStack held = event.getItemStack();
         PocketSeal glue = PocketSeal.appliedBy(held);
-        boolean knife = held.is(ModItems.POCKET_KNIFE.get());
+        boolean knife = PocketKnifeItem.isKnife(held);
         if (glue != null && PocketCaseItem.isSealed(hat)) return;
         if (glue == null && !(knife && PocketCaseItem.isSealed(hat))) return;
 
@@ -204,7 +204,7 @@ public final class PocketedSubLevelSealHandler {
         if (event.getAction() != PlayerInteractEvent.LeftClickBlock.Action.START) return;
         Player player = event.getEntity();
         ItemStack held = player.getMainHandItem();
-        if (PocketSeal.appliedBy(held) == null && !held.is(ModItems.POCKET_KNIFE.get())) return;
+        if (PocketSeal.appliedBy(held) == null && !PocketKnifeItem.isKnife(held)) return;
         if (!(player.pick(player.blockInteractionRange(), 1.0F, false) instanceof BlockHitResult hit)
                 || !hit.getBlockPos().equals(event.getPos())) return;
         Hats.Stand stand = Hats.get().standBase(event.getLevel(), hit);
